@@ -7,7 +7,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from core.github_sync import GitHub, asset_record, job_id
-from core.handoff import seal_env
+from tools.kaggle_files import prepare_inputs, publish_outputs
 from core.jobs import SUBMITTED_EVENT, TASKS, Jobs
 from core.telegram_notifier import error_text, notify, redact
 from tools.package_kernel import render
@@ -45,7 +45,7 @@ def bootstrap(task):
         result = api.kernels_push(tmp, no_run=True)
         if not result or result.error:
             raise RuntimeError(f"Kaggle quick save failed: {getattr(result, 'error', '')}")
-        print(f"Attach DUB_WORKER_PRIVATE_KEY to https://www.kaggle.com/code/{slug}")
+        print(f"https://www.kaggle.com/code/{slug}")
 
 
 def route(jobs, event):
@@ -106,34 +106,52 @@ def wait_kernel(jobs, api, version, task, attempt):
                 raise RuntimeError(f"Lost monitor for {version}. Re-run manual dispatch to reconnect.")
             time.sleep(30)
             continue
-        if status.status.name in terminal:
-            detail = redact(f"Kaggle {version}: {status.status.name}. {status.failure_message or 'See notebook logs.'}")
+        state = status.status.name
+        if state in {"RUNNING", "COMPLETE"} and row["status"] == "SUBMITTED":
+            if jobs.start(task, attempt):
+                notify(f"{jobs.id} · Đang {spec.activity}")
+        if state == "COMPLETE" and row.get("input_dataset"):
+            updates = publish_outputs(api, jobs, version, task, attempt)
+            committed = jobs.complete(task, attempt, dispatch=True, **updates)
+            if committed.get("attempt") == attempt and committed["status"] == spec.done_status:
+                if task != "synthesis":
+                    notify(f"{jobs.id} · Đã {spec.activity}")
+                cleanup_input(api, committed["input_dataset"])
+            continue
+        if state in terminal:
+            detail = redact(f"Kaggle {version}: {state}. {status.failure_message or 'See notebook logs.'}")
             row = jobs.patch(attempt, ["SUBMITTED", "RUNNING"], status="FAILED", error=detail[-2000:])
             if row.get("attempt") == attempt and row["status"] == "FAILED":
+                if row.get("input_dataset"):
+                    cleanup_input(api, row["input_dataset"])
                 notify(f"{jobs.id} · Lỗi khi {spec.activity}\n{detail[-2000:]}")
                 raise RuntimeError(detail)
             continue
         time.sleep(45)
 
 
+def cleanup_input(api, dataset):
+    owner, slug = dataset.split("/")
+    try:
+        api.dataset_delete(owner, slug, no_confirm=True)
+    except Exception as exc:
+        print(f"Could not remove private input dataset {dataset}: {type(exc).__name__}", flush=True)
+
+
 def launch(jobs, task, manual):
     row = jobs.get()
     if manual and row["task"] == task and row["status"] in ("RUNNING", "SUBMITTED") and row.get("kernel"):
         return wait_kernel(jobs, kaggle_api(task), row["kernel"], task, row["attempt"])
-    key_var = task.upper() + "_WORKER_PUBLIC_KEY"
-    public_key = os.getenv("DUB_WORKER_PUBLIC_KEY") or os.getenv(key_var)
-    if not public_key:
-        raise RuntimeError(f"Set {key_var} and attach DUB_WORKER_PRIVATE_KEY to the Kaggle notebook")
     attempt = jobs.reserve(task, retry=manual)
     if not attempt:
         return
     try:
         api = kaggle_api(task)
-        config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt,
-                  "GITHUB_REPOSITORY": os.environ["GITHUB_REPOSITORY"]}
+        with tempfile.TemporaryDirectory(prefix="dub-input-") as tmp:
+            dataset = prepare_inputs(api, jobs, task, attempt, Path(tmp))
+        config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt, "DUB_INPUT_DATASET": dataset}
         if task == "perception":
             config.update({k: os.environ[k] for k in ("OCR_LANG", "PERCEPTION_VLM_MODEL") if os.getenv(k)})
-        config["DUB_SEALED_ENV"] = seal_env(config, public_key)
         with tempfile.TemporaryDirectory() as tmp:
             slug = render(task, Path(tmp), config=config)
             result = api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000")
@@ -141,9 +159,11 @@ def launch(jobs, task, manual):
                 raise RuntimeError(f"Kaggle submit failed: {getattr(result, 'error', '')}")
             version = f"{slug}/{result.version_number}"
     except Exception as exc:
-        # If the remote worker has already claimed the submission, it remains the owner.
+        # Preserve the failed submission and its diagnostic for a fresh attempt.
         detail = error_text(exc)
-        jobs.patch(attempt, ["SUBMITTED"], status="FAILED", error=detail)
+        failed = jobs.patch(attempt, ["SUBMITTED"], status="FAILED", error=detail)
+        if failed.get("attempt") == attempt and failed.get("input_dataset"):
+            cleanup_input(api, failed["input_dataset"])
         notify(f"{jobs.id} · Lỗi khi gửi tác vụ {TASKS[task].activity}\n{detail}")
         raise
     jobs.patch(attempt, ["SUBMITTED", "RUNNING"], kernel=version)

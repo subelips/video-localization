@@ -111,7 +111,6 @@ def test_runtime_pauses_after_perception(monkeypatch, tmp_path):
     attempt = jobs.reserve("perception")
     monkeypatch.setattr(runtime, "GitHub", lambda: hub)
     monkeypatch.setattr(runtime, "load_dotenv", lambda: None)
-    monkeypatch.setattr(runtime, "open_env", lambda: None)
     monkeypatch.setattr(runtime, "require_gpus", lambda: None)
     monkeypatch.setattr(runtime, "clear_gpu", lambda: None)
     monkeypatch.setattr(runtime, "notify", lambda *args, **kwargs: None)

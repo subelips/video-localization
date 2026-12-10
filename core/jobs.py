@@ -73,6 +73,7 @@ class Jobs:
             if row.get("status") == TASKS[task].ready_status or failed:
                 row.update(status="SUBMITTED", task=task, attempt=attempt, error=None, kernel=None, pending_event=None)
                 row.pop("worker", None)
+                row.pop("input_dataset", None)
             return row
         row = self.edit(reserve_if_ready)
         return attempt if row.get("attempt") == attempt else None

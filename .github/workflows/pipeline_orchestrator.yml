@@ -55,6 +55,9 @@ jobs:
     if: contains(fromJSON('["perception","translation","synthesis"]'), needs.route.outputs.task)
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    concurrency:
+      group: dub-worker-${{ inputs.job_id || github.event.client_payload.job_id }}-${{ needs.route.outputs.task }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,7 +76,6 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          DUB_WORKER_PUBLIC_KEY: ${{ vars[format('{0}_WORKER_PUBLIC_KEY', needs.route.outputs.account)] }}
           PERCEPTION_VLM_MODEL: ${{ vars.PERCEPTION_VLM_MODEL }}
           OCR_LANG: ${{ vars.OCR_LANG }}
 

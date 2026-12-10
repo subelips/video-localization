@@ -28,9 +28,14 @@ def render(task, dest, *, config=None):
             for file in files:
                 z.write(file, file.relative_to(ROOT))
         encoded = base64.b64encode(archive.getvalue()).decode()
-        # Only routing fields and the sealed ciphertext may enter versioned notebook source.
+        if "DUB_INPUT_DATASET" in config:
+            label = f"dub-{task}-{config['PIPELINE_ATTEMPT'][:12]}"
+            metadata["id"] = os.environ["KAGGLE_USERNAME"] + "/" + label
+            metadata["title"] = label
+            metadata["dataset_sources"] = [config["DUB_INPUT_DATASET"]]
+        # Only non-secret run settings may enter notebook source.
         allowed = {"JOB_ID", "PIPELINE_ATTEMPT", "GITHUB_REPOSITORY", "OCR_LANG", "PERCEPTION_VLM_MODEL",
-                   "DUB_SEALED_ENV"}
+                   "DUB_INPUT_DATASET"}
         if set(config) - allowed:
             raise ValueError("Unexpected notebook setting")
         nb["cells"][1]["source"] = [

@@ -206,10 +206,7 @@ def visual_branch(rows, video, start, work):
     return result
 
 
-def process(jobs, work):
-    hub = jobs.hub
-    source = jobs.get()["source"]
-    video = hub.download(source, work / "source.mp4")
+def analyze(video, work):
     start, duration = video_clock(video)
     audio = work / "audio.wav"
     extract_audio(video, audio, start, duration)
@@ -231,14 +228,23 @@ def process(jobs, work):
         vision = vision_task.result()
     for row, speaker, data in zip(rows, voices, vision, strict=True):
         row.update(voice_cluster=speaker, **data)
+    return dict(duration=duration, language=lang,
+                vision_model=os.getenv("PERCEPTION_VLM_MODEL") or DEFAULT_MODEL,
+                speakers=refs, segments=rows)
+
+
+def process(jobs, work):
+    hub = jobs.hub
+    source = jobs.get()["source"]
+    doc = analyze(hub.download(source, work / "source.mp4"), work)
+    refs = doc["speakers"]
     release = hub.release(jobs.id)
     bg = asset_record(hub.upload(release, work / "no_vocals.wav", replace=True))
     for ref in refs.values():
         ref["asset"] = asset_record(hub.upload(release, work / ref["file"], replace=True))
     path = jobs.path("perception.json")
-    hub.write_json(path, dict(schema=1, job_id=jobs.id, source=source, duration=duration, language=lang,
-                              vision_model=os.getenv("PERCEPTION_VLM_MODEL") or DEFAULT_MODEL,
-                              background=bg, speakers=refs, segments=rows))
+    doc.update(schema=1, job_id=jobs.id, source=source, background=bg)
+    hub.write_json(path, doc)
     return {"raw_script": path}
 
 

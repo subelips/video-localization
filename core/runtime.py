@@ -7,7 +7,6 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from .github_sync import GitHub
-from .handoff import open_env
 from .jobs import TASKS, Jobs
 from .telegram_notifier import error_text, notify
 
@@ -28,7 +27,9 @@ def require_gpus():
 def run_task(task, process):
     spec = TASKS[task]
     load_dotenv()
-    open_env()
+    if os.getenv("DUB_INPUT_DATASET"):
+        from .batch import run_mounted
+        return run_mounted(task)
     parser = argparse.ArgumentParser()
     parser.add_argument("--job-id", default=os.getenv("JOB_ID"), required=not os.getenv("JOB_ID"))
     parser.add_argument("--attempt", default=os.getenv("PIPELINE_ATTEMPT"))

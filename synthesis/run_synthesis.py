@@ -125,6 +125,16 @@ def mux(video, background, dialogue, duration, output):
             raise ValueError(f"Final {stream['codec_type']} track has incorrect duration")
 
 
+def dub(doc, video, bg, refs, work, out):
+    if refs:
+        with ProcessPoolExecutor(2, mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as pool:
+            tasks = [pool.submit(synthesize, gpu, doc["segments"][gpu::2], refs, work) for gpu in range(2)]
+            for task in tasks:
+                task.result()
+    timeline = render_timeline(doc["segments"], doc["duration"], work)
+    mux(video, bg, timeline, doc["duration"], out)
+
+
 def process(jobs, work):
     hub = jobs.hub
     doc = hub.read_json(jobs.get()["dub_script"])
@@ -135,14 +145,8 @@ def process(jobs, work):
     used = {row["speaker_id"] for row in doc["segments"]}
     for index, spk in enumerate(sorted(used)):
         refs[spk] = hub.download(doc["speakers"][spk]["asset"], work / f"ref-{index}.wav")
-    if used:
-        with ProcessPoolExecutor(2, mp_context=mp.get_context("spawn"), max_tasks_per_child=1) as pool:
-            tasks = [pool.submit(synthesize, gpu, doc["segments"][gpu::2], refs, work) for gpu in range(2)]
-            for task in tasks:
-                task.result()
-    timeline = render_timeline(doc["segments"], doc["duration"], work)
     out = work / f"final_dubbed_{jobs.id}.mp4"
-    mux(video, bg, timeline, doc["duration"], out)
+    dub(doc, video, bg, refs, work, out)
     return {"final": asset_record(hub.upload(hub.release(jobs.id), out, replace=True))}
 
 

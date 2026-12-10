@@ -19,7 +19,7 @@ flowchart LR
 ## Trước khi chạy
 
 - Dùng GitHub repo đã có ít nhất một commit. Đưa toàn bộ nội dung thư mục dự án, gồm `.github/workflows/`, vào **gốc repo** trên default branch. Bật GitHub Actions. PAT cần quyền ghi Contents, tạo Releases, tạo branch và gửi `repository_dispatch`. Với classic PAT, cấu hình scope `repo` và `workflow` theo yêu cầu triển khai. Branch protection cần cho phép tác nhân này ghi vào `pipeline-state`.
-- Dùng ba tài khoản hoặc ba bộ credentials Kaggle có quyền dùng GPU và Internet. CLI trong dự án dùng username cùng API token Kaggle hoặc legacy key. Mỗi notebook có slug ổn định. GitHub Actions theo dõi **đúng version** Kaggle trả về khi push.
+- Dùng ba tài khoản hoặc ba bộ credentials Kaggle có quyền dùng GPU và Internet. CLI trong dự án dùng username cùng API token Kaggle hoặc legacy key. Mỗi lần chạy được cấp một slug riêng. GitHub Actions theo dõi **đúng version** Kaggle trả về khi push.
 - Máy điều khiển local dùng Python 3.11 hoặc 3.12. Máy chạy AI cần Linux x86-64, hai GPU CUDA, driver tương thích PyTorch 2.8/cu128, FFmpeg và ffprobe trên `PATH`. Chừa đĩa cho checkpoint, virtualenv, các stem PCM và timeline thoại. Notebook phân tích cài Paddle/cu126 ở virtualenv riêng.
 - **Checkpoint thị giác cho tác vụ phân tích cần được chọn trước lần chạy đầu.** Notebook phân tích mặc định dùng `Qwen/Qwen3-VL-4B-Instruct`. Đặt Repository Variable `PERCEPTION_VLM_MODEL` để chọn checkpoint khác. Có thể thay bằng đường dẫn checkpoint tương thích với `AutoModelForImageTextToText` trên worker. Notebook phân tích lưu lại tên model thực dùng trong JSON. Notebook dịch luôn dùng Qwen3-VL-4B-Instruct. [Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)
 - Đầu vào là MP4 có video stream với duration và ít nhất một audio stream. Mỗi release asset phải nhỏ hơn 2 GiB, kể cả WAV nền và MP4 cuối. Người nhận link Telegram của repo private cần đăng nhập GitHub bằng tài khoản có quyền đọc. [Giới hạn GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
@@ -43,40 +43,12 @@ cp .env.example .env
 | `TRANSLATION_KAGGLE_USER`, `TRANSLATION_KAGGLE_KEY` | Gửi notebook dịch |
 | `SYNTHESIS_KAGGLE_USER`, `SYNTHESIS_KAGGLE_KEY` | Gửi notebook lồng tiếng |
 | `GH_PAT_TOKEN` | Contents, Releases và dispatch |
-| `HF_TOKEN` | Tuỳ chọn, dùng khi checkpoint Hugging Face yêu cầu xác thực |
+| `HF_TOKEN` | Tuỳ chọn khi chạy checkpoint có kiểm soát quyền trên máy local |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Thông báo vào chat đã cho bot quyền gửi tin |
 
-### Cấp quyền cho ba notebook Kaggle
+### Trao đổi dữ liệu với notebook
 
-Kaggle chạy notebook ở máy khác với Actions runner. Pipeline dùng **PyNaCl sealed box** để Actions chuyển PAT và thông tin Telegram sang đúng notebook. Mỗi phiên nhận một gói mã hóa gắn với repo, job và attempt. Worker giải mã vào môi trường của tiến trình. Credentials đăng nhập Kaggle chỉ được dùng tại nơi push kernel. [Sealed boxes](https://pynacl.readthedocs.io/en/stable/public/#nacl-public-sealedbox)
-
-#### Tạo notebook
-
-Dùng workflow **Prepare Kaggle notebook** để tạo notebook riêng tư ở chế độ quick save. Khi chạy từ máy local, các lệnh sau đọc thông tin xác thực của từng notebook từ `.env`.
-
-```bash
-python -m tools.orchestrate bootstrap --task perception
-python -m tools.orchestrate bootstrap --task translation
-python -m tools.orchestrate bootstrap --task synthesis
-```
-
-#### Tạo khóa cho notebook
-
-Trên terminal local, chạy đoạn sau **một lần cho mỗi notebook** để tạo ba cặp khóa riêng. Giá trị private chỉ cần nhập vào Kaggle Secrets của notebook tương ứng. Giữ giá trị private ngoài repo và CI logs.
-
-```bash
-python - <<'PY'
-from nacl.encoding import Base64Encoder
-from nacl.public import PrivateKey
-key = PrivateKey.generate()
-print("Private for Kaggle:", key.encode(Base64Encoder).decode())
-print("Public for Actions:", key.public_key.encode(Base64Encoder).decode())
-PY
-```
-
-#### Liên kết khóa với Kaggle và GitHub
-
-Mở từng notebook theo URL mà lệnh bootstrap in ra. Trong **Add-ons → Secrets**, thêm `DUB_WORKER_PRIVATE_KEY` và bật quyền truy cập secret cho notebook đó. Trong **Actions → Variables**, nhập public key tương ứng vào `PERCEPTION_WORKER_PUBLIC_KEY`, `TRANSLATION_WORKER_PUBLIC_KEY` hoặc `SYNTHESIS_WORKER_PUBLIC_KEY`. Nếu nhiều notebook dùng chung một tài khoản Kaggle, có thể liên kết cùng secret và đặt cùng public key cho các notebook đó. Đây là bước cấu hình một lần cho mỗi notebook. Khi thay private key, cập nhật cả public key và tạo attempt mới.
+Actions tải đúng input từ repo private vào một dataset Kaggle private dành cho từng attempt. Notebook đọc dataset, ghi kết quả vào thư mục output của Kaggle. Actions theo dõi đúng phiên notebook, xác minh job/attempt, công bố JSON và media vào GitHub rồi gửi Telegram. Thông tin xác thực GitHub, Telegram và Kaggle thuộc về runner. Notebook dùng checkpoint công khai hoặc model đã được gắn vào môi trường. Dataset tạm được dọn sau khi kết thúc, output Kaggle nằm trong notebook riêng tư của lượt chạy.
 
 #### Chọn mô hình và ngôn ngữ OCR
 
@@ -115,7 +87,7 @@ Default branch
 ├── .github/workflows/pipeline_orchestrator.yml
 ├── .env.example
 ├── requirements.txt
-├── core/                 github_sync, telegram_notifier, jobs, handoff, runtime, media, qwen, script
+├── core/                 github_sync, telegram_notifier, jobs, batch, runtime, media, qwen, script
 ├── perception/           perception.ipynb, run_perception.py, read_subtitles.py, requirements.txt, kernel-metadata.json
 ├── translation/          translation.ipynb, run_translation.py, requirements.txt, kernel-metadata.json
 ├── synthesis/            synthesis.ipynb, run_synthesis.py, requirements.txt, kernel-metadata.json
@@ -144,7 +116,7 @@ Release tag phim-demo
 ```
 
 - Mỗi tác vụ đi qua `SUBMITTED` và `RUNNING`. Các mốc bền vững là `QUEUED`, `PERCEPTION_COMPLETED`, `TRANSLATION_COMPLETED`, `COMPLETED`. Ghi JSON dùng SHA hiện tại của Contents API và đọc lại khi xung đột. Notebook ghi trạng thái hoàn tất sau khi tải xong các đầu ra lên GitHub. Sự kiện `dub.perception.completed` kích hoạt dịch lời thoại, `dub.translation.completed` kích hoạt lồng tiếng và `dub.completed` kích hoạt gửi link Telegram. Bộ điều phối đối chiếu trạng thái và attempt khi nhận sự kiện lặp.
-- Actions theo dõi version kernel trong khi Kaggle chạy, kể cả lúc cài dependencies. Giới hạn kernel là 5 giờ, job Actions là 350 phút. Bước theo dõi dùng phút Actions. Nếu callback bị mất sau khi ghi trạng thái, monitor có thể gửi lại. Lỗi được ghi vào `error` và gửi Telegram với traceback rút gọn khi lỗi phát sinh trong script.
+- Actions theo dõi version kernel trong khi Kaggle chạy, kể cả lúc cài dependencies. Giới hạn kernel là 5 giờ, job Actions là 350 phút. Bước theo dõi dùng phút Actions. Nếu workflow bị gián đoạn sau khi Kaggle hoàn tất, chạy lại với cùng mã để thu hồi output theo phiên. Lỗi được ghi vào `error` và gửi Telegram với traceback rút gọn khi lỗi phát sinh trong script.
 - Với `FAILED`, sửa cấu hình hoặc dữ liệu rồi chọn **Run workflow** với cùng ID để chạy lại tác vụ gặp lỗi. Nếu notebook lồng tiếng báo câu quá dài, sửa trường `vi` của ID tương ứng trong `dub_script.json` trên branch `pipeline-state` trước khi retry. Với `PERCEPTION_COMPLETED` hoặc `TRANSLATION_COMPLETED`, manual dispatch tiếp tục từ mốc đó. Với `COMPLETED` và Telegram chưa xác nhận, manual dispatch gửi lại link. Telegram có thể nhận trùng nếu việc giao tin thành công nhưng ghi xác nhận bị gián đoạn.
 - Nếu monitor bị ngắt, chạy **Run workflow** để theo dõi lại version đang chạy. Nếu runner mất kết nối đúng lúc push, kiểm tra notebook trên Kaggle. Chỉ sau khi xác nhận version cũ đã kết thúc hoặc đã hủy xong, lấy `attempt` hiện tại từ index và chạy lệnh dưới, rồi **Run workflow**. Token attempt giúp một thao tác phục hồi cũ tránh ghi đè lượt chạy mới.
 
@@ -172,7 +144,7 @@ python tools/install_task.py synthesis
 python synthesis/run_synthesis.py --local --job-id phim-demo
 ```
 
-Bộ kiểm thử CPU dùng HTTP server local để kiểm tra upload/retry/download, mô phỏng xung đột Contents, xác thực sealed box, đóng gói notebook, giới hạn bản dịch, phục hồi dispatch và xử lý timeline. Test tích hợp đi qua ba entry point với inference mô phỏng. Test media tạo MP4, chạy FFmpeg thật và đọc lại kết quả bằng ffprobe.
+Bộ kiểm thử CPU dùng HTTP server local để kiểm tra upload/retry/download, mô phỏng xung đột Contents, đóng gói notebook, giới hạn bản dịch, phục hồi dispatch và xử lý timeline. Test tích hợp đi qua ba entry point với inference mô phỏng. Test media tạo MP4, chạy FFmpeg thật và đọc lại kết quả bằng ffprobe.
 
 ```bash
 python -m pip install -r requirements.txt pytest nbformat numpy soundfile

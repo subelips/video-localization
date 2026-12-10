@@ -91,9 +91,8 @@ def localize(raw, model):
     return translated
 
 
-def process(jobs, work):
-    raw = jobs.hub.read_json(jobs.get()["raw_script"])
-    if raw["job_id"] != jobs.id or raw["schema"] != 1:
+def translate(raw, job):
+    if raw["job_id"] != job or raw["schema"] != 1:
         raise ValueError("Invalid perception artifact")
     segments = []
     if raw["segments"]:
@@ -104,7 +103,12 @@ def process(jobs, work):
             model.close()
     doc = {k: raw[k] for k in ("schema", "job_id", "source", "background", "speakers", "duration")}
     doc.update(target_language="vi", translation_model=MODEL, segments=segments)
-    validate_script(doc, jobs.id)
+    validate_script(doc, job)
+    return doc
+
+
+def process(jobs, work):
+    doc = translate(jobs.hub.read_json(jobs.get()["raw_script"]), jobs.id)
     path = jobs.path("dub_script.json")
     jobs.hub.write_json(path, doc)
     return {"dub_script": path}
