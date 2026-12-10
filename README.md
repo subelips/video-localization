@@ -74,7 +74,7 @@ Trong lần chạy kiểm thử perception riêng, bật input **Dừng sau khi 
 | Dịch lời thoại | Qwen3-VL-4B-Instruct FP16 | Phần còn lại của cùng model qua Accelerate | Kịch bản tiếng Việt, ASR đã sửa, ID giọng, cảm xúc và timecode |
 | Lồng tiếng video | VieNeu v3 Turbo xử lý index chẵn | VieNeu v3 Turbo xử lý index lẻ | MP4 với video stream gốc và audio AAC tiếng Việt |
 
-**Phân tích hình ảnh và âm thanh.** FFmpeg đưa audio về mốc bắt đầu của video. Whisper tạo các đoạn thoại rồi thoát tiến trình để giải phóng VRAM. Nhánh Demucs và nhánh OCR/VLM chạy song song. Demucs đọc khối audio có phần biên chồng lấn để giới hạn RAM. OCR đọc vùng 45% phía dưới frame. VLM ghi ngoại hình, biểu hiện giới tính, nhóm tuổi ước tính, cảm xúc và hành động, có thể trả về `unknown`. ECAPA gom cụm theo cosine similarity. Có thể chỉnh ngưỡng local bằng `SPEAKER_SIMILARITY` (mặc định 0.68). Mẫu tham chiếu ưu tiên đoạn 3–8 giây theo tỷ lệ năng lượng giọng/nền, mức clipping và độ tin cậy ASR. Với thoại ngắn, notebook ghép các đoạn cùng cụm. Nếu tổng vẫn dưới 3 giây, WAV được đệm yên lặng và JSON ghi rõ `source_seconds`, `padded=true`. Những giọng này có ít dữ liệu để clone.
+**Phân tích hình ảnh và âm thanh.** FFmpeg đưa audio về mốc bắt đầu của video. Whisper tạo các đoạn thoại rồi thoát tiến trình để giải phóng VRAM. Nhánh Demucs và nhánh OCR/VLM chạy song song. Demucs đọc khối audio có phần biên chồng lấn để giới hạn RAM. OCR đọc vùng 45% phía dưới frame. VLM ghi ngoại hình, biểu hiện giới tính, nhóm tuổi ước tính, cảm xúc và hành động, có thể trả về `unknown`. Notebook gom embedding ECAPA của toàn bộ đoạn thoại bằng average linkage trên khoảng cách cosine. ID giọng theo thứ tự xuất hiện. Ngưỡng tương đồng trung bình `SPEAKER_SIMILARITY` mặc định là 0.20, cấu hình qua Repository Variable hoặc `.env`. Tăng ngưỡng sẽ tách cụm chặt hơn. ID biểu thị cụm âm thanh và có thể cần đối chiếu khi nhận diện nhân vật. Mẫu tham chiếu ưu tiên đoạn 3–8 giây theo tỷ lệ năng lượng giọng/nền, mức clipping và độ tin cậy ASR. Với thoại ngắn, notebook ghép các đoạn cùng cụm. Nếu tổng vẫn dưới 3 giây, WAV được đệm yên lặng và JSON ghi rõ `source_seconds`, `padded=true`. Những giọng này có ít dữ liệu để clone.
 
 **Dịch lời thoại.** Model đọc từng cửa sổ tám đoạn, có thoại trước/sau, danh mục giọng mẫu và ghi chú xưng hô xuyên cửa sổ. Mỗi dòng giữ nguyên ID và timecode. Bộ kiểm tra xác nhận ID tham chiếu, số dòng, giới hạn ký tự và ngân sách âm tiết theo duration. Câu có cả thẻ cảm xúc phải dưới 220 ký tự. Model có tối đa ba lượt để sửa đầu ra sai hợp đồng.
 
@@ -147,7 +147,7 @@ python synthesis/run_synthesis.py --local --job-id phim-demo
 Bộ kiểm thử CPU dùng HTTP server local để kiểm tra upload/retry/download, mô phỏng xung đột Contents, đóng gói notebook, giới hạn bản dịch, phục hồi dispatch và xử lý timeline. Test tích hợp đi qua ba entry point với inference mô phỏng. Test media tạo MP4, chạy FFmpeg thật và đọc lại kết quả bằng ffprobe.
 
 ```bash
-python -m pip install -r requirements.txt pytest nbformat numpy soundfile
+python -m pip install -r requirements.txt pytest nbformat numpy soundfile scipy
 python -m pytest -q
 ```
 

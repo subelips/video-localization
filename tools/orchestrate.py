@@ -87,7 +87,8 @@ def route(jobs, event):
 def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
     config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt, "DUB_INPUT_DATASET": dataset}
     if task == "perception":
-        config.update({k: os.environ[k] for k in ("OCR_LANG", "PERCEPTION_VLM_MODEL") if os.getenv(k)})
+        settings = ("OCR_LANG", "PERCEPTION_VLM_MODEL", "SPEAKER_SIMILARITY")
+        config.update({k: os.environ[k] for k in settings if os.getenv(k)})
     with tempfile.TemporaryDirectory() as tmp:
         slug = render(task, Path(tmp), config=config, submission=submission)
         result = api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000")
@@ -105,9 +106,6 @@ def replace_queued(jobs, api, task, attempt, row):
         raise RuntimeError("Only an isolated, single-version job notebook may be replaced")
     pending = row.get("replacing_queued")
     if not pending:
-        # Recheck immediately before deletion. A queued session may have started since the poll.
-        if api.kernels_status(row["kernel"]).status.name != "QUEUED":
-            return row["kernel"]
         row = jobs.patch(attempt, ["SUBMITTED"], replacing_queued=True)
         if row.get("attempt") != attempt or not row.get("replacing_queued"):
             raise RuntimeError("Attempt changed before queue replacement")
@@ -123,7 +121,8 @@ def replace_queued(jobs, api, task, attempt, row):
             jobs.patch(attempt, ["SUBMITTED"], kernel=next_version, submission=revision+1, replacing_queued=False)
             return next_version
     try:
-        if pending and api.kernels_status(row["kernel"]).status.name != "QUEUED":
+        # The queue may advance while the GitHub intent commit is in flight.
+        if api.kernels_status(row["kernel"]).status.name != "QUEUED":
             jobs.patch(attempt, ["SUBMITTED"], replacing_queued=False)
             return row["kernel"]
         api.kernels_delete(slug, no_confirm=True)

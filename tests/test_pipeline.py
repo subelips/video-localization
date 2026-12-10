@@ -309,3 +309,64 @@ def test_replace_only_confirmed_queue(monkeypatch, confirmed, replacements):
     new = orchestrate.replace_queued(jobs, api, "perception", attempt, row)
     assert actions == ([("delete", slug), ("push", 1)] if replacements else [])
     assert jobs.get()["kernel"] == new
+
+
+def test_monitor_resubmits_queued_versions_without_sleep(monkeypatch):
+    jobs = Jobs(MemoryHub(), "queue-test")
+    jobs.create({"id": 7}, stop_after_perception=True)
+    attempt = jobs.reserve("perception")
+    base = "owner/dub-perception-" + attempt[:12]
+    jobs.patch(attempt, ["SUBMITTED"], kernel=base + "/1", input_dataset="owner/input")
+    # The third submission starts during the final check before deletion.
+    states = iter(["QUEUED"] * 5 + ["RUNNING", "RUNNING", "COMPLETE"])
+    removed, submissions, sleeps = [], [], []
+    def status(version):
+        assert version == jobs.get()["kernel"]
+        return SimpleNamespace(status=SimpleNamespace(name=next(states)))
+    def submit(_jobs, _api, _task, _attempt, dataset, revision):
+        assert dataset == "owner/input"
+        submissions.append(revision)
+        return f"{base}-r{revision}/1"
+    api = SimpleNamespace(kernels_status=status,
+                          kernels_delete=lambda slug, no_confirm: removed.append(slug))
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+    monkeypatch.setattr(orchestrate, "submit_notebook", submit)
+    monkeypatch.setattr(orchestrate.time, "sleep", lambda _: sleeps.append(jobs.get()["status"]))
+    monkeypatch.setattr(orchestrate, "cleanup_input", lambda *args: None)
+    monkeypatch.setattr(orchestrate, "publish_outputs", lambda *args: {})
+    monkeypatch.setattr(orchestrate, "notify", lambda *args: None)
+    orchestrate.wait_kernel(jobs, api, base + "/1", "perception", attempt)
+    assert submissions == [1, 2] and removed == [base, base + "-r1"]
+    assert sleeps == ["RUNNING"] and jobs.get()["status"] == "PERCEPTION_COMPLETED"
+
+
+def test_voice_clusters_join_repeated_turns_and_preserve_short_cameo(tmp_path, monkeypatch):
+    from perception.run_perception import build_references
+
+    monkeypatch.delenv("SPEAKER_SIMILARITY", raising=False)
+    # The first and last embeddings have cosine similarity 0.4. The cameo is orthogonal.
+    vectors = iter([[1, 0, 0], [0, 0, 1], [0.4, np.sqrt(0.84), 0]])
+    rows = [dict(id=i, start=a, end=b, asr_logprob=-0.1)
+            for i, (a, b) in enumerate([(0, 2), (2, 2.5), (2.5, 4)])]
+    samples = np.repeat([0.2, -0.2, 0.1], [32000, 8000, 24000])
+    sf.write(tmp_path / "vox.wav", samples, 16000)
+    sf.write(tmp_path / "bg.wav", np.zeros(len(samples)), 16000)
+    with sf.SoundFile(tmp_path / "vox.wav") as vox, sf.SoundFile(tmp_path / "bg.wav") as bg:
+        refs = build_references(rows, vox, bg, tmp_path, lambda clip: np.array(next(vectors)))
+
+    assert [r["voice_cluster"] for r in rows] == ["speaker_1", "speaker_2", "speaker_1"]
+    assert refs["speaker_1"]["segment_ids"] == [0, 2]
+    assert refs["speaker_1"]["source_seconds"] == 3.5 and not refs["speaker_1"]["padded"]
+    main, sr = sf.read(tmp_path / refs["speaker_1"]["file"])
+    assert sr == 16000
+    np.testing.assert_allclose(main, np.r_[samples[:32000], samples[40000:]], atol=1/32768)
+    assert refs["speaker_2"]["segment_ids"] == [1]
+    assert refs["speaker_2"]["source_seconds"] == 0.5 and refs["speaker_2"]["padded"]
+    cameo, sr = sf.read(tmp_path / refs["speaker_2"]["file"])
+    assert sr == 16000 and len(cameo) == 48000 and not np.any(cameo[8000:])
+
+    lone = [dict(rows[1])]
+    with sf.SoundFile(tmp_path / "vox.wav") as vox, sf.SoundFile(tmp_path / "bg.wav") as bg:
+        assert build_references([], vox, bg, tmp_path, None) == {}
+        single = build_references(lone, vox, bg, tmp_path, lambda clip: np.ones(2))
+    assert lone[0]["voice_cluster"] == "speaker_1" and single["speaker_1"]["segment_ids"] == [1]

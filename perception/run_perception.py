@@ -15,6 +15,7 @@ from core.qwen import Qwen, parse_answer
 from core.runtime import clear_gpu, run_task
 
 DEFAULT_MODEL = "Qwen/Qwen3-VL-4B-Instruct"
+DEFAULT_SPEAKER_SIMILARITY = 0.20
 
 
 def transcribe(audio, duration):
@@ -79,65 +80,85 @@ def separate(audio, work):
         clear_gpu()
 
 
-def cluster_and_select(rows, work):
+def build_references(rows, vox, bg, work, encode):
+    """Cluster all turns by average cosine distance, then select clean speech per cluster."""
     import numpy as np
+    import soundfile as sf
+    from scipy.cluster.hierarchy import fcluster, linkage
+
+    if not rows:
+        return {}
+    similarity = float(os.getenv("SPEAKER_SIMILARITY") or DEFAULT_SPEAKER_SIMILARITY)
+    if not -1 <= similarity <= 1:
+        raise ValueError("SPEAKER_SIMILARITY must be between -1 and 1")
+    spans, embeddings = [], []
+    for row in rows:
+        a, b = (round(row[k] * 16000) for k in ("start", "end"))
+        vox.seek(a)
+        bg.seek(a)
+        clip, noise = vox.read(b-a, dtype="float32"), bg.read(b-a, dtype="float32")
+        if not len(clip) or len(noise) != len(clip):
+            raise ValueError(f"Missing or misaligned audio for segment {row['id']}")
+        emb = encode(np.pad(clip, (0, max(0, 8000 - len(clip)))))
+        if not np.isfinite(emb).all() or np.linalg.norm(emb) < 1e-8:
+            raise ValueError(f"Invalid voice embedding for segment {row['id']}")
+        embeddings.append(emb)
+        snr = 10 * np.log10((np.mean(clip**2)+1e-8) / (np.mean(noise**2)+1e-8))
+        quality = float(np.clip(snr, -30, 30) + 4*row["asr_logprob"]
+                        - 40*np.mean(abs(clip) > 0.98) + 3*np.mean(abs(clip) > 0.01))
+        spans.append((quality, a, a + len(clip), row["id"]))
+
+    labels = [1]
+    if len(rows) > 1:
+        tree = linkage(embeddings, method="average", metric="cosine")
+        labels = fcluster(tree, 1 - similarity, criterion="distance")
+    groups = {}
+    for row, label, span in zip(rows, labels, spans, strict=True):
+        # scipy labels reflect merge order. Assign public IDs by first appearance instead.
+        if label not in groups:
+            groups[label] = (f"speaker_{len(groups)+1}", [])
+        speaker, members = groups[label]
+        row["voice_cluster"] = speaker
+        members.append(span)
+
+    refs = {}
+    for speaker, members in groups.values():
+        ranked = sorted(members, key=lambda s: (s[2]-s[1] >= 48000, s[0]), reverse=True)
+        pieces, ids, count = [], [], 0
+        for _, a, b, line_id in ranked:
+            vox.seek(a)
+            piece = vox.read(min(b-a, 128000-count), dtype="float32")
+            pieces.append(piece)
+            ids.append(line_id)
+            count += len(piece)
+            if count >= 48000:
+                break
+        filename = f"ref_{speaker}.wav"
+        ref = np.pad(np.concatenate(pieces), (0, max(0, 48000-count)))
+        sf.write(work / filename, ref, 16000, subtype="PCM_16")
+        refs[speaker] = dict(file=filename, segment_ids=ids, source_seconds=count/16000,
+                             padded=count < 48000)
+    return refs
+
+
+def cluster_and_select(rows, work):
     import soundfile as sf
     import torch
     from speechbrain.inference.speaker import EncoderClassifier
 
     if not rows:
         return {}
-    enc = EncoderClassifier.from_hparams(source="speechbrain/spkrec-ecapa-voxceleb",
-                                         savedir=str(work / "ecapa"), run_opts={"device": "cuda:0"})
     for stem in ("vocals", "no_vocals"):
         ffmpeg("-i", work / f"{stem}.wav", "-ac", 1, "-ar", 16000, work / f"{stem}_16k.wav")
-    centroids, candidates = [], {}
-    threshold = float(os.getenv("SPEAKER_SIMILARITY", "0.68"))
+    enc = EncoderClassifier.from_hparams(source="speechbrain/spkrec-ecapa-voxceleb",
+                                         savedir=str(work / "ecapa"), run_opts={"device": "cuda:0"})
     try:
-        with sf.SoundFile(work / "vocals_16k.wav") as vox, sf.SoundFile(work / "no_vocals_16k.wav") as bg:
-            for row in rows:
-                a, b = (round(row[k] * 16000) for k in ("start", "end"))
-                vox.seek(a)
-                bg.seek(a)
-                clip, noise = vox.read(b-a, dtype="float32"), bg.read(b-a, dtype="float32")
-                if not len(clip):
-                    raise ValueError(f"Empty vocal segment {row['id']}")
-                padded = np.pad(clip, (0, max(0, 8000 - len(clip))))
-                with torch.inference_mode():
-                    emb = enc.encode_batch(torch.from_numpy(padded)[None]).flatten().cpu().numpy()
-                emb /= max(1e-8, np.linalg.norm(emb))
-                scores = [float(emb @ c / max(1e-8, np.linalg.norm(c))) for c in centroids]
-                if scores and max(scores) >= threshold:
-                    idx = int(np.argmax(scores))
-                    centroids[idx] += emb
-                else:
-                    idx = len(centroids)
-                    centroids.append(emb.copy())
-                speaker = row["voice_cluster"] = f"speaker_{idx+1}"
-                snr = 10 * np.log10((np.mean(clip**2)+1e-8) / (np.mean(noise**2)+1e-8))
-                quality = float(np.clip(snr, -30, 30) + 4*row["asr_logprob"]
-                                - 40*np.mean(abs(clip) > 0.98) + 3*np.mean(abs(clip) > 0.01))
-                candidates.setdefault(speaker, []).append((quality, a, b, row["id"]))
-            refs = {}
-            for speaker, spans in candidates.items():
-                ranked = sorted(spans, key=lambda s: (s[2]-s[1] >= 48000, s[0]), reverse=True)
-                pieces, ids, count = [], [], 0
-                for _, a, b, line_id in ranked:
-                    vox.seek(a)
-                    piece = vox.read(min(b-a, 128000-count), dtype="float32")
-                    pieces.append(piece)
-                    ids.append(line_id)
-                    count += len(piece)
-                    if count >= 48000:
-                        break
-                ref = np.concatenate(pieces)
-                # A brief cameo may have <3 s total speech. Preserve its voice and record the padding.
-                ref = np.pad(ref, (0, max(0, 48000-len(ref))))
-                filename = f"ref_{speaker}.wav"
-                sf.write(work / filename, ref, 16000)
-                refs[speaker] = dict(file=filename, segment_ids=ids, source_seconds=count/16000,
-                                     padded=count < 48000)
-            return refs
+        def encode(clip):
+            return enc.encode_batch(torch.from_numpy(clip)[None]).flatten().cpu().numpy()
+
+        with torch.inference_mode(), sf.SoundFile(work / "vocals_16k.wav") as vox, \
+                sf.SoundFile(work / "no_vocals_16k.wav") as bg:
+            return build_references(rows, vox, bg, work, encode)
     finally:
         del enc
         clear_gpu()
