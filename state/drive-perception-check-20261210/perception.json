@@ -192,7 +192,12 @@
         "age_band": "20s-30s",
         "emotion": "surprised or concerned",
         "action": "speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 1,
@@ -248,7 +253,12 @@
         "age_band": "20s",
         "emotion": "frustrated or upset",
         "action": "standing with eyes closed"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 2,
@@ -304,7 +314,12 @@
         "age_band": "20s-30s",
         "emotion": "disgusted or condescending",
         "action": "sitting at table, looking down"
-      }
+      },
+      "character_id": "young_woman_beige_dress",
+      "character_label": "Nữ trẻ váy be",
+      "character_confidence": "high",
+      "speaker_label": "Nữ trẻ váy be",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 3,
@@ -343,7 +358,12 @@
         "age_band": "20s-30s",
         "emotion": "neutral to slightly concerned",
         "action": "sitting at table, looking down"
-      }
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high",
+      "speaker_label": "Nữ trẻ blazer be",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 4,
@@ -387,7 +407,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly concerned",
         "action": "standing and looking at someone"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 5,
@@ -421,7 +446,12 @@
         "age_band": "20s-30s",
         "emotion": "surprised or startled",
         "action": "looking upward, mouth slightly open, possibly reacting to off-screen speech"
-      }
+      },
+      "character_id": "young_woman_beige_dress",
+      "character_label": "Nữ trẻ váy be",
+      "character_confidence": "high",
+      "speaker_label": "Nữ trẻ váy be",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 6,
@@ -460,7 +490,12 @@
         "age_band": "20s-30s",
         "emotion": "neutral to slightly concerned",
         "action": "presenting a lunchbox"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 7,
@@ -499,7 +534,12 @@
         "age_band": "20s-30s",
         "emotion": "smiling, slightly amused or content",
         "action": "standing, holding a bento box"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 8,
@@ -543,7 +583,12 @@
         "age_band": "20s-30s",
         "emotion": "smiling",
         "action": "standing behind counter"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 9,
@@ -582,7 +627,12 @@
         "age_band": "20s",
         "emotion": "smiling slightly, confident",
         "action": "standing, holding a lunchbox"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 10,
@@ -626,7 +676,12 @@
         "age_band": "20s",
         "emotion": "serious",
         "action": "standing"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 11,
@@ -670,7 +725,12 @@
         "age_band": "20s",
         "emotion": "focused, determined",
         "action": "lifting a pot lid while standing in a kitchen"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 12,
@@ -714,7 +774,12 @@
         "age_band": "20s",
         "emotion": "thoughtful or concerned",
         "action": "standing still, eyes closed"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 13,
@@ -758,7 +823,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly concerned",
         "action": "sitting at table, holding phone, looking down"
-      }
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high",
+      "speaker_label": "Nữ trẻ blazer be",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 14,
@@ -802,7 +872,12 @@
         "age_band": "20s",
         "emotion": "sad or weary",
         "action": "looking down with eyes slightly closed"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 15,
@@ -846,7 +921,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly serious",
         "action": "speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 16,
@@ -890,7 +970,12 @@
         "age_band": "20s-30s",
         "emotion": "concerned or thoughtful",
         "action": "holding tablet, looking off-screen"
-      }
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high",
+      "speaker_label": "Nữ trẻ blazer be",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 17,
@@ -934,7 +1019,12 @@
         "age_band": "20s",
         "emotion": "serious or focused",
         "action": "speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 18,
@@ -973,7 +1063,12 @@
         "age_band": "20s",
         "emotion": "surprised or shocked",
         "action": "speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 19,
@@ -1017,7 +1112,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly concerned",
         "action": "speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 20,
@@ -1051,7 +1151,12 @@
         "age_band": "20s-30s",
         "emotion": "neutral to slightly surprised",
         "action": "speaking, looking off-screen"
-      }
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high",
+      "speaker_label": "Nữ trẻ blazer be",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 21,
@@ -1085,7 +1190,12 @@
         "age_band": "20s-30s",
         "emotion": "neutral to slightly concerned",
         "action": "looking upward, holding tablet"
-      }
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high",
+      "speaker_label": "Nữ trẻ blazer be",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 22,
@@ -1129,7 +1239,12 @@
         "age_band": "20s",
         "emotion": "serious",
         "action": "standing"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 23,
@@ -1173,7 +1288,12 @@
         "age_band": "20s",
         "emotion": "frustrated or annoyed",
         "action": "standing still, looking slightly to the side"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 24,
@@ -1212,7 +1332,12 @@
         "age_band": "20s-30s",
         "emotion": "thoughtful, slightly concerned",
         "action": "sitting at table, looking upward and to side"
-      }
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high",
+      "speaker_label": "Nữ trẻ blazer be",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 25,
@@ -1241,7 +1366,12 @@
         "age_band": "20s",
         "emotion": "neutral",
         "action": "sitting at table, looking at others"
-      }
+      },
+      "character_id": "man_glasses_white_shirt",
+      "character_label": "Nam đeo kính áo trắng",
+      "character_confidence": "high",
+      "speaker_label": "Nam đeo kính áo trắng",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 26,
@@ -1280,7 +1410,12 @@
         "age_band": "20s",
         "emotion": "sighing or resigned",
         "action": "standing with eyes closed"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 27,
@@ -1324,7 +1459,12 @@
         "age_band": "20s",
         "emotion": "concerned or apologetic",
         "action": "looking down while speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 28,
@@ -1372,7 +1512,12 @@
         "age_band": "40-50",
         "emotion": "smiling, friendly",
         "action": "speaking to someone off-screen, gesturing with hand"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 29,
@@ -1416,7 +1561,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly concerned",
         "action": "standing and facing someone off-screen"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 30,
@@ -1460,7 +1610,12 @@
         "age_band": "40-50",
         "emotion": "appreciative, slightly amused",
         "action": "speaking to someone off-screen, gesturing with hand"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 31,
@@ -1504,7 +1659,12 @@
         "age_band": "20s-30s",
         "emotion": "serious, contemplative",
         "action": "standing still, looking forward"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 32,
@@ -1548,7 +1708,12 @@
         "age_band": "20s-30s",
         "emotion": "serious, resigned",
         "action": "standing still, eyes closed"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 33,
@@ -1587,7 +1752,12 @@
         "age_band": "40-50",
         "emotion": "regretful or reflective",
         "action": "speaking"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 34,
@@ -1631,7 +1801,12 @@
         "age_band": "40-50",
         "emotion": "serious, assertive",
         "action": "speaking, gesturing with hand to chest"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 35,
@@ -1675,7 +1850,12 @@
         "age_band": "20s",
         "emotion": "serious, composed",
         "action": "standing still, looking slightly downward"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 36,
@@ -1719,7 +1899,12 @@
         "age_band": "20s",
         "emotion": "serious, somber",
         "action": "standing still, looking forward"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 37,
@@ -1763,7 +1948,12 @@
         "age_band": "40-50",
         "emotion": "serious, authoritative",
         "action": "pointing while speaking"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 38,
@@ -1807,7 +1997,12 @@
         "age_band": "20s",
         "emotion": "serious, contemplative, resigned",
         "action": "standing still, looking forward"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 39,
@@ -1851,7 +2046,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly serious",
         "action": "standing still, looking directly at camera"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 40,
@@ -1895,7 +2095,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly serious",
         "action": "standing still, looking directly at camera"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 41,
@@ -1939,7 +2144,12 @@
         "age_band": "middle-aged",
         "emotion": "serious",
         "action": "speaking to younger man"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 42,
@@ -1983,7 +2193,12 @@
         "age_band": "20s",
         "emotion": "serious, possibly secretive or conflicted",
         "action": "speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 43,
@@ -2027,7 +2242,12 @@
         "age_band": "40-50",
         "emotion": "concerned or secretive",
         "action": "speaking"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 44,
@@ -2071,7 +2291,12 @@
         "age_band": "20s",
         "emotion": "serious, possibly concerned or contemplative",
         "action": "standing still, looking slightly off-camera"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 45,
@@ -2110,7 +2335,12 @@
         "age_band": "40-50",
         "emotion": "serious, concerned",
         "action": "speaking"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 46,
@@ -2149,7 +2379,12 @@
         "age_band": "20s",
         "emotion": "serious, contemplative",
         "action": "standing still, looking directly at camera"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 47,
@@ -2193,7 +2428,12 @@
         "age_band": "40-50",
         "emotion": "frustrated or exasperated",
         "action": "speaking"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 48,
@@ -2237,7 +2477,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly regretful",
         "action": "looking slightly off-camera"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 49,
@@ -2281,7 +2526,12 @@
         "age_band": "40-50",
         "emotion": "serious, earnest",
         "action": "gesturing with hand to chest while speaking"
-      }
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "speaker_label_confidence": "high"
     },
     {
       "id": 50,
@@ -2325,7 +2575,12 @@
         "age_band": "unknown",
         "emotion": "grateful",
         "action": "being comforted"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 51,
@@ -2359,7 +2614,12 @@
         "age_band": "20s",
         "emotion": "exhausted",
         "action": "closing eyes"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 52,
@@ -2388,7 +2648,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly amused",
         "action": "speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 53,
@@ -2432,7 +2697,12 @@
         "age_band": "20s",
         "emotion": "concerned",
         "action": "talking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     },
     {
       "id": 54,
@@ -2471,7 +2741,12 @@
         "age_band": "20s",
         "emotion": "neutral to slightly concerned",
         "action": "speaking"
-      }
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "speaker_label_confidence": "medium"
     }
   ],
   "schema": 1,
@@ -2489,5 +2764,121 @@
     "size": 21620804,
     "digest": "sha256:b266f6eb8ad7d41e223c201c701a0b5bc9e18d2faba7f39ba8c2ca14f3784808",
     "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/no_vocals.wav"
-  }
+  },
+  "character_map": {
+    "young_man_blue_shirt": {
+      "display_name": "Nam trẻ áo xanh/xám",
+      "description": "nam trẻ, trang phục xanh hoặc xám, gồm các cảnh áo bếp",
+      "segment_ids": [
+        0,
+        1,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        17,
+        18,
+        19,
+        22,
+        23,
+        26,
+        27,
+        29,
+        31,
+        32,
+        35,
+        36,
+        38,
+        39,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        51,
+        52,
+        53,
+        54
+      ],
+      "count": 36
+    },
+    "young_woman_beige_dress": {
+      "display_name": "Nữ trẻ váy be",
+      "description": "nữ trẻ, váy hoặc áo màu be, tóc buộc hoặc chải gọn",
+      "segment_ids": [
+        2,
+        5
+      ],
+      "count": 2
+    },
+    "young_woman_beige_blazer": {
+      "display_name": "Nữ trẻ blazer be",
+      "description": "nữ trẻ, blazer hoặc vest màu be, trang sức vàng",
+      "segment_ids": [
+        3,
+        13,
+        16,
+        20,
+        21,
+        24
+      ],
+      "count": 6
+    },
+    "older_man_dark_suit": {
+      "display_name": "Nam trung niên vest sẫm",
+      "description": "nam trung niên, vest sẫm, cà vạt họa tiết và ghim ve áo",
+      "segment_ids": [
+        28,
+        30,
+        33,
+        34,
+        37,
+        41,
+        43,
+        45,
+        47,
+        49
+      ],
+      "count": 10
+    },
+    "man_glasses_white_shirt": {
+      "display_name": "Nam đeo kính áo trắng",
+      "description": "nam đeo kính, áo trắng",
+      "segment_ids": [
+        25
+      ],
+      "count": 1
+    }
+  },
+  "review_assets": {
+    "perception_review.srt": {
+      "id": 862012642,
+      "name": "perception_review.srt",
+      "size": 11462,
+      "digest": "sha256:71196eef2389b95c4c48af6f7cd4eb62623c6ac21d1b889982987e9d619207d3",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/perception_review.srt"
+    },
+    "perception_review.vtt": {
+      "id": 862012696,
+      "name": "perception_review.vtt",
+      "size": 11469,
+      "digest": "sha256:b34445a3f812e95994aa054df7db28ea014d1b2b9a0b6911e33d1af65bd25940",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/perception_review.vtt"
+    },
+    "character_map.json": {
+      "id": 862012769,
+      "name": "character_map.json",
+      "size": 1565,
+      "digest": "sha256:4ef1d12ddb53202884d42bafd66d4ccb2a526ee26a5fb523731ac40c2b53b42e",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/character_map.json"
+    }
+  },
+  "review_schema": 1
 }
