@@ -1,9 +1,10 @@
 """CPU regression checks for cloud handoffs and timing. No external service calls."""
 import base64
 import copy
-import sys
 import json
-from types import SimpleNamespace
+import os
+import sys
+from types import ModuleType, SimpleNamespace
 
 import numpy as np
 import pytest
@@ -42,27 +43,23 @@ class MemoryHub:
 
 
 def test_kaggle_api_token_secret(monkeypatch):
-    import types
-
     class FakeKaggleApi:
         def authenticate(self):
-            assert __import__("os").environ["KAGGLE_API_TOKEN"] == "KGAT_test-token"
-            assert "KAGGLE_KEY" not in __import__("os").environ
+            assert os.environ["KAGGLE_API_TOKEN"] == "KGAT_test-token"
+            assert "KAGGLE_KEY" not in os.environ
 
         def get_config_value(self, key):
             assert key == "username"
             return "perception-user"
 
     modules = {
-        "kaggle": types.ModuleType("kaggle"),
-        "kaggle.api": types.ModuleType("kaggle.api"),
-        "kaggle.api.kaggle_api_extended": types.ModuleType("kaggle.api.kaggle_api_extended"),
+        "kaggle": ModuleType("kaggle"),
+        "kaggle.api": ModuleType("kaggle.api"),
+        "kaggle.api.kaggle_api_extended": ModuleType("kaggle.api.kaggle_api_extended"),
     }
     modules["kaggle.api.kaggle_api_extended"].KaggleApi = FakeKaggleApi
-    monkeypatch.setitem(__import__("sys").modules, "kaggle", modules["kaggle"])
-    monkeypatch.setitem(__import__("sys").modules, "kaggle.api", modules["kaggle.api"])
-    monkeypatch.setitem(__import__("sys").modules,
-                        "kaggle.api.kaggle_api_extended", modules["kaggle.api.kaggle_api_extended"])
+    for name, module in modules.items():
+        monkeypatch.setitem(sys.modules, name, module)
     monkeypatch.setenv("PERCEPTION_KAGGLE_USER", "perception-user")
     monkeypatch.setenv("PERCEPTION_KAGGLE_KEY", "KGAT_test-token")
     monkeypatch.setenv("KAGGLE_KEY", "stale-legacy-key")

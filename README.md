@@ -31,7 +31,7 @@ Chạy tại thư mục gốc dự án.
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt kaggle==2.2.5
+python -m pip install -r requirements.txt kaggle==2.2.5 six
 cp .env.example .env
 ```
 
@@ -52,7 +52,7 @@ Kaggle chạy notebook ở máy khác với Actions runner. Pipeline dùng **PyN
 
 #### Tạo notebook
 
-Tạo ba notebook private ở chế độ quick save. Các lệnh sau lấy đúng bộ credentials trong `.env`.
+Dùng workflow **Prepare Kaggle notebook** để tạo notebook riêng tư ở chế độ quick save. Khi chạy từ máy local, các lệnh sau đọc thông tin xác thực của từng notebook từ `.env`.
 
 ```bash
 python -m tools.orchestrate bootstrap --task perception
@@ -92,7 +92,7 @@ Lệnh tạo branch trạng thái nếu cần, tạo hoặc tìm release tag `ph
 
 Cũng có thể tạo release trong GitHub UI, upload file **đúng tên `source.mp4`**, rồi vào **Actions → Video localization → Run workflow** và nhập tag release. Bot báo tên tác vụ khi bắt đầu, hoàn tất hoặc gặp lỗi. Khi video đã lồng tiếng sẵn sàng, Actions gửi `browser_download_url` của `final_dubbed_phim-demo.mp4`.
 
-Trong lần chạy kiểm thử perception riêng, bật input **Dừng sau khi hoàn tất phân tích hình ảnh và âm thanh**. Job sẽ lưu kết quả perception và không kích hoạt dịch. Một lần **Run workflow** mới với cùng `job_id` sẽ tiếp tục từ bản dịch như thường lệ.
+Trong lần chạy kiểm thử perception riêng, bật input **Dừng sau khi hoàn tất phân tích hình ảnh và âm thanh**. Job sẽ lưu kết quả perception và không kích hoạt dịch. Một lần **Run workflow** mới với cùng `job_id` sẽ tiếp tục ở phần dịch nếu bỏ chọn tùy chọn dừng.
 
 ## Phân bổ GPU theo tác vụ
 
