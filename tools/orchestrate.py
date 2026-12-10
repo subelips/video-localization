@@ -1,0 +1,163 @@
+import argparse
+import os
+import tempfile
+import time
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from core.github_sync import GitHub, asset_record, job_id
+from core.handoff import seal_env
+from core.jobs import SUBMITTED_EVENT, TASKS, Jobs
+from core.telegram_notifier import error_text, notify, redact
+from tools.package_kernel import render
+
+
+def kaggle_api(task):
+    prefix = task.upper() + "_KAGGLE_"
+    for key, suffix in (("KAGGLE_USERNAME", "USER"), ("KAGGLE_KEY", "KEY")):
+        if os.getenv(prefix + suffix):
+            os.environ[key] = os.environ[prefix + suffix]
+        if not os.getenv(key):
+            raise RuntimeError(f"Missing credential {prefix + suffix}")
+    from kaggle.api.kaggle_api_extended import KaggleApi
+    api = KaggleApi()
+    api.authenticate()
+    return api
+
+
+def bootstrap(task):
+    api = kaggle_api(task)
+    with tempfile.TemporaryDirectory() as tmp:
+        slug = render(task, Path(tmp))
+        result = api.kernels_push(tmp, no_run=True)
+        if not result or result.error:
+            raise RuntimeError(f"Kaggle quick save failed: {getattr(result, 'error', '')}")
+        print(f"Attach DUB_WORKER_PRIVATE_KEY to https://www.kaggle.com/code/{slug}")
+
+
+def route(jobs, event):
+    jobs.hub.ensure_branch()
+    if event in ("manual", SUBMITTED_EVENT):
+        source = jobs.hub.asset(jobs.hub.release(jobs.id), "source.mp4")
+        if not source or source["state"] != "uploaded":
+            raise FileNotFoundError(f"No source.mp4 in release {jobs.id}")
+        row = jobs.create(asset_record(source))
+    else:
+        row = jobs.get()
+    if row["status"] == "COMPLETED" and event in ("manual", TASKS["synthesis"].event):
+        return None if row.get("notified") else "finish"
+    if event == "manual" and row["status"] == "FAILED":
+        return row["task"]
+    for task, spec in TASKS.items():
+        if row["status"] == spec.ready_status and event in ("manual", spec.trigger):
+            return task
+    # A new manual workflow can reattach a monitor to an existing Kaggle version.
+    if event == "manual" and row["status"] in ("RUNNING", "SUBMITTED"):
+        if not row.get("kernel"):
+            raise RuntimeError("Submission has no recorded version. See README recovery instructions.")
+        return row["task"]
+    return None
+
+
+def wait_kernel(jobs, api, version, task, attempt):
+    spec = TASKS[task]
+    terminal = {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}
+    errors = 0
+    while True:
+        row = jobs.get()
+        if row.get("attempt") != attempt:
+            return
+        if row["status"] == spec.done_status:
+            if row.get("pending_event"):
+                jobs.hub.dispatch(spec.event, jobs.id)
+                jobs.patch(attempt, [spec.done_status], pending_event=None)
+            return
+        if row["status"] == "FAILED":
+            raise RuntimeError(row.get("error") or f"Lỗi khi {spec.activity}")
+        try:
+            status = api.kernels_status(version)
+            errors = 0
+        except Exception:
+            errors += 1
+            if errors == 6:
+                raise RuntimeError(f"Lost monitor for {version}. Re-run manual dispatch to reconnect.")
+            time.sleep(30)
+            continue
+        if status.status.name in terminal:
+            detail = redact(f"Kaggle {version}: {status.status.name}. {status.failure_message or 'See notebook logs.'}")
+            row = jobs.patch(attempt, ["SUBMITTED", "RUNNING"], status="FAILED", error=detail[-2000:])
+            if row.get("attempt") == attempt and row["status"] == "FAILED":
+                notify(f"{jobs.id} · Lỗi khi {spec.activity}\n{detail[-2000:]}")
+                raise RuntimeError(detail)
+            continue
+        time.sleep(45)
+
+
+def launch(jobs, task, manual):
+    row = jobs.get()
+    if manual and row["task"] == task and row["status"] in ("RUNNING", "SUBMITTED") and row.get("kernel"):
+        return wait_kernel(jobs, kaggle_api(task), row["kernel"], task, row["attempt"])
+    attempt = jobs.reserve(task, retry=manual)
+    if not attempt:
+        return
+    try:
+        api = kaggle_api(task)
+        config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt,
+                  "GITHUB_REPOSITORY": os.environ["GITHUB_REPOSITORY"]}
+        if task == "perception":
+            config.update({k: os.environ[k] for k in ("OCR_LANG", "PERCEPTION_VLM_MODEL") if os.getenv(k)})
+        public_key = os.getenv("DUB_WORKER_PUBLIC_KEY") or os.environ[task.upper() + "_WORKER_PUBLIC_KEY"]
+        config["DUB_SEALED_ENV"] = seal_env(config, public_key)
+        with tempfile.TemporaryDirectory() as tmp:
+            slug = render(task, Path(tmp), config=config)
+            result = api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000")
+            if not result or result.error or not result.version_number:
+                raise RuntimeError(f"Kaggle submit failed: {getattr(result, 'error', '')}")
+            version = f"{slug}/{result.version_number}"
+    except Exception as exc:
+        # If the remote worker has already claimed the submission, it remains the owner.
+        detail = error_text(exc)
+        jobs.patch(attempt, ["SUBMITTED"], status="FAILED", error=detail)
+        notify(f"{jobs.id} · Lỗi khi gửi tác vụ {TASKS[task].activity}\n{detail}")
+        raise
+    jobs.patch(attempt, ["SUBMITTED", "RUNNING"], kernel=version)
+    print(f"https://www.kaggle.com/code/{version}", flush=True)
+    wait_kernel(jobs, api, version, task, attempt)
+
+
+def main():
+    load_dotenv()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=("bootstrap", "route", "launch", "finish", "release-attempt"))
+    parser.add_argument("--task", choices=TASKS)
+    parser.add_argument("--job-id", default=os.getenv("JOB_ID"))
+    parser.add_argument("--attempt", help="Exact token of a stopped, orphaned attempt")
+    args = parser.parse_args()
+    if args.command in ("bootstrap", "launch") and not args.task:
+        parser.error("--task is required for bootstrap and launch")
+    if args.command == "bootstrap":
+        return bootstrap(args.task)
+    jobs = Jobs(GitHub(), job_id(args.job_id))
+    event = os.environ.get("EVENT_TYPE", "manual")
+    if args.command == "route":
+        task = route(jobs, event)
+        account = task.upper() if task in TASKS else ""
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            print(f"task={task or ''}", f"account={account}", sep="\n", file=f)
+    elif args.command == "launch":
+        launch(jobs, args.task, event == "manual")
+    elif args.command == "release-attempt":
+        if not args.attempt:
+            parser.error("--attempt is required")
+        jobs.patch(args.attempt, ["SUBMITTED", "RUNNING"], status="FAILED",
+                   error="Operator confirmed the previous kernel has stopped")
+    else:
+        row = jobs.get()
+        if row["status"] == "COMPLETED" and not row.get("notified"):
+            notify(f"{jobs.id} · Đã lồng tiếng video\n{row['final']['browser_download_url']}", required=True)
+            jobs.patch(row["attempt"], ["COMPLETED"], notified=True)
+
+
+if __name__ == "__main__":
+    main()

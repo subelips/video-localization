@@ -1,0 +1,47 @@
+import json
+import re
+
+from .runtime import clear_gpu
+
+
+class Qwen:
+    def __init__(self, model_id, *, split):
+        import torch
+        from transformers import AutoModelForImageTextToText, AutoProcessor
+        try:
+            self.processor = AutoProcessor.from_pretrained(model_id)
+            placement = {"device_map": "balanced", "max_memory": {0: "13GiB", 1: "13GiB"}} if split else {
+                "device_map": {"": 1}
+            }
+            self.model = AutoModelForImageTextToText.from_pretrained(
+                model_id, dtype=torch.float16, attn_implementation="sdpa", **placement
+            ).eval()
+        except (ValueError, OSError, KeyError) as exc:
+            raise RuntimeError(f"Cannot load {model_id}. Verify model access and Transformers support. "
+                               "Set PERCEPTION_VLM_MODEL explicitly for a compatible perception checkpoint.") from exc
+        if split and not {0, 1}.issubset({p.device.index for p in self.model.parameters() if p.is_cuda}):
+            raise RuntimeError("The Qwen model did not shard across both GPUs")
+
+    def ask(self, system, prompt, tokens, images=()):
+        import torch
+        content = [{"type": "image", "image": img} for img in images]
+        content.append({"type": "text", "text": prompt})
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
+        template = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        kwargs = {"images": list(images)} if images else {}
+        inputs = self.processor(text=[template], return_tensors="pt", **kwargs)
+        inputs = inputs.to(self.model.get_input_embeddings().weight.device)
+        with torch.inference_mode():
+            out = self.model.generate(**inputs, max_new_tokens=tokens, do_sample=False)
+        answer = self.processor.batch_decode(out[:, inputs.input_ids.shape[1]:],
+                                             skip_special_tokens=True)[0].strip()
+        return answer
+
+    def close(self):
+        del self.model, self.processor
+        clear_gpu()
+
+
+def parse_answer(text):
+    text = re.sub(r"^" + chr(96) * 3 + r"(?:json)?\s*|\s*" + chr(96) * 3 + "$", "", text.strip())
+    return json.loads(text)

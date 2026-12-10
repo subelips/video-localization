@@ -1,0 +1,212 @@
+"""CPU regression checks for cloud handoffs and timing. No external service calls."""
+import base64
+import copy
+import sys
+import json
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import soundfile as sf
+
+from core.github_sync import GitHub, asset_record
+from core.jobs import INDEX, TASKS, Jobs
+from core.media import extract_audio, ffmpeg, probe, video_clock
+from tools import orchestrate
+from tools.orchestrate import route
+from tools.package_kernel import render
+from synthesis import run_synthesis as synthesis
+from translation import run_translation as translation
+
+
+class MemoryHub:
+    def __init__(self):
+        self.files = {}
+        self.events = []
+
+    def read_json(self, path):
+        return copy.deepcopy(self.files[path])
+
+    def update_json(self, path, transform):
+        self.files[path] = transform(copy.deepcopy(self.files.get(path)))
+        return self.read_json(path)
+
+    def write_json(self, path, value):
+        self.files[path] = copy.deepcopy(value)
+
+    def dispatch(self, event, job):
+        self.events.append((event, job))
+
+    def ensure_branch(self):
+        pass
+
+
+def test_durable_handoffs():
+    hub = MemoryHub()
+    jobs = Jobs(hub, "episode")
+    row = jobs.create({"id": 123})
+    assert row["status"] == "QUEUED" and row["task"] == "perception"
+    assert jobs.reserve("translation") is None
+    original = jobs.reserve("perception")
+    assert original and jobs.reserve("perception") is None
+    assert jobs.start("perception", original) and not jobs.start("perception", original)
+    jobs.patch(original, ["RUNNING"], status="FAILED")
+    assert jobs.reserve("perception") is None
+    assert jobs.reserve("translation", retry=True) is None
+    attempt = jobs.reserve("perception", retry=True)
+    assert attempt != original and jobs.start("perception", attempt)
+    assert jobs.patch(original, ["RUNNING"], status="FAILED")["status"] == "RUNNING"
+
+    for task, next_action in (("perception", "translation"), ("translation", "synthesis"), ("synthesis", "finish")):
+        spec = TASKS[task]
+        if task != "perception":
+            attempt = jobs.reserve(task)
+            assert jobs.start(task, attempt)
+        assert jobs.get()["task"] == task
+        jobs.patch(attempt, ["RUNNING"], status=spec.done_status)
+        assert route(jobs, spec.event) == next_action
+        assert route(jobs, "unrelated") is None
+        assert jobs.reserve(task) is None
+
+
+@pytest.mark.parametrize(("status", "event", "output", "account"), [
+    ("QUEUED", "dub.submitted", "perception", "PERCEPTION"),
+    ("PERCEPTION_COMPLETED", "dub.perception.completed", "translation", "TRANSLATION"),
+    ("TRANSLATION_COMPLETED", "dub.translation.completed", "synthesis", "SYNTHESIS"),
+    ("FAILED", "manual", "translation", "TRANSLATION"),
+    ("RUNNING", "manual", "translation", "TRANSLATION"),
+    ("RUNNING", "dub.perception.completed", "", ""),
+    ("COMPLETED", "dub.completed", "finish", ""),
+])
+def test_actions_routing(monkeypatch, tmp_path, status, event, output, account):
+    hub = MemoryHub()
+    source = {"id": 9, "name": "source.mp4", "state": "uploaded", "size": 85}
+    hub.release = lambda job: {"id": 7}
+    hub.asset = lambda release, name: source
+    jobs = Jobs(hub, "example")
+    jobs.create(asset_record(source))
+    if status != "QUEUED":
+        jobs.edit(lambda row: dict(row, task="translation", status=status, kernel="owner/dub-translation/7"))
+    result = tmp_path / "outputs"
+    monkeypatch.setattr(orchestrate, "GitHub", lambda: hub)
+    monkeypatch.setenv("GITHUB_OUTPUT", str(result))
+    monkeypatch.setenv("EVENT_TYPE", event)
+    monkeypatch.setattr(sys, "argv", ["control", "route", "--job-id", jobs.id])
+    orchestrate.main()
+    assert result.read_text().splitlines() == [f"task={output}", f"account={account}"]
+
+
+def test_contents_conflict_reapplies_update(monkeypatch):
+    gh = object.__new__(GitHub)
+    state = {}
+    puts = []
+    def request(method, path, **kwargs):
+        if method == "GET":
+            data = base64.b64encode(json.dumps(state).encode()).decode()
+            return SimpleNamespace(status_code=200, json=lambda: {"sha": str(len(state)),
+                                                                  "encoding": "base64", "content": data})
+        puts.append(kwargs["json"])
+        if len(puts) == 1:
+            state["another-job"] = {"status": "RUNNING"}
+            return SimpleNamespace(ok=False, status_code=409)
+        state.update(json.loads(base64.b64decode(puts[-1]["content"])))
+        return SimpleNamespace(ok=True, status_code=200)
+    monkeypatch.setattr(gh, "request", request)
+    monkeypatch.setattr("core.github_sync.pause", lambda *args: None)
+    Jobs(gh, "my-job").create({"id": 7})
+    assert set(state) == {"my-job", "another-job"}
+    assert [p["sha"] for p in puts] == ["0", "1"]
+
+
+def test_packaging_all_tasks(tmp_path, monkeypatch):
+    import nbformat
+    import io
+    import zipfile
+    monkeypatch.setenv("KAGGLE_USERNAME", "test-owner")
+    monkeypatch.setenv("GH_PAT_TOKEN", "sentinel-never-in-notebook")
+    for task in TASKS:
+        slug = render(task, tmp_path, config={"JOB_ID": "job", "PIPELINE_ATTEMPT": "abc"})
+        meta = json.loads((tmp_path / "kernel-metadata.json").read_text())
+        nb = nbformat.read(tmp_path / meta["code_file"], as_version=4)
+        nbformat.validate(nb)
+        assert slug.startswith("test-owner/") and meta["machine_shape"] == "NvidiaTeslaT4"
+        for cell in nb.cells:
+            if cell.cell_type == "code":
+                compile(cell.source, meta["code_file"], "exec")
+        assert "sentinel-never-in-notebook" not in str(nb)
+        import ast
+        tree = ast.parse(nb.cells[1].source)
+        payload = max((n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)
+                       and isinstance(n.value, str)), key=len)
+        with zipfile.ZipFile(io.BytesIO(base64.b64decode(payload))) as z:
+            assert "core/github_sync.py" in z.namelist()
+            assert [k for k in z.namelist() if "/run_" in k] == [f"{task}/run_{task}.py"]
+            assert "tools/install_task.py" in z.namelist()
+            assert not any(".env" in k for k in z.namelist())
+
+
+def test_translation_repairs_and_preserves_time():
+    rows = [dict(id=0, start=1.25, end=2.75, asr="hello", voice_cluster="speaker_1",
+                 scene={"action": "greets"}, ocr=[])]
+    raw = dict(segments=rows, speakers={"speaker_1": {"segment_ids": [0]}}, language="en")
+    good = dict(id=0, vi="Chào em.", corrected_asr="Hello.", speaker_id="speaker_1", emotion="",
+                address_note="anh-em")
+    outputs = iter([json.dumps([dict(good, speaker_id="unregistered")]), json.dumps([good])])
+    result = translation.localize(raw, SimpleNamespace(ask=lambda *a, **kw: next(outputs)))
+    assert result[0]["start"] == 1.25 and result[0]["duration"] == 1.5
+    assert result[0]["vi"] == "Chào em."
+    with pytest.raises(ValueError):
+        translation.check_batch([dict(good, vi="a" * 220)], rows, raw["speakers"])
+
+
+def tone(seconds, hz, level=0.2):
+    samples = np.arange(round(seconds*48000))
+    return level*np.sin(2*np.pi*hz*samples/48000)
+
+
+@pytest.mark.parametrize("silent", [False, True])
+def test_real_mux_and_sample_placement(tmp_path, silent):
+    video = tmp_path / "source.mp4"
+    ffmpeg("-f", "lavfi", "-i", "color=blue:size=96x64:rate=25:duration=3", "-f", "lavfi",
+           "-i", "sine=frequency=110:duration=3", "-c:v", "libx264", "-threads", 1,
+           "-pix_fmt", "yuv420p", "-c:a", "aac", video)
+    origin, duration = video_clock(video)
+    bg = tmp_path / "no_vocals.wav"
+    extract_audio(video, bg, origin, duration)
+    rows = [] if silent else [dict(id=0, start=0.5, end=1.5), dict(id=1, start=1.2, end=2.3)]
+    for row, sec in zip(rows, (1.19, 0.35)):
+        sf.write(tmp_path / f"line-{row['id']}.wav", tone(sec, 550), 48000)
+    dialogue = synthesis.render_timeline(rows, duration, tmp_path)
+    samples = np.fromfile(dialogue, dtype="<f4")
+    assert len(samples) == 3*48000 and not samples[:24000].any()
+    if rows:
+        assert np.max(abs(samples[30000:50000])) > 0.15
+        assert np.max(abs(samples[58500:63500])) > 0.2
+        assert not samples[round(1.8*48000):].any()
+    final = tmp_path / "final.mp4"
+    synthesis.mux(video, bg, dialogue, duration, final)
+    streams = probe(final)["streams"]
+    assert [s["codec_name"] for s in streams] == ["h264", "aac"]
+    assert streams[1]["tags"]["language"] == "vie"
+    assert abs(float(streams[1]["duration"])-duration) < 0.025
+    assert abs(float(streams[0]["duration"])-duration) < 0.001
+
+
+def test_overlong_audio_fails_without_cutting(tmp_path):
+    sf.write(tmp_path / "line-0.wav", tone(1.6, 330), 48000)
+    with pytest.raises(ValueError, match="atempo"):
+        synthesis.render_timeline([{"id": 0, "start": 0, "end": 1}], 1, tmp_path)
+
+
+def test_monitor_repairs_dispatch_after_commit():
+    from tools.orchestrate import wait_kernel
+    hub = MemoryHub()
+    jobs = Jobs(hub, "episode")
+    jobs.create({"id": 9})
+    spec = TASKS["perception"]
+    token = jobs.reserve("perception")
+    jobs.start("perception", token)
+    jobs.patch(token, ["RUNNING"], status=spec.done_status, pending_event=spec.event)
+    wait_kernel(jobs, None, "owner/slug/1", "perception", token)
+    assert hub.events == [(spec.event, "episode")]
+    assert not hub.files[INDEX]["episode"]["pending_event"]

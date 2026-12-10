@@ -1,0 +1,5 @@
+transformers==4.57.6
+vieneu==3.8.7
+gradio==5.49.1
+soundfile>=0.12,<1
+numpy>=1.26,<2
