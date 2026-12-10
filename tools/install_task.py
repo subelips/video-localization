@@ -4,10 +4,22 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import venv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def create_runtime(target):
+    uv = shutil.which("uv")
+    with tempfile.TemporaryDirectory(prefix="dub-uv-") as tools:
+        if not uv:
+            subprocess.run([sys.executable, "-m", "pip", "install", "--no-deps",
+                            "--target", tools, "uv==0.13.13"], check=True)
+            uv = str(Path(tools) / "bin" / "uv")
+        subprocess.run([uv, "venv", "--python", "3.11", "--managed-python", "--seed", str(target)],
+                       env={**os.environ, "UV_NATIVE_TLS": "true"}, check=True)
 
 
 def install(python, *packages):
@@ -18,7 +30,14 @@ def install(python, *packages):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("task", choices=("perception", "translation", "synthesis"))
-    folder = parser.parse_args().task
+    parser.add_argument("--create-runtime", type=Path)
+    args = parser.parse_args()
+    folder = args.task
+    if args.create_runtime:
+        create_runtime(args.create_runtime)
+        python = args.create_runtime / "bin" / "python"
+        subprocess.run([str(python), __file__, folder], check=True)
+        return
     if not all(shutil.which(tool) for tool in ("ffmpeg", "ffprobe")):
         raise RuntimeError("Install FFmpeg with ffprobe before starting the notebook")
     install(sys.executable, "torch==2.8.0", "torchvision==0.23.0", "torchaudio==2.8.0",
