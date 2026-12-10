@@ -74,6 +74,8 @@ class Jobs:
                 row.update(status="SUBMITTED", task=task, attempt=attempt, error=None, kernel=None, pending_event=None)
                 row.pop("worker", None)
                 row.pop("input_dataset", None)
+                row.pop("submission", None)
+                row.pop("replacing_queued", None)
             return row
         row = self.edit(reserve_if_ready)
         return attempt if row.get("attempt") == attempt else None

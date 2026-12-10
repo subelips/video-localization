@@ -1,15 +1,20 @@
 """Exercise the three public task entry points with synthetic inference on CPU."""
 import copy
 import hashlib
+import json
+import re
+from pathlib import Path
 import shutil
 import sys
 from concurrent.futures import Future
 from types import SimpleNamespace
 
+import pytest
 import numpy as np
 import soundfile as sf
 
-from core import runtime
+from core import batch, runtime
+from tools.kaggle_files import prepare_inputs, publish_outputs
 from core.github_sync import asset_record
 from core.jobs import Jobs
 from core.media import ffmpeg, probe
@@ -35,11 +40,12 @@ class InlinePool:
         return future
 
 
-def test_dubbing_contract_and_final_notice(tmp_path, monkeypatch):
+@pytest.mark.parametrize("use_kaggle_files", [False, True])
+def test_dubbing_contract_and_final_notice(tmp_path, monkeypatch, use_kaggle_files):
     docs, assets, events, messages = {}, {}, [], []
     job = "dialogue"
     def upload(release, path, **kwargs):
-        name = path.name
+        name = kwargs.get("name", path.name)
         dest = tmp_path / name
         if path != dest:
             shutil.copyfile(path, dest)
@@ -87,7 +93,31 @@ def test_dubbing_contract_and_final_notice(tmp_path, monkeypatch):
     for task, module in (("perception", perception), ("translation", translation), ("synthesis", synthesis)):
         attempt = jobs.reserve(task)
         monkeypatch.setattr(sys, "argv", ["worker", "--job-id", job, "--attempt", attempt])
-        runtime.run_task(task, module.process)
+        if not use_kaggle_files:
+            runtime.run_task(task, module.process)
+            continue
+        group = tmp_path / task
+        inputs, output = group / "inputs", group / "output"
+        inputs.mkdir(parents=True)
+        def create_dataset(folder, *, public, quiet, convert_to_csv):
+            assert Path(folder) == inputs and public is False
+            assert json.loads((inputs / "request.json").read_text()) == {
+                "attempt": attempt, "task": task, "job_id": job}
+            return SimpleNamespace(status="ok", error=None)
+        def fetch_outputs(version, folder, *, file_pattern, force):
+            assert version == "owner/per-run/1"
+            for path in output.iterdir():
+                assert re.fullmatch(file_pattern, path.name)
+                shutil.copyfile(path, Path(folder) / path.name)
+        api = SimpleNamespace(dataset_create_new=create_dataset, dataset_status=lambda _: "ready",
+                              kernels_output=fetch_outputs)
+        monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+        prepare_inputs(api, jobs, task, attempt, inputs)
+        assert jobs.start(task, attempt)
+        batch.run_batch(task, inputs, output, job, attempt)
+        changes = publish_outputs(api, jobs, "owner/per-run/1", task, attempt)
+        row = jobs.complete(task, attempt, dispatch=True, **changes)
+        hub.dispatch(row["pending_event"], job)
     row = jobs.get()
     assert row["status"] == "COMPLETED" and row["task"] == "synthesis"
     assert events == ["dub.perception.completed", "dub.translation.completed", "dub.completed"]
@@ -100,6 +130,9 @@ def test_dubbing_contract_and_final_notice(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["control", "finish", "--job-id", job])
     orchestrate.main()
     orchestrate.main()
+    if use_kaggle_files:
+        assert messages == [f"{job} · Đã lồng tiếng video\n{row['final']['browser_download_url']}"]
+        return
     assert messages == [
         f"{job} · Đang phân tích hình ảnh và âm thanh",
         f"{job} · Đã phân tích hình ảnh và âm thanh",

@@ -200,7 +200,7 @@ def test_packaging_all_tasks(tmp_path, monkeypatch):
     monkeypatch.setenv("KAGGLE_USERNAME", "test-owner")
     monkeypatch.setenv("GH_PAT_TOKEN", "sentinel-never-in-notebook")
     for task in TASKS:
-        slug = render(task, tmp_path, config={"JOB_ID": "job", "PIPELINE_ATTEMPT": "abc"})
+        slug = render(task, tmp_path, config={"JOB_ID": "job", "PIPELINE_ATTEMPT": "abc", "DUB_INPUT_DATASET": "test-owner/dub-input-abc"})
         meta = json.loads((tmp_path / "kernel-metadata.json").read_text())
         nb = nbformat.read(tmp_path / meta["code_file"], as_version=4)
         nbformat.validate(nb)
@@ -208,7 +208,8 @@ def test_packaging_all_tasks(tmp_path, monkeypatch):
         for cell in nb.cells:
             if cell.cell_type == "code":
                 compile(cell.source, meta["code_file"], "exec")
-        assert "sentinel-never-in-notebook" not in str(nb)
+        assert meta["dataset_sources"] == ["test-owner/dub-input-abc"] and meta["is_private"] is True
+        assert "kaggle_secrets" not in str(nb) and "sentinel-never-in-notebook" not in str(nb)
         import ast
         tree = ast.parse(nb.cells[1].source)
         payload = max((n.value for n in ast.walk(tree) if isinstance(n, ast.Constant)
@@ -285,3 +286,26 @@ def test_monitor_repairs_dispatch_after_commit():
     wait_kernel(jobs, None, "owner/slug/1", "perception", token)
     assert hub.events == [(spec.event, "episode")]
     assert not hub.files[INDEX]["episode"]["pending_event"]
+
+
+@pytest.mark.parametrize("confirmed, replacements", [("QUEUED", 1), ("RUNNING", 0)])
+def test_replace_only_confirmed_queue(monkeypatch, confirmed, replacements):
+    hub = MemoryHub()
+    jobs = Jobs(hub, "queue-test")
+    jobs.create({"id": 7})
+    attempt = jobs.reserve("perception")
+    slug = "owner/dub-perception-" + attempt[:12]
+    version = slug + "/1"
+    row = jobs.patch(attempt, ["SUBMITTED"], kernel=version, input_dataset="owner/input")
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+    actions = []
+    api = SimpleNamespace(kernels_status=lambda v: SimpleNamespace(status=SimpleNamespace(name=confirmed)),
+                          kernels_delete=lambda s, no_confirm: actions.append(("delete", s)))
+    def push(_jobs, _api, _task, _attempt, dataset, revision):
+        assert dataset == row["input_dataset"] and revision == 1
+        actions.append(("push", revision))
+        return slug + "-r1/1"
+    monkeypatch.setattr(orchestrate, "submit_notebook", push)
+    new = orchestrate.replace_queued(jobs, api, "perception", attempt, row)
+    assert actions == ([("delete", slug), ("push", 1)] if replacements else [])
+    assert jobs.get()["kernel"] == new

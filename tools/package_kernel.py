@@ -11,7 +11,7 @@ from core.jobs import TASKS
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def render(task, dest, *, config=None):
+def render(task, dest, *, config=None, submission=0):
     if task not in TASKS:
         raise ValueError(f"Unknown notebook task: {task}")
     folder = ROOT / task
@@ -30,6 +30,8 @@ def render(task, dest, *, config=None):
         encoded = base64.b64encode(archive.getvalue()).decode()
         if "DUB_INPUT_DATASET" in config:
             label = f"dub-{task}-{config['PIPELINE_ATTEMPT'][:12]}"
+            if submission:
+                label += f"-r{submission}"
             metadata["id"] = os.environ["KAGGLE_USERNAME"] + "/" + label
             metadata["title"] = label
             metadata["dataset_sources"] = [config["DUB_INPUT_DATASET"]]

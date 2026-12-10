@@ -4,6 +4,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from requests.exceptions import HTTPError
+
 from dotenv import load_dotenv
 
 from core.github_sync import GitHub, asset_record, job_id
@@ -82,6 +84,58 @@ def route(jobs, event):
     return None
 
 
+def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
+    config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt, "DUB_INPUT_DATASET": dataset}
+    if task == "perception":
+        config.update({k: os.environ[k] for k in ("OCR_LANG", "PERCEPTION_VLM_MODEL") if os.getenv(k)})
+    with tempfile.TemporaryDirectory() as tmp:
+        slug = render(task, Path(tmp), config=config, submission=submission)
+        result = api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000")
+        if not result or result.error or not result.version_number:
+            raise RuntimeError(f"Kaggle submit failed: {getattr(result, 'error', '')}")
+    return f"{slug}/{result.version_number}"
+
+
+def replace_queued(jobs, api, task, attempt, row):
+    revision = row.get("submission", 0)
+    base = f"{os.environ['KAGGLE_USERNAME']}/dub-{task}-{attempt[:12]}"
+    expected = base + (f"-r{revision}" if revision else "")
+    slug, version = row["kernel"].rsplit("/", 1)
+    if slug != expected or version != "1" or not row.get("input_dataset"):
+        raise RuntimeError("Only an isolated, single-version job notebook may be replaced")
+    pending = row.get("replacing_queued")
+    if not pending:
+        # Recheck immediately before deletion. A queued session may have started since the poll.
+        if api.kernels_status(row["kernel"]).status.name != "QUEUED":
+            return row["kernel"]
+        row = jobs.patch(attempt, ["SUBMITTED"], replacing_queued=True)
+        if row.get("attempt") != attempt or not row.get("replacing_queued"):
+            raise RuntimeError("Attempt changed before queue replacement")
+    next_version = f"{base}-r{revision + 1}/1"
+    if pending:
+        # Recover if the runner was interrupted after push but before the GitHub commit.
+        try:
+            api.kernels_status(next_version)
+        except HTTPError as exc:
+            if exc.response.status_code != 404:
+                raise
+        else:
+            jobs.patch(attempt, ["SUBMITTED"], kernel=next_version, submission=revision+1, replacing_queued=False)
+            return next_version
+    try:
+        if pending and api.kernels_status(row["kernel"]).status.name != "QUEUED":
+            jobs.patch(attempt, ["SUBMITTED"], replacing_queued=False)
+            return row["kernel"]
+        api.kernels_delete(slug, no_confirm=True)
+    except HTTPError as exc:
+        if exc.response.status_code != 404:
+            raise
+    new = submit_notebook(jobs, api, task, attempt, row["input_dataset"], revision + 1)
+    jobs.patch(attempt, ["SUBMITTED"], kernel=new, submission=revision+1, replacing_queued=False)
+    print(f"Replaced queued {slug} with {new}", flush=True)
+    return new
+
+
 def wait_kernel(jobs, api, version, task, attempt):
     spec = TASKS[task]
     terminal = {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}
@@ -97,16 +151,24 @@ def wait_kernel(jobs, api, version, task, attempt):
             return
         if row["status"] == "FAILED":
             raise RuntimeError(row.get("error") or f"Lỗi khi {spec.activity}")
+        if row.get("replacing_queued"):
+            version = replace_queued(jobs, api, task, attempt, row)
+            continue
         try:
             status = api.kernels_status(version)
             errors = 0
-        except Exception:
+        except Exception as exc:
+            print(f"Kaggle status query for {version}: {redact(str(exc))[:400]}", flush=True)
             errors += 1
             if errors == 6:
                 raise RuntimeError(f"Lost monitor for {version}. Re-run manual dispatch to reconnect.")
             time.sleep(30)
             continue
         state = status.status.name
+        print(f"Kaggle {version}: {state}", flush=True)
+        if state == "QUEUED" and row["status"] == "SUBMITTED" and row.get("input_dataset"):
+            version = replace_queued(jobs, api, task, attempt, row)
+            continue
         if state in {"RUNNING", "COMPLETE"} and row["status"] == "SUBMITTED":
             if jobs.start(task, attempt):
                 notify(f"{jobs.id} · Đang {spec.activity}")
@@ -119,7 +181,12 @@ def wait_kernel(jobs, api, version, task, attempt):
                 cleanup_input(api, committed["input_dataset"])
             continue
         if state in terminal:
-            detail = redact(f"Kaggle {version}: {state}. {status.failure_message or 'See notebook logs.'}")
+            try:
+                tail = api.kernels_logs(version)[-4500:]
+            except Exception:
+                tail = ""
+            detail = redact(f"Kaggle {version}: {state}. {status.failure_message or ''}\n{tail}")
+            print(detail, flush=True)
             row = jobs.patch(attempt, ["SUBMITTED", "RUNNING"], status="FAILED", error=detail[-2000:])
             if row.get("attempt") == attempt and row["status"] == "FAILED":
                 if row.get("input_dataset"):
@@ -149,15 +216,7 @@ def launch(jobs, task, manual):
         api = kaggle_api(task)
         with tempfile.TemporaryDirectory(prefix="dub-input-") as tmp:
             dataset = prepare_inputs(api, jobs, task, attempt, Path(tmp))
-        config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt, "DUB_INPUT_DATASET": dataset}
-        if task == "perception":
-            config.update({k: os.environ[k] for k in ("OCR_LANG", "PERCEPTION_VLM_MODEL") if os.getenv(k)})
-        with tempfile.TemporaryDirectory() as tmp:
-            slug = render(task, Path(tmp), config=config)
-            result = api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000")
-            if not result or result.error or not result.version_number:
-                raise RuntimeError(f"Kaggle submit failed: {getattr(result, 'error', '')}")
-            version = f"{slug}/{result.version_number}"
+        version = submit_notebook(jobs, api, task, attempt, dataset)
     except Exception as exc:
         # Preserve the failed submission and its diagnostic for a fresh attempt.
         detail = error_text(exc)
