@@ -12,6 +12,11 @@ on:
         required: false
         default: false
         type: boolean
+      stop_after_perception:
+        description: Dừng sau khi hoàn tất phân tích hình ảnh và âm thanh
+        required: false
+        default: false
+        type: boolean
   repository_dispatch:
     types: [dub.submitted, dub.perception.completed, dub.translation.completed, dub.completed]
 
@@ -41,6 +46,7 @@ jobs:
         run: python -m tools.orchestrate route
         env:
           SHARE_PUBLIC_STATUS: ${{ inputs.public_status && 'true' || 'false' }}
+          STOP_AFTER_PERCEPTION: ${{ inputs.stop_after_perception && 'true' || 'false' }}
           GH_PAT_TOKEN: ${{ secrets.GH_PAT_TOKEN }}
 
   launch:
@@ -64,6 +70,7 @@ jobs:
           KAGGLE_USERNAME: ${{ secrets[format('{0}_KAGGLE_USER', needs.route.outputs.account)] }}
           KAGGLE_KEY: ${{ secrets[format('{0}_KAGGLE_KEY', needs.route.outputs.account)] }}
           GH_PAT_TOKEN: ${{ secrets.GH_PAT_TOKEN }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DUB_WORKER_PUBLIC_KEY: ${{ vars[format('{0}_WORKER_PUBLIC_KEY', needs.route.outputs.account)] }}

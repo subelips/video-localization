@@ -41,6 +41,35 @@ class MemoryHub:
         pass
 
 
+def test_kaggle_api_token_secret(monkeypatch):
+    import types
+
+    class FakeKaggleApi:
+        def authenticate(self):
+            assert __import__("os").environ["KAGGLE_API_TOKEN"] == "KGAT_test-token"
+            assert "KAGGLE_KEY" not in __import__("os").environ
+
+        def get_config_value(self, key):
+            assert key == "username"
+            return "perception-user"
+
+    modules = {
+        "kaggle": types.ModuleType("kaggle"),
+        "kaggle.api": types.ModuleType("kaggle.api"),
+        "kaggle.api.kaggle_api_extended": types.ModuleType("kaggle.api.kaggle_api_extended"),
+    }
+    modules["kaggle.api.kaggle_api_extended"].KaggleApi = FakeKaggleApi
+    monkeypatch.setitem(__import__("sys").modules, "kaggle", modules["kaggle"])
+    monkeypatch.setitem(__import__("sys").modules, "kaggle.api", modules["kaggle.api"])
+    monkeypatch.setitem(__import__("sys").modules,
+                        "kaggle.api.kaggle_api_extended", modules["kaggle.api.kaggle_api_extended"])
+    monkeypatch.setenv("PERCEPTION_KAGGLE_USER", "perception-user")
+    monkeypatch.setenv("PERCEPTION_KAGGLE_KEY", "KGAT_test-token")
+    monkeypatch.setenv("KAGGLE_KEY", "stale-legacy-key")
+
+    assert orchestrate.kaggle_api("perception").get_config_value("username") == "perception-user"
+
+
 def test_durable_handoffs():
     hub = MemoryHub()
     jobs = Jobs(hub, "episode")
@@ -67,6 +96,56 @@ def test_durable_handoffs():
         assert route(jobs, spec.event) == next_action
         assert route(jobs, "unrelated") is None
         assert jobs.reserve(task) is None
+
+
+def test_perception_pause_is_persisted():
+    jobs = Jobs(MemoryHub(), "paused")
+    row = jobs.create({"id": 123}, stop_after_perception=True)
+    assert row["stop_after_perception"] is True
+
+
+def test_runtime_pauses_after_perception(monkeypatch, tmp_path):
+    from core import runtime
+
+    hub = MemoryHub()
+    jobs = Jobs(hub, "paused-runtime")
+    source = {"id": 123, "name": "source.mp4", "state": "uploaded", "size": 10}
+    jobs.create(asset_record(source), stop_after_perception=True)
+    attempt = jobs.reserve("perception")
+    monkeypatch.setattr(runtime, "GitHub", lambda: hub)
+    monkeypatch.setattr(runtime, "load_dotenv", lambda: None)
+    monkeypatch.setattr(runtime, "open_env", lambda: None)
+    monkeypatch.setattr(runtime, "require_gpus", lambda: None)
+    monkeypatch.setattr(runtime, "clear_gpu", lambda: None)
+    monkeypatch.setattr(runtime, "notify", lambda *args, **kwargs: None)
+    monkeypatch.setenv("JOB_ID", jobs.id)
+    monkeypatch.setenv("PIPELINE_ATTEMPT", attempt)
+    monkeypatch.setattr(sys, "argv", ["worker"])
+
+    runtime.run_task("perception", lambda _jobs, _work: {})
+
+    row = jobs.get()
+    assert row["status"] == TASKS["perception"].done_status
+    assert row["pending_event"] is None
+    assert not hub.events
+
+    hub.release = lambda _job: {"id": 7}
+    hub.asset = lambda _release, _name: source
+    monkeypatch.setattr(orchestrate, "GitHub", lambda: hub)
+    output = tmp_path / "route-output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setenv("EVENT_TYPE", "dub.perception.completed")
+    monkeypatch.setattr(sys, "argv", ["control", "route", "--job-id", jobs.id])
+    orchestrate.main()
+    assert output.read_text().splitlines() == ["task=", "account="]
+
+    monkeypatch.setenv("EVENT_TYPE", "manual")
+    monkeypatch.setenv("STOP_AFTER_PERCEPTION", "false")
+    monkeypatch.setattr(sys, "argv", ["control", "route", "--job-id", jobs.id])
+    orchestrate.main()
+    assert output.read_text().splitlines()[-2:] == [
+        "task=translation", "account=TRANSLATION"
+    ]
 
 
 @pytest.mark.parametrize(("status", "event", "output", "account"), [

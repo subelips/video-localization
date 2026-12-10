@@ -47,8 +47,7 @@ def run_task(task, process):
         require_gpus()
         with tempfile.TemporaryDirectory(prefix=f"dub-{jobs.id}-", dir=os.getenv("DUB_WORKDIR")) as tmp:
             updates = process(jobs, Path(tmp))
-        row = jobs.patch(attempt, ["RUNNING"], status=spec.done_status,
-                         pending_event=None if args.local else spec.event, **updates)
+        row = jobs.complete(task, attempt, dispatch=not args.local, **updates)
         if row.get("attempt") != attempt or row["status"] != spec.done_status:
             raise RuntimeError("Job ownership changed before commit")
     except Exception as exc:
@@ -60,8 +59,8 @@ def run_task(task, process):
         clear_gpu()
 
     # The durable commit precedes all callbacks. A dispatch can safely be replayed.
-    if not args.local:
-        hub.dispatch(spec.event, jobs.id)
+    if row.get("pending_event"):
+        hub.dispatch(row["pending_event"], jobs.id)
         jobs.patch(attempt, [spec.done_status], pending_event=None)
     if task != "synthesis":
         notify(f"{jobs.id} · Đã {spec.activity}")

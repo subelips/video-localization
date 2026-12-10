@@ -14,7 +14,7 @@ from core.media import extract_audio, ffmpeg, video_clock
 from core.qwen import Qwen, parse_answer
 from core.runtime import clear_gpu, run_task
 
-DEFAULT_MODEL = "Qwen/Qwen4-VL-4B-Instruct"
+DEFAULT_MODEL = "Qwen/Qwen3-VL-4B-Instruct"
 
 
 def transcribe(audio, duration):

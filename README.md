@@ -19,9 +19,9 @@ flowchart LR
 ## Trước khi chạy
 
 - Dùng GitHub repo đã có ít nhất một commit. Đưa toàn bộ nội dung thư mục dự án, gồm `.github/workflows/`, vào **gốc repo** trên default branch. Bật GitHub Actions. PAT cần quyền ghi Contents, tạo Releases, tạo branch và gửi `repository_dispatch`. Với classic PAT, cấu hình scope `repo` và `workflow` theo yêu cầu triển khai. Branch protection cần cho phép tác nhân này ghi vào `pipeline-state`.
-- Dùng ba tài khoản hoặc ba bộ credentials Kaggle có quyền dùng GPU và Internet. CLI trong dự án dùng legacy API username/key. Mỗi notebook có slug ổn định. GitHub Actions theo dõi **đúng version** Kaggle trả về khi push.
+- Dùng ba tài khoản hoặc ba bộ credentials Kaggle có quyền dùng GPU và Internet. CLI trong dự án dùng username cùng API token Kaggle hoặc legacy key. Mỗi notebook có slug ổn định. GitHub Actions theo dõi **đúng version** Kaggle trả về khi push.
 - Máy điều khiển local dùng Python 3.11 hoặc 3.12. Máy chạy AI cần Linux x86-64, hai GPU CUDA, driver tương thích PyTorch 2.8/cu128, FFmpeg và ffprobe trên `PATH`. Chừa đĩa cho checkpoint, virtualenv, các stem PCM và timeline thoại. Notebook phân tích cài Paddle/cu126 ở virtualenv riêng.
-- **Checkpoint thị giác cho tác vụ phân tích cần được chọn trước lần chạy đầu.** Mặc định là `Qwen/Qwen4-VL-4B-Instruct` theo đặc tả. Khi triển khai mã này, chưa xác minh được checkpoint công khai với ID đó. Có thể chủ động đặt Repository Variable `PERCEPTION_VLM_MODEL=Qwen/Qwen3-VL-4B-Instruct` để dùng checkpoint công khai, hoặc cung cấp đường dẫn checkpoint tương thích với `AutoModelForImageTextToText` trên worker. Notebook phân tích lưu lại tên model thực dùng trong JSON. Notebook dịch luôn dùng Qwen3-VL-4B-Instruct. [Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)
+- **Checkpoint thị giác cho tác vụ phân tích cần được chọn trước lần chạy đầu.** Notebook phân tích mặc định dùng `Qwen/Qwen3-VL-4B-Instruct`. Đặt Repository Variable `PERCEPTION_VLM_MODEL` để chọn checkpoint khác. Có thể thay bằng đường dẫn checkpoint tương thích với `AutoModelForImageTextToText` trên worker. Notebook phân tích lưu lại tên model thực dùng trong JSON. Notebook dịch luôn dùng Qwen3-VL-4B-Instruct. [Qwen3-VL-4B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct)
 - Đầu vào là MP4 có video stream với duration và ít nhất một audio stream. Mỗi release asset phải nhỏ hơn 2 GiB, kể cả WAV nền và MP4 cuối. Người nhận link Telegram của repo private cần đăng nhập GitHub bằng tài khoản có quyền đọc. [Giới hạn GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
 
 ## Cấu hình lần đầu
@@ -43,6 +43,7 @@ cp .env.example .env
 | `TRANSLATION_KAGGLE_USER`, `TRANSLATION_KAGGLE_KEY` | Gửi notebook dịch |
 | `SYNTHESIS_KAGGLE_USER`, `SYNTHESIS_KAGGLE_KEY` | Gửi notebook lồng tiếng |
 | `GH_PAT_TOKEN` | Contents, Releases và dispatch |
+| `HF_TOKEN` | Tuỳ chọn, dùng khi checkpoint Hugging Face yêu cầu xác thực |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Thông báo vào chat đã cho bot quyền gửi tin |
 
 ### Cấp quyền cho ba notebook Kaggle
@@ -90,6 +91,8 @@ python -m tools.submit phim-demo ./episode.mp4
 Lệnh tạo branch trạng thái nếu cần, tạo hoặc tìm release tag `phim-demo`, upload video dưới tên `source.mp4` và gửi sự kiện `dub.submitted`. `job_id` gồm 1–63 ký tự thường, chữ số, gạch ngang hoặc gạch dưới, bắt đầu bằng chữ hoặc số. Gửi lại cùng file và ID dùng lại asset có cùng checksum. Đổi video nguồn cần một ID mới.
 
 Cũng có thể tạo release trong GitHub UI, upload file **đúng tên `source.mp4`**, rồi vào **Actions → Video localization → Run workflow** và nhập tag release. Bot báo tên tác vụ khi bắt đầu, hoàn tất hoặc gặp lỗi. Khi video đã lồng tiếng sẵn sàng, Actions gửi `browser_download_url` của `final_dubbed_phim-demo.mp4`.
+
+Trong lần chạy kiểm thử perception riêng, bật input **Dừng sau khi hoàn tất phân tích hình ảnh và âm thanh**. Job sẽ lưu kết quả perception và không kích hoạt dịch. Một lần **Run workflow** mới với cùng `job_id` sẽ tiếp tục từ bản dịch như thường lệ.
 
 ## Phân bổ GPU theo tác vụ
 

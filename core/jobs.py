@@ -52,7 +52,7 @@ class Jobs:
             return index
         return self.hub.update_json(INDEX, apply)[self.id]
 
-    def create(self, source, *, public_status=False):
+    def create(self, source, *, public_status=False, stop_after_perception=False):
         def init(row):
             if row and row["source"] != source:
                 raise ValueError("This job_id already refers to another source asset")
@@ -60,6 +60,8 @@ class Jobs:
                            "task": "perception", "source": source}
             if public_status:
                 row["public_status"] = True
+            if stop_after_perception:
+                row["stop_after_perception"] = True
             return row
         return self.edit(init, create=True)
 
@@ -90,6 +92,18 @@ class Jobs:
                 row.update(updates)
             return row
         return self.edit(change)
+
+    def complete(self, task, attempt, *, dispatch, **updates):
+        spec = TASKS[task]
+
+        def finish(row):
+            if row.get("attempt") == attempt and row.get("status") == "RUNNING":
+                stop = task == "perception" and row.get("stop_after_perception") is True
+                row.update(status=spec.done_status,
+                           pending_event=spec.event if dispatch and not stop else None, **updates)
+            return row
+
+        return self.edit(finish)
 
     def path(self, file):
         return f"state/{self.id}/{file}"

@@ -15,14 +15,26 @@ from tools.package_kernel import render
 
 def kaggle_api(task):
     prefix = task.upper() + "_KAGGLE_"
-    for key, suffix in (("KAGGLE_USERNAME", "USER"), ("KAGGLE_KEY", "KEY")):
-        if os.getenv(prefix + suffix):
-            os.environ[key] = os.environ[prefix + suffix]
-        if not os.getenv(key):
-            raise RuntimeError(f"Missing credential {prefix + suffix}")
+    username = os.getenv(prefix + "USER") or os.getenv("KAGGLE_USERNAME")
+    key = os.getenv(prefix + "KEY") or os.getenv("KAGGLE_KEY")
+    if not username or not key:
+        raise RuntimeError(f"Missing {prefix}USER or {prefix}KEY")
+    os.environ["KAGGLE_USERNAME"] = username
+    if key.startswith("KGAT_"):
+        os.environ["KAGGLE_API_TOKEN"] = key
+        os.environ.pop("KAGGLE_KEY", None)
+    else:
+        os.environ["KAGGLE_KEY"] = key
+        os.environ.pop("KAGGLE_API_TOKEN", None)
     from kaggle.api.kaggle_api_extended import KaggleApi
+
     api = KaggleApi()
-    api.authenticate()
+    try:
+        api.authenticate()
+    except SystemExit as exc:
+        raise RuntimeError(f"Kaggle authentication failed for {prefix}KEY") from exc
+    if api.get_config_value("username") != username:
+        raise RuntimeError(f"Kaggle credential does not match {prefix}USER")
     return api
 
 
@@ -38,15 +50,23 @@ def bootstrap(task):
 
 def route(jobs, event):
     jobs.hub.ensure_branch()
+    manual_stop = event == "manual" and os.getenv("STOP_AFTER_PERCEPTION") == "true"
     if event in ("manual", SUBMITTED_EVENT):
         source = jobs.hub.asset(jobs.hub.release(jobs.id), "source.mp4")
         if not source or source["state"] != "uploaded":
             raise FileNotFoundError(f"No source.mp4 in release {jobs.id}")
-        row = jobs.create(asset_record(source), public_status=(
-            event == "manual" and os.getenv("SHARE_PUBLIC_STATUS") == "true"
-        ))
+        row = jobs.create(
+            asset_record(source),
+            public_status=(event == "manual" and os.getenv("SHARE_PUBLIC_STATUS") == "true"),
+            stop_after_perception=manual_stop,
+        )
     else:
         row = jobs.get()
+    perception = TASKS["perception"]
+    if row["status"] == perception.done_status and (
+        manual_stop or (event == perception.event and row.get("stop_after_perception"))
+    ):
+        return None
     if row["status"] == "COMPLETED" and event in ("manual", TASKS["synthesis"].event):
         return None if row.get("notified") else "finish"
     if event == "manual" and row["status"] == "FAILED":
@@ -100,6 +120,10 @@ def launch(jobs, task, manual):
     row = jobs.get()
     if manual and row["task"] == task and row["status"] in ("RUNNING", "SUBMITTED") and row.get("kernel"):
         return wait_kernel(jobs, kaggle_api(task), row["kernel"], task, row["attempt"])
+    key_var = task.upper() + "_WORKER_PUBLIC_KEY"
+    public_key = os.getenv("DUB_WORKER_PUBLIC_KEY") or os.getenv(key_var)
+    if not public_key:
+        raise RuntimeError(f"Set {key_var} and attach DUB_WORKER_PRIVATE_KEY to the Kaggle notebook")
     attempt = jobs.reserve(task, retry=manual)
     if not attempt:
         return
@@ -109,7 +133,6 @@ def launch(jobs, task, manual):
                   "GITHUB_REPOSITORY": os.environ["GITHUB_REPOSITORY"]}
         if task == "perception":
             config.update({k: os.environ[k] for k in ("OCR_LANG", "PERCEPTION_VLM_MODEL") if os.getenv(k)})
-        public_key = os.getenv("DUB_WORKER_PUBLIC_KEY") or os.environ[task.upper() + "_WORKER_PUBLIC_KEY"]
         config["DUB_SEALED_ENV"] = seal_env(config, public_key)
         with tempfile.TemporaryDirectory() as tmp:
             slug = render(task, Path(tmp), config=config)
