@@ -1,0 +1,12 @@
+{
+  "pages-connection-check": {
+    "job_id": "pages-connection-check",
+    "status": "QUEUED",
+    "task": "perception",
+    "source": {
+      "kind": "public-pages-connection-check"
+    },
+    "public_status": true,
+    "updated_at": "2026-12-10T10:28:18.114697+00:00"
+  }
+}
