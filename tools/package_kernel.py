@@ -37,7 +37,7 @@ def render(task, dest, *, config=None, submission=0):
             metadata["dataset_sources"] = [config["DUB_INPUT_DATASET"]]
         # Only non-secret run settings may enter notebook source.
         allowed = {"JOB_ID", "PIPELINE_ATTEMPT", "GITHUB_REPOSITORY", "OCR_LANG", "PERCEPTION_VLM_MODEL",
-                   "DUB_INPUT_DATASET", "SPEAKER_SIMILARITY"}
+                   "DUB_INPUT_DATASET", "SPEAKER_SIMILARITY", "PERCEPTION_VLM_BATCH"}
         if set(config) - allowed:
             raise ValueError("Unexpected notebook setting")
         nb["cells"][1]["source"] = [

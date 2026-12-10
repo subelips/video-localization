@@ -87,7 +87,7 @@ def route(jobs, event):
 def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
     config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt, "DUB_INPUT_DATASET": dataset}
     if task == "perception":
-        settings = ("OCR_LANG", "PERCEPTION_VLM_MODEL", "SPEAKER_SIMILARITY")
+        settings = ("OCR_LANG", "PERCEPTION_VLM_MODEL", "SPEAKER_SIMILARITY", "PERCEPTION_VLM_BATCH")
         config.update({k: os.environ[k] for k in settings if os.getenv(k)})
     with tempfile.TemporaryDirectory() as tmp:
         slug = render(task, Path(tmp), config=config, submission=submission)

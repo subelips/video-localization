@@ -30,8 +30,17 @@ def run_batch(task, inputs, output, job, attempt):
         work = Path(tmp)
         if task == "perception":
             from perception.run_perception import analyze
+            from .review import write_review_files
             doc = analyze(inputs / "source.mp4", work)
-            for name in ["no_vocals.wav", *(ref_name(s) for s in doc["speakers"])]:
+            doc["character_map"] = write_review_files(doc, work)
+            names = [
+                "no_vocals.wav",
+                *(ref_name(s) for s in doc["speakers"]),
+                "perception_review.srt",
+                "perception_review.vtt",
+                "character_map.json",
+            ]
+            for name in names:
                 shutil.move(str(work / name), output / name)
             write_json(output / "perception.json", doc)
         elif task == "translation":

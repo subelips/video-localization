@@ -14,6 +14,7 @@ from core.github_sync import GitHub, asset_record
 from core.jobs import INDEX, TASKS, Jobs
 from core.media import extract_audio, ffmpeg, probe, video_clock
 from tools import orchestrate
+from core.review import annotate_characters, write_review_files
 from tools.orchestrate import route
 from tools.package_kernel import render
 from synthesis import run_synthesis as synthesis
@@ -233,6 +234,27 @@ def test_translation_repairs_and_preserves_time():
     assert result[0]["vi"] == "Chào em."
     with pytest.raises(ValueError):
         translation.check_batch([dict(good, vi="a" * 220)], rows, raw["speakers"])
+
+
+def test_perception_review_labels_and_subtitle_artifacts(tmp_path):
+    doc = {"segments": [
+        {"id": 0, "start": 1.25, "end": 2.75, "asr": "你好", "voice_cluster": "speaker_1",
+         "ocr": [{"items": [{"text": "你好", "score": 0.99}]}],
+         "scene": {"appearance": "man in dark suit with patterned tie and pin",
+                   "gender_presentation": "male", "age_band": "40-50", "emotion": "serious", "action": "speaking"}},
+        {"id": 1, "start": 3.0, "end": 4.0, "asr": "吃饭", "voice_cluster": "speaker_2",
+         "ocr": [], "scene": {"appearance": "woman in beige dress, dark hair", "gender_presentation": "female",
+                                "age_band": "20s", "emotion": "neutral", "action": "speaking"}},
+    ]}
+    mapping = annotate_characters(doc)
+    assert doc["segments"][0]["character_id"] == "older_man_dark_suit"
+    assert doc["segments"][1]["character_id"] == "young_woman_beige_dress"
+    assert mapping["older_man_dark_suit"]["segment_ids"] == [0]
+    write_review_files(doc, tmp_path)
+    srt = (tmp_path / "perception_review.srt").read_text()
+    vtt = (tmp_path / "perception_review.vtt").read_text()
+    assert "Nam trung niên vest sẫm | speaker_1" in srt
+    assert "OCR: 你好" in srt and "WEBVTT" in vtt
 
 
 def tone(seconds, hz, level=0.2):

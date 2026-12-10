@@ -49,7 +49,7 @@ def publish_outputs(api, jobs, version, task, attempt):
         raise RuntimeError("Attempt is no longer active")
     with tempfile.TemporaryDirectory(prefix="dub-output-") as tmp:
         folder = Path(tmp)
-        pattern = {"perception": r"perception\.json|no_vocals\.wav|ref_speaker_[0-9]+\.wav",
+        pattern = {"perception": r"perception\.json|character_map\.json|perception_review\.(?:srt|vtt)|no_vocals\.wav|ref_speaker_[0-9]+\.wav",
                    "translation": r"dub_script\.json", "synthesis": r"final\.mp4"}[task]
         api.kernels_output(version, str(folder), file_pattern=f"^(?:result\\.json|{pattern})$", force=True)
         identity = json.loads((folder / "result.json").read_text())
@@ -66,6 +66,9 @@ def publish_outputs(api, jobs, version, task, attempt):
             uploaded = jobs.hub.upload(release, folder / "final.mp4", name=f"final_dubbed_{jobs.id}.mp4", replace=True)
             return {"final": asset_record(uploaded)}
         doc = json.loads((folder / "perception.json").read_text())
+        character_map = json.loads((folder / "character_map.json").read_text())
+        if not character_map or any("character_id" not in line for line in doc["segments"]):
+            raise ValueError("Perception output is missing character labels")
         names = {k: ref_name(k) for k in doc["speakers"]}
         if any(line["voice_cluster"] not in names for line in doc["segments"]):
             raise ValueError("Dialogue has a missing voice reference")
@@ -75,6 +78,11 @@ def publish_outputs(api, jobs, version, task, attempt):
         background = jobs.hub.upload(release, folder / "no_vocals.wav", replace=True)
         for key, name in names.items():
             doc["speakers"][key]["asset"] = asset_record(jobs.hub.upload(release, folder / name, replace=True))
+        doc["review_assets"] = {
+            name: asset_record(jobs.hub.upload(release, folder / name, replace=True))
+            for name in ("perception_review.srt", "perception_review.vtt", "character_map.json")
+        }
+        doc["character_map"] = character_map
         doc.update(schema=1, job_id=jobs.id, source=row["source"], background=asset_record(background))
         path = jobs.path("perception.json")
         jobs.hub.write_json(path, doc)
