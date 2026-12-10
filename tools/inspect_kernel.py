@@ -1,6 +1,9 @@
 """Print a bounded, redacted diagnostic snapshot for a recorded notebook version."""
 import argparse
 import json
+import signal
+from collections import deque
+from contextlib import closing
 
 from core.github_sync import GitHub, job_id
 from core.jobs import Jobs
@@ -19,6 +22,25 @@ def log_tail(api, version):
     return redact(raw or "")[-12000:]
 
 
+def live_snapshot(api, version):
+    # The stream replays earlier events, then stays open on a live GPU session.
+    events = deque(maxlen=120)
+    def end_snapshot(*_):
+        raise TimeoutError("end of snapshot")
+    previous = signal.signal(signal.SIGALRM, end_snapshot)
+    try:
+        signal.alarm(12)
+        with closing(api.kernels_logs_stream(version)) as stream:
+            for event in stream:
+                events.append(str(event.get("data", ""))[-1000:])
+    except TimeoutError:
+        pass
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+    return redact("".join(events)[-12000:])
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("job", type=job_id)
@@ -32,7 +54,10 @@ def main():
     state = api.kernels_status(version)
     print(f"{version} · {state.status.name}")
     print(redact(state.failure_message or ""))
-    print(log_tail(api, version))
+    output = log_tail(api, version)
+    if not output and state.status.name == "RUNNING":
+        output = live_snapshot(api, version)
+    print(output)
 
 
 if __name__ == "__main__":
