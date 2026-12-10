@@ -1,1 +1,15 @@
-{}
+{
+  "drive-perception-check-20261210": {
+    "job_id": "drive-perception-check-20261210",
+    "status": "QUEUED",
+    "task": "perception",
+    "source": {
+      "id": 861557154,
+      "name": "source.mp4",
+      "size": 19191273,
+      "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/source.mp4"
+    },
+    "updated_at": "2026-12-10T17:50:35.785474+00:00"
+  }
+}
