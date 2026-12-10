@@ -71,7 +71,7 @@ Trong lần chạy kiểm thử perception riêng, bật input **Dừng sau khi 
 
 | Tác vụ | GPU 0 | GPU 1 | Đầu ra được công bố |
 |---|---|---|---|
-| Phân tích hình ảnh và âm thanh | faster-whisper large-v3 FP16 với VAD và word timestamps, sau đó htdemucs và embedding ECAPA | PaddleOCR ở ba thời điểm mỗi đoạn và Qwen-VL đọc frame hội thoại | JSON thô, WAV nền stereo và WAV tham chiếu mono cho từng giọng |
+| Phân tích hình ảnh và âm thanh | faster-whisper large-v3 FP16 với VAD và word timestamps, sau đó htdemucs và embedding ECAPA | PaddleOCR và Qwen-VL đọc một frame giữa mỗi câu thoại, gộp tối đa bốn frame mỗi lượt sinh | JSON thô, WAV nền stereo và WAV tham chiếu mono cho từng giọng |
 | Dịch lời thoại | Qwen3-VL-4B-Instruct FP16 | Phần còn lại của cùng model qua Accelerate | Kịch bản tiếng Việt, ASR đã sửa, ID giọng, cảm xúc và timecode |
 | Lồng tiếng video | VieNeu v3 Turbo xử lý index chẵn | VieNeu v3 Turbo xử lý index lẻ | MP4 với video stream gốc và audio AAC tiếng Việt |
 
@@ -90,7 +90,7 @@ Default branch
 ├── .github/workflows/pipeline_orchestrator.yml
 ├── .env.example
 ├── requirements.txt
-├── core/                 github_sync, telegram_notifier, jobs, batch, runtime, media, qwen, script
+├── core/                 github_sync, telegram_notifier, jobs, batch, runtime, media, qwen, script, review
 ├── perception/           perception.ipynb, run_perception.py, read_subtitles.py, requirements.txt, kernel-metadata.json
 ├── translation/          translation.ipynb, run_translation.py, requirements.txt, kernel-metadata.json
 ├── synthesis/            synthesis.ipynb, run_synthesis.py, requirements.txt, kernel-metadata.json
