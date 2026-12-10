@@ -52,12 +52,15 @@ class Jobs:
             return index
         return self.hub.update_json(INDEX, apply)[self.id]
 
-    def create(self, source):
+    def create(self, source, *, public_status=False):
         def init(row):
             if row and row["source"] != source:
                 raise ValueError("This job_id already refers to another source asset")
-            return row or {"job_id": self.id, "status": TASKS["perception"].ready_status,
+            row = row or {"job_id": self.id, "status": TASKS["perception"].ready_status,
                            "task": "perception", "source": source}
+            if public_status:
+                row["public_status"] = True
+            return row
         return self.edit(init, create=True)
 
     def reserve(self, task, retry=False):

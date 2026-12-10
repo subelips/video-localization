@@ -177,3 +177,11 @@ python -m pytest -q
 ```
 
 Để kiểm chứng inference và hạ tầng thực, gửi một clip ngắn có nhiều người nói, đối chiếu transcript/OCR trong `perception.json`, kiểm tra giọng tham chiếu và xưng hô trong `dub_script.json`, sau đó nghe MP4 từ link Telegram. Chất lượng phân vai, bản dịch và giọng clone phụ thuộc nội dung phim.
+
+## Tra cứu trên GitHub Pages
+
+[Giao diện tra cứu](https://subelips.github.io/video-localization-ui/) đọc các bản trạng thái công khai. Khi muốn chia sẻ mã tác vụ và tiến độ, chọn **Công khai mã tác vụ và tiến độ** trong **Run workflow**, hoặc thêm `--public-status` vào lệnh `python -m tools.submit`. Lựa chọn này được giữ lại khi thử lại cùng mã. Dùng mã phù hợp để công bố vì Git lưu cả lịch sử.
+
+Workflow **Sync public progress** chạy khi `state/jobs.json` thay đổi trên nhánh `pipeline-state`. Workflow đọc index mới nhất, xuất mã tác vụ, công việc hiện tại, trạng thái và thời điểm cập nhật vào repo giao diện. Khi có MP4 cuối, trang hiển thị liên kết tải trên repo riêng tư. Có thể chạy lại workflow đồng bộ bằng tay. Trang Pages cập nhật sau khi bản triển khai giao diện hoàn tất.
+
+Khóa SSH trong Actions Secret `PUBLIC_STATUS_DEPLOY_KEY` ghép với deploy key có quyền ghi của repo giao diện. Quyền đọc index do GitHub Actions cấp cho riêng lần chạy. Notebook Kaggle không cần khóa triển khai web.

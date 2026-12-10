@@ -1,0 +1,56 @@
+name: Sync public progress
+
+on:
+  push:
+    branches: [pipeline-state]
+    paths: [state/jobs.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-progress
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements.txt
+      - uses: actions/checkout@v4
+        with:
+          repository: subelips/video-localization-ui
+          ref: main
+          path: public-site
+          ssh-key: ${{ secrets.PUBLIC_STATUS_DEPLOY_KEY }}
+      - name: Export shared jobs and publish changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          index="$RUNNER_TEMP/public-progress-input.json"
+          for attempt in 1 2 3; do
+            git -C public-site pull --ff-only origin main
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              --method GET "repos/$GITHUB_REPOSITORY/contents/state/jobs.json" \
+              -f ref=pipeline-state > "$index"
+            python -m tools.publish_status "$index" public-site/data/jobs "$GITHUB_REPOSITORY"
+            git -C public-site add -- data/jobs
+            if git -C public-site diff --cached --quiet; then exit 0; fi
+            git -C public-site -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Update shared job progress'
+            if git -C public-site push origin HEAD:main; then exit 0; fi
+            git -C public-site fetch origin main
+            git -C public-site reset --hard origin/main
+          done
+          exit 1

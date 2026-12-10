@@ -42,7 +42,9 @@ def route(jobs, event):
         source = jobs.hub.asset(jobs.hub.release(jobs.id), "source.mp4")
         if not source or source["state"] != "uploaded":
             raise FileNotFoundError(f"No source.mp4 in release {jobs.id}")
-        row = jobs.create(asset_record(source))
+        row = jobs.create(asset_record(source), public_status=(
+            event == "manual" and os.getenv("SHARE_PUBLIC_STATUS") == "true"
+        ))
     else:
         row = jobs.get()
     if row["status"] == "COMPLETED" and event in ("manual", TASKS["synthesis"].event):

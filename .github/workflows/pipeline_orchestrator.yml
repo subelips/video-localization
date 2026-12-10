@@ -7,6 +7,11 @@ on:
         description: Release tag containing source.mp4
         required: true
         type: string
+      public_status:
+        description: Công khai mã tác vụ và tiến độ trên trang tra cứu
+        required: false
+        default: false
+        type: boolean
   repository_dispatch:
     types: [dub.submitted, dub.perception.completed, dub.translation.completed, dub.completed]
 
@@ -35,6 +40,7 @@ jobs:
       - id: route
         run: python -m tools.orchestrate route
         env:
+          SHARE_PUBLIC_STATUS: ${{ inputs.public_status && 'true' || 'false' }}
           GH_PAT_TOKEN: ${{ secrets.GH_PAT_TOKEN }}
 
   launch:
