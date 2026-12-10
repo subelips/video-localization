@@ -1,10 +1,14 @@
-name: Prepare Kaggle notebook
+name: Inspect Kaggle job
 
 on:
   workflow_dispatch:
     inputs:
+      job_id:
+        description: Mã tác vụ
+        required: true
+        type: string
       task:
-        description: Notebook to prepare
+        description: Notebook đã gửi
         required: true
         type: choice
         options: [perception, translation, synthesis]
@@ -13,10 +17,11 @@ permissions:
   contents: read
 
 jobs:
-  prepare:
+  inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
+      JOB_ID: ${{ inputs.job_id }}
       TASK: ${{ inputs.task }}
     steps:
       - uses: actions/checkout@v4
@@ -26,8 +31,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt kaggle==2.2.5 six
-      - name: Quick save private notebook
+      - name: Read status and diagnostic log
         env:
+          GH_PAT_TOKEN: ${{ github.token }}
           KAGGLE_USERNAME: ${{ secrets[format('{0}_KAGGLE_USER', fromJSON('{"perception":"PERCEPTION","translation":"TRANSLATION","synthesis":"SYNTHESIS"}')[inputs.task])] }}
           KAGGLE_KEY: ${{ secrets[format('{0}_KAGGLE_KEY', fromJSON('{"perception":"PERCEPTION","translation":"TRANSLATION","synthesis":"SYNTHESIS"}')[inputs.task])] }}
-        run: python -m tools.orchestrate bootstrap --task "$TASK"
+        run: python -m tools.inspect_kernel "$JOB_ID" "$TASK"

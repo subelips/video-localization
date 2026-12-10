@@ -48,7 +48,7 @@ cp .env.example .env
 
 ### Trao đổi dữ liệu với notebook
 
-Actions tải đúng input từ repo private vào một dataset Kaggle private dành cho từng attempt. Notebook đọc dataset, ghi kết quả vào thư mục output của Kaggle. Actions theo dõi đúng phiên notebook, xác minh job/attempt, công bố JSON và media vào GitHub rồi gửi Telegram. Thông tin xác thực GitHub, Telegram và Kaggle thuộc về runner. Notebook dùng checkpoint công khai hoặc model đã được gắn vào môi trường. Dataset tạm được dọn sau khi kết thúc, output Kaggle nằm trong notebook riêng tư của lượt chạy.
+Actions tải đúng input từ repo private vào một dataset Kaggle private dành cho từng attempt. Notebook đọc dataset, ghi kết quả vào thư mục output của Kaggle. Actions theo dõi đúng phiên notebook, xác minh job/attempt, công bố JSON và media vào GitHub rồi gửi Telegram. Thông tin xác thực GitHub, Telegram và Kaggle thuộc về runner. Notebook dùng checkpoint công khai hoặc model đã được gắn vào môi trường. Dataset tạm được dọn sau khi kết thúc, output Kaggle nằm trong notebook riêng tư của lượt chạy. Nếu Kaggle xác nhận `QUEUED`, Actions xóa riêng notebook của lần gửi đó rồi gửi lại với cùng dataset. Khi Kaggle trả về `RUNNING`, Actions giữ phiên này. Workflow **Inspect Kaggle job** đọc trạng thái và log của đúng version từ mã tác vụ.
 
 #### Chọn mô hình và ngôn ngữ OCR
 
