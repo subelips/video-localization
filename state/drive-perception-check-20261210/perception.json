@@ -1,0 +1,3177 @@
+{
+  "duration": 122.566667,
+  "language": "zh",
+  "vision_model": "Qwen/Qwen3-VL-4B-Instruct",
+  "speakers": {
+    "speaker_1": {
+      "file": "ref_speaker_1.wav",
+      "segment_ids": [
+        0
+      ],
+      "source_seconds": 0.6,
+      "padded": true,
+      "asset": {
+        "id": 861757341,
+        "name": "ref_speaker_1.wav",
+        "size": 96044,
+        "digest": "sha256:7d26819247a2984f189cf2ee4b621b3adccfd91b6ff6574df746bce01b700c0f",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_1.wav"
+      }
+    },
+    "speaker_2": {
+      "file": "ref_speaker_2.wav",
+      "segment_ids": [
+        1
+      ],
+      "source_seconds": 1.6,
+      "padded": true,
+      "asset": {
+        "id": 861757419,
+        "name": "ref_speaker_2.wav",
+        "size": 96044,
+        "digest": "sha256:a634e1c765772b88a872f5319506bdbf89feacac035f9fc8401c549e21fa8b30",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_2.wav"
+      }
+    },
+    "speaker_3": {
+      "file": "ref_speaker_3.wav",
+      "segment_ids": [
+        2
+      ],
+      "source_seconds": 1.16,
+      "padded": true,
+      "asset": {
+        "id": 861757475,
+        "name": "ref_speaker_3.wav",
+        "size": 96044,
+        "digest": "sha256:944b7a1d648c294ebef09c3a54e11acb5393a22284fe8fffd6f4f75d480e3b45",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_3.wav"
+      }
+    },
+    "speaker_4": {
+      "file": "ref_speaker_4.wav",
+      "segment_ids": [
+        3
+      ],
+      "source_seconds": 1.14,
+      "padded": true,
+      "asset": {
+        "id": 861757530,
+        "name": "ref_speaker_4.wav",
+        "size": 96044,
+        "digest": "sha256:e2a649f743428e4b8b9003fb529161514afff8dad1eccad440280229c52445d1",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_4.wav"
+      }
+    },
+    "speaker_5": {
+      "file": "ref_speaker_5.wav",
+      "segment_ids": [
+        4
+      ],
+      "source_seconds": 1.26,
+      "padded": true,
+      "asset": {
+        "id": 861757604,
+        "name": "ref_speaker_5.wav",
+        "size": 96044,
+        "digest": "sha256:d10b16e309b5e0c65c326c0d2029117105f5fbee14950f8e3f6d654e9d1f59fd",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_5.wav"
+      }
+    },
+    "speaker_6": {
+      "file": "ref_speaker_6.wav",
+      "segment_ids": [
+        5
+      ],
+      "source_seconds": 0.44,
+      "padded": true,
+      "asset": {
+        "id": 861757670,
+        "name": "ref_speaker_6.wav",
+        "size": 96044,
+        "digest": "sha256:9ba0a06dd45118fc035ea57312a400b4efdf7887f863992ecb731a9cc496ec7b",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_6.wav"
+      }
+    },
+    "speaker_7": {
+      "file": "ref_speaker_7.wav",
+      "segment_ids": [
+        6
+      ],
+      "source_seconds": 1.28,
+      "padded": true,
+      "asset": {
+        "id": 861757732,
+        "name": "ref_speaker_7.wav",
+        "size": 96044,
+        "digest": "sha256:0b8c75d82f30d47a886382169ca3edbf539a3533218e2127bec06660ea40a66e",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_7.wav"
+      }
+    },
+    "speaker_8": {
+      "file": "ref_speaker_8.wav",
+      "segment_ids": [
+        7
+      ],
+      "source_seconds": 1.06,
+      "padded": true,
+      "asset": {
+        "id": 861757829,
+        "name": "ref_speaker_8.wav",
+        "size": 96044,
+        "digest": "sha256:0d561eea17ee778e60e019c4ece08739a9c32cbb3a1a5cafa46d37d19fd85fb0",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_8.wav"
+      }
+    },
+    "speaker_9": {
+      "file": "ref_speaker_9.wav",
+      "segment_ids": [
+        8
+      ],
+      "source_seconds": 3.54,
+      "padded": false,
+      "asset": {
+        "id": 861757939,
+        "name": "ref_speaker_9.wav",
+        "size": 113324,
+        "digest": "sha256:79697425c065e45bce16b5e6ac8f4ea001b93edb65d3da9f61d4680d8dc32a99",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_9.wav"
+      }
+    },
+    "speaker_10": {
+      "file": "ref_speaker_10.wav",
+      "segment_ids": [
+        9
+      ],
+      "source_seconds": 1.28,
+      "padded": true,
+      "asset": {
+        "id": 861758043,
+        "name": "ref_speaker_10.wav",
+        "size": 96044,
+        "digest": "sha256:75526795742cfe7f5dabf34fb69aacf8fba88eab46450c764240bc02e8c917b4",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_10.wav"
+      }
+    },
+    "speaker_11": {
+      "file": "ref_speaker_11.wav",
+      "segment_ids": [
+        10
+      ],
+      "source_seconds": 1.14,
+      "padded": true,
+      "asset": {
+        "id": 861758114,
+        "name": "ref_speaker_11.wav",
+        "size": 96044,
+        "digest": "sha256:3b170f0c6cba1d704449a18706d7504a57af08bb8db54363f204e1f50f2408c8",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_11.wav"
+      }
+    },
+    "speaker_12": {
+      "file": "ref_speaker_12.wav",
+      "segment_ids": [
+        11
+      ],
+      "source_seconds": 1.8,
+      "padded": true,
+      "asset": {
+        "id": 861758179,
+        "name": "ref_speaker_12.wav",
+        "size": 96044,
+        "digest": "sha256:5dd582944073140f2567ab25f6a458922b4d5fd97352cb1438ab28bb660d3906",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_12.wav"
+      }
+    },
+    "speaker_13": {
+      "file": "ref_speaker_13.wav",
+      "segment_ids": [
+        12
+      ],
+      "source_seconds": 2.8,
+      "padded": true,
+      "asset": {
+        "id": 861758248,
+        "name": "ref_speaker_13.wav",
+        "size": 96044,
+        "digest": "sha256:7658b353eb0cd1d7001b88cb7b6ee30c33406f4fcf2c6ea81255e114b1626c42",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_13.wav"
+      }
+    },
+    "speaker_14": {
+      "file": "ref_speaker_14.wav",
+      "segment_ids": [
+        13
+      ],
+      "source_seconds": 1.5,
+      "padded": true,
+      "asset": {
+        "id": 861758310,
+        "name": "ref_speaker_14.wav",
+        "size": 96044,
+        "digest": "sha256:578866602d73dd7ee64e0f8e4ec1649921dca668c1f8a72ab7e98b5e3a892dd1",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_14.wav"
+      }
+    },
+    "speaker_15": {
+      "file": "ref_speaker_15.wav",
+      "segment_ids": [
+        14
+      ],
+      "source_seconds": 1.22,
+      "padded": true,
+      "asset": {
+        "id": 861758390,
+        "name": "ref_speaker_15.wav",
+        "size": 96044,
+        "digest": "sha256:36dd4177966440c7a9e190504ce2d05d7d3d836fae09f7876cd75d7a748c77d7",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_15.wav"
+      }
+    },
+    "speaker_16": {
+      "file": "ref_speaker_16.wav",
+      "segment_ids": [
+        15
+      ],
+      "source_seconds": 1.86,
+      "padded": true,
+      "asset": {
+        "id": 861758458,
+        "name": "ref_speaker_16.wav",
+        "size": 96044,
+        "digest": "sha256:7bc8db9d8767bcf2936ac51eec93fe8337b25fd74a6027bf1ef110f1fcc0967b",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_16.wav"
+      }
+    },
+    "speaker_17": {
+      "file": "ref_speaker_17.wav",
+      "segment_ids": [
+        16
+      ],
+      "source_seconds": 0.92,
+      "padded": true,
+      "asset": {
+        "id": 861758518,
+        "name": "ref_speaker_17.wav",
+        "size": 96044,
+        "digest": "sha256:3221272647f22daa615c62a7e20a3de4691e2472e72c64b99e9c85c3f3225407",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_17.wav"
+      }
+    },
+    "speaker_18": {
+      "file": "ref_speaker_18.wav",
+      "segment_ids": [
+        17
+      ],
+      "source_seconds": 0.56,
+      "padded": true,
+      "asset": {
+        "id": 861758592,
+        "name": "ref_speaker_18.wav",
+        "size": 96044,
+        "digest": "sha256:2506ce829e0fe48592b491b7839877368fec55fbde3240135afb53b19ce06eee",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_18.wav"
+      }
+    },
+    "speaker_19": {
+      "file": "ref_speaker_19.wav",
+      "segment_ids": [
+        18
+      ],
+      "source_seconds": 1.32,
+      "padded": true,
+      "asset": {
+        "id": 861758664,
+        "name": "ref_speaker_19.wav",
+        "size": 96044,
+        "digest": "sha256:1cb8e7acf5619d7b7a9d22bef161f2af3a3b3ddbd4ccc9fced6a9e7d9c9a64fe",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_19.wav"
+      }
+    },
+    "speaker_20": {
+      "file": "ref_speaker_20.wav",
+      "segment_ids": [
+        19
+      ],
+      "source_seconds": 0.94,
+      "padded": true,
+      "asset": {
+        "id": 861758766,
+        "name": "ref_speaker_20.wav",
+        "size": 96044,
+        "digest": "sha256:f42d1b935dd4d049f73a1d09aefdcd70ffdda3aea09db26545aa7e2fd9a01521",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_20.wav"
+      }
+    },
+    "speaker_21": {
+      "file": "ref_speaker_21.wav",
+      "segment_ids": [
+        20
+      ],
+      "source_seconds": 0.64,
+      "padded": true,
+      "asset": {
+        "id": 861758874,
+        "name": "ref_speaker_21.wav",
+        "size": 96044,
+        "digest": "sha256:c86e01d30622f12c47803bfcf031625ea5688065437ccd50c5a5a1c8a4273175",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_21.wav"
+      }
+    },
+    "speaker_22": {
+      "file": "ref_speaker_22.wav",
+      "segment_ids": [
+        21
+      ],
+      "source_seconds": 0.66,
+      "padded": true,
+      "asset": {
+        "id": 861758989,
+        "name": "ref_speaker_22.wav",
+        "size": 96044,
+        "digest": "sha256:37775cfec60755a69855972a3d8e49a4e4c3b750dbdc524341d3d66993e999af",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_22.wav"
+      }
+    },
+    "speaker_23": {
+      "file": "ref_speaker_23.wav",
+      "segment_ids": [
+        22
+      ],
+      "source_seconds": 2.08,
+      "padded": true,
+      "asset": {
+        "id": 861759093,
+        "name": "ref_speaker_23.wav",
+        "size": 96044,
+        "digest": "sha256:9987aaf53a3426d53008ecf90768bc6f359449aff150e52b03907b799b330a5b",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_23.wav"
+      }
+    },
+    "speaker_24": {
+      "file": "ref_speaker_24.wav",
+      "segment_ids": [
+        23
+      ],
+      "source_seconds": 1.26,
+      "padded": true,
+      "asset": {
+        "id": 861759182,
+        "name": "ref_speaker_24.wav",
+        "size": 96044,
+        "digest": "sha256:fb59b223a12fb526e8dfe4334d218cb2a549852fc668054dbba79fde211dc861",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_24.wav"
+      }
+    },
+    "speaker_25": {
+      "file": "ref_speaker_25.wav",
+      "segment_ids": [
+        24
+      ],
+      "source_seconds": 2.1,
+      "padded": true,
+      "asset": {
+        "id": 861759276,
+        "name": "ref_speaker_25.wav",
+        "size": 96044,
+        "digest": "sha256:1e36e82e58c9bd773988ba53ccdc157b37d2921c9384a19f4ffc91c2f716d973",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_25.wav"
+      }
+    },
+    "speaker_26": {
+      "file": "ref_speaker_26.wav",
+      "segment_ids": [
+        25
+      ],
+      "source_seconds": 0.6,
+      "padded": true,
+      "asset": {
+        "id": 861759356,
+        "name": "ref_speaker_26.wav",
+        "size": 96044,
+        "digest": "sha256:f0fa014c003153efc029295ee811acf52b7425b4d7b9a2fefc657f378591c992",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_26.wav"
+      }
+    },
+    "speaker_27": {
+      "file": "ref_speaker_27.wav",
+      "segment_ids": [
+        26
+      ],
+      "source_seconds": 0.88,
+      "padded": true,
+      "asset": {
+        "id": 861759416,
+        "name": "ref_speaker_27.wav",
+        "size": 96044,
+        "digest": "sha256:1ce5661afbd64a366743595095524f46224955d24823c44c598f392bdf2dae7a",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_27.wav"
+      }
+    },
+    "speaker_28": {
+      "file": "ref_speaker_28.wav",
+      "segment_ids": [
+        27
+      ],
+      "source_seconds": 1.12,
+      "padded": true,
+      "asset": {
+        "id": 861759484,
+        "name": "ref_speaker_28.wav",
+        "size": 96044,
+        "digest": "sha256:3b7073bf8100fde6a6d51e26b6f31bca7ee05ce0b299f0610948ec09f6edfe17",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_28.wav"
+      }
+    },
+    "speaker_29": {
+      "file": "ref_speaker_29.wav",
+      "segment_ids": [
+        28
+      ],
+      "source_seconds": 0.58,
+      "padded": true,
+      "asset": {
+        "id": 861759560,
+        "name": "ref_speaker_29.wav",
+        "size": 96044,
+        "digest": "sha256:49268569616a322073a291b9e82ae82087ed271c7909fa486372ecfccc0a1e63",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_29.wav"
+      }
+    },
+    "speaker_30": {
+      "file": "ref_speaker_30.wav",
+      "segment_ids": [
+        29
+      ],
+      "source_seconds": 1.58,
+      "padded": true,
+      "asset": {
+        "id": 861759629,
+        "name": "ref_speaker_30.wav",
+        "size": 96044,
+        "digest": "sha256:6cb0e25263b8e789f434c8d7eb49221ff0ccf830f65c116a2e0993afcf005609",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_30.wav"
+      }
+    },
+    "speaker_31": {
+      "file": "ref_speaker_31.wav",
+      "segment_ids": [
+        30
+      ],
+      "source_seconds": 1.2,
+      "padded": true,
+      "asset": {
+        "id": 861759709,
+        "name": "ref_speaker_31.wav",
+        "size": 96044,
+        "digest": "sha256:fd6a00126f392c005aea8e368b4a1c593974dcbba5d13966efcd4bef177364f7",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_31.wav"
+      }
+    },
+    "speaker_32": {
+      "file": "ref_speaker_32.wav",
+      "segment_ids": [
+        31
+      ],
+      "source_seconds": 0.88,
+      "padded": true,
+      "asset": {
+        "id": 861759766,
+        "name": "ref_speaker_32.wav",
+        "size": 96044,
+        "digest": "sha256:1b710f78022a031d391a3e45b339bbc4db758a3ea57a3ca5191e2ce4dc4ab110",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_32.wav"
+      }
+    },
+    "speaker_33": {
+      "file": "ref_speaker_33.wav",
+      "segment_ids": [
+        32
+      ],
+      "source_seconds": 1.56,
+      "padded": true,
+      "asset": {
+        "id": 861759857,
+        "name": "ref_speaker_33.wav",
+        "size": 96044,
+        "digest": "sha256:a84fe4b31c631b32b6d2299ac5f93d3015a319837041bf12a31726bb5d3077da",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_33.wav"
+      }
+    },
+    "speaker_34": {
+      "file": "ref_speaker_34.wav",
+      "segment_ids": [
+        33
+      ],
+      "source_seconds": 1.18,
+      "padded": true,
+      "asset": {
+        "id": 861759937,
+        "name": "ref_speaker_34.wav",
+        "size": 96044,
+        "digest": "sha256:6a05927bfcedddbf7036f40c8e148206928f296a036c7efb6074f30b8f39a3ad",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_34.wav"
+      }
+    },
+    "speaker_35": {
+      "file": "ref_speaker_35.wav",
+      "segment_ids": [
+        34
+      ],
+      "source_seconds": 1.78,
+      "padded": true,
+      "asset": {
+        "id": 861760029,
+        "name": "ref_speaker_35.wav",
+        "size": 96044,
+        "digest": "sha256:b6d9038ee16bb61efdbd3f435f23144e1183f3675b9397b20ed5b5d2251a2595",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_35.wav"
+      }
+    },
+    "speaker_36": {
+      "file": "ref_speaker_36.wav",
+      "segment_ids": [
+        35
+      ],
+      "source_seconds": 1.26,
+      "padded": true,
+      "asset": {
+        "id": 861760112,
+        "name": "ref_speaker_36.wav",
+        "size": 96044,
+        "digest": "sha256:875f14b9937d6be26638070edd7b6784bbf1a2d04d93ce778dde38a81730ea2b",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_36.wav"
+      }
+    },
+    "speaker_37": {
+      "file": "ref_speaker_37.wav",
+      "segment_ids": [
+        36
+      ],
+      "source_seconds": 1.6,
+      "padded": true,
+      "asset": {
+        "id": 861760170,
+        "name": "ref_speaker_37.wav",
+        "size": 96044,
+        "digest": "sha256:5093b351804c8b3d4fa6ca47bed3b6bb3d2fca681104b4dfec942b3e3af8b4e2",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_37.wav"
+      }
+    },
+    "speaker_38": {
+      "file": "ref_speaker_38.wav",
+      "segment_ids": [
+        37
+      ],
+      "source_seconds": 1.88,
+      "padded": true,
+      "asset": {
+        "id": 861760289,
+        "name": "ref_speaker_38.wav",
+        "size": 96044,
+        "digest": "sha256:57b5dc7fb585c8a9a91247751fb5ce3950b4a579a0413fb24dea962f854a280e",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_38.wav"
+      }
+    },
+    "speaker_39": {
+      "file": "ref_speaker_39.wav",
+      "segment_ids": [
+        38
+      ],
+      "source_seconds": 1.22,
+      "padded": true,
+      "asset": {
+        "id": 861760353,
+        "name": "ref_speaker_39.wav",
+        "size": 96044,
+        "digest": "sha256:0b5fe270fbd69be864fe10a88f2e58566be5daa40ec094f7e14ced9e302d5644",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_39.wav"
+      }
+    },
+    "speaker_40": {
+      "file": "ref_speaker_40.wav",
+      "segment_ids": [
+        39
+      ],
+      "source_seconds": 0.76,
+      "padded": true,
+      "asset": {
+        "id": 861760424,
+        "name": "ref_speaker_40.wav",
+        "size": 96044,
+        "digest": "sha256:062c9fb85b361edfccf32aa60c30190895dfc4270f5d43adb758ebb253a32710",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_40.wav"
+      }
+    },
+    "speaker_41": {
+      "file": "ref_speaker_41.wav",
+      "segment_ids": [
+        40
+      ],
+      "source_seconds": 0.82,
+      "padded": true,
+      "asset": {
+        "id": 861760511,
+        "name": "ref_speaker_41.wav",
+        "size": 96044,
+        "digest": "sha256:24cc860c146850cfa9eb109cab910f191b69cf66b37366569efac63d425bf10c",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_41.wav"
+      }
+    },
+    "speaker_42": {
+      "file": "ref_speaker_42.wav",
+      "segment_ids": [
+        41
+      ],
+      "source_seconds": 1.88,
+      "padded": true,
+      "asset": {
+        "id": 861760600,
+        "name": "ref_speaker_42.wav",
+        "size": 96044,
+        "digest": "sha256:2ae2607edf37ed9bbd1e441d3ef96ddf88f92509f0296d08988da734389886ed",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_42.wav"
+      }
+    },
+    "speaker_43": {
+      "file": "ref_speaker_43.wav",
+      "segment_ids": [
+        42
+      ],
+      "source_seconds": 0.96,
+      "padded": true,
+      "asset": {
+        "id": 861760646,
+        "name": "ref_speaker_43.wav",
+        "size": 96044,
+        "digest": "sha256:f1f59e0f0e7fe839765aad528117088e8d7762452f8329eb88f18332e0a99fb1",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_43.wav"
+      }
+    },
+    "speaker_44": {
+      "file": "ref_speaker_44.wav",
+      "segment_ids": [
+        43
+      ],
+      "source_seconds": 1.86,
+      "padded": true,
+      "asset": {
+        "id": 861760694,
+        "name": "ref_speaker_44.wav",
+        "size": 96044,
+        "digest": "sha256:19652b970f4f6538e46770415e510aa16700fd412e53a3f793505a3364284ba9",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_44.wav"
+      }
+    },
+    "speaker_45": {
+      "file": "ref_speaker_45.wav",
+      "segment_ids": [
+        44
+      ],
+      "source_seconds": 1.74,
+      "padded": true,
+      "asset": {
+        "id": 861760785,
+        "name": "ref_speaker_45.wav",
+        "size": 96044,
+        "digest": "sha256:c7000b24a0dfbbb3f1f6590b3269ec4b628d92c7d1389eeb66a19d3269b0fdda",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_45.wav"
+      }
+    },
+    "speaker_46": {
+      "file": "ref_speaker_46.wav",
+      "segment_ids": [
+        45
+      ],
+      "source_seconds": 1.34,
+      "padded": true,
+      "asset": {
+        "id": 861760852,
+        "name": "ref_speaker_46.wav",
+        "size": 96044,
+        "digest": "sha256:06b255a6b8aea8a4f683e4798dbf108a544c71bac230add89a5f75bd64b297d8",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_46.wav"
+      }
+    },
+    "speaker_47": {
+      "file": "ref_speaker_47.wav",
+      "segment_ids": [
+        46
+      ],
+      "source_seconds": 2.16,
+      "padded": true,
+      "asset": {
+        "id": 861760915,
+        "name": "ref_speaker_47.wav",
+        "size": 96044,
+        "digest": "sha256:a87928eb4ab7e01f3a194db6bcb75a69bdbf2881f60714b69dfb318527dbbe12",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_47.wav"
+      }
+    },
+    "speaker_48": {
+      "file": "ref_speaker_48.wav",
+      "segment_ids": [
+        47
+      ],
+      "source_seconds": 1.16,
+      "padded": true,
+      "asset": {
+        "id": 861760963,
+        "name": "ref_speaker_48.wav",
+        "size": 96044,
+        "digest": "sha256:f06093152128144f3293d6eb015e2a346b161d8a7660bb562d63860177b5fea6",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_48.wav"
+      }
+    },
+    "speaker_49": {
+      "file": "ref_speaker_49.wav",
+      "segment_ids": [
+        48
+      ],
+      "source_seconds": 1.06,
+      "padded": true,
+      "asset": {
+        "id": 861761012,
+        "name": "ref_speaker_49.wav",
+        "size": 96044,
+        "digest": "sha256:12ea9802c569d14f20177b800e6f26565a0f3fed7114b21a1d3d8523facf49a8",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_49.wav"
+      }
+    },
+    "speaker_50": {
+      "file": "ref_speaker_50.wav",
+      "segment_ids": [
+        49
+      ],
+      "source_seconds": 1.46,
+      "padded": true,
+      "asset": {
+        "id": 861761092,
+        "name": "ref_speaker_50.wav",
+        "size": 96044,
+        "digest": "sha256:c6d0bceef3ed09ff203ca9d68f93777ef75bc6fff7d5d209187e3c9e32eb3780",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_50.wav"
+      }
+    },
+    "speaker_51": {
+      "file": "ref_speaker_51.wav",
+      "segment_ids": [
+        50
+      ],
+      "source_seconds": 1.32,
+      "padded": true,
+      "asset": {
+        "id": 861761175,
+        "name": "ref_speaker_51.wav",
+        "size": 96044,
+        "digest": "sha256:79c4c49b2be0ffb6ffc04b619fbe5d9ff56edac2693d0eddb7101edc26a816dd",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_51.wav"
+      }
+    },
+    "speaker_52": {
+      "file": "ref_speaker_52.wav",
+      "segment_ids": [
+        51
+      ],
+      "source_seconds": 0.36,
+      "padded": true,
+      "asset": {
+        "id": 861761246,
+        "name": "ref_speaker_52.wav",
+        "size": 96044,
+        "digest": "sha256:ea19873824b70ff68a8c1c8e2ba3f7cd9340e0767ee235ec28627a15cce4e83f",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_52.wav"
+      }
+    },
+    "speaker_53": {
+      "file": "ref_speaker_53.wav",
+      "segment_ids": [
+        52
+      ],
+      "source_seconds": 0.36,
+      "padded": true,
+      "asset": {
+        "id": 861761325,
+        "name": "ref_speaker_53.wav",
+        "size": 96044,
+        "digest": "sha256:50ecbe530c17f29444c13cc2d3969ea5ab8d99246feff1389f7172773f13634c",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_53.wav"
+      }
+    },
+    "speaker_54": {
+      "file": "ref_speaker_54.wav",
+      "segment_ids": [
+        53
+      ],
+      "source_seconds": 1.02,
+      "padded": true,
+      "asset": {
+        "id": 861761414,
+        "name": "ref_speaker_54.wav",
+        "size": 96044,
+        "digest": "sha256:78e953857e060a1e6a1c0397d8e92a81bb0d8172905e284e2b17562bb01fd777",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_54.wav"
+      }
+    },
+    "speaker_55": {
+      "file": "ref_speaker_55.wav",
+      "segment_ids": [
+        54
+      ],
+      "source_seconds": 0.9,
+      "padded": true,
+      "asset": {
+        "id": 861761497,
+        "name": "ref_speaker_55.wav",
+        "size": 96044,
+        "digest": "sha256:b66bffc649acfa8200cd7e867dae8996ca31eda6cebed0e67685e000908b4cdd",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/ref_speaker_55.wav"
+      }
+    }
+  },
+  "segments": [
+    {
+      "id": 0,
+      "start": 1.26,
+      "end": 1.86,
+      "asr": "老婆",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 1.41,
+          "items": [
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.987
+            }
+          ]
+        },
+        {
+          "time": 1.56,
+          "items": [
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.995
+            }
+          ]
+        },
+        {
+          "time": 1.71,
+          "items": [
+            {
+              "text": "老婆",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.993
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in blue shirt with rolled sleeves, black pants, and a belt with a Z-shaped buckle",
+        "gender_presentation": "male",
+        "age_band": "20s-30s",
+        "emotion": "surprised or concerned",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 1,
+      "start": 2.38,
+      "end": 3.98,
+      "asr": "你的饭给狗吃了",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 2.78,
+          "items": [
+            {
+              "text": "你的饭给狗吃了",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.996
+            }
+          ]
+        },
+        {
+          "time": 3.18,
+          "items": [
+            {
+              "text": "你的饭给狗吃了",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.995
+            }
+          ]
+        },
+        {
+          "time": 3.58,
+          "items": [
+            {
+              "text": "你的饭给狗吃了",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in blue shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "frustrated or upset",
+        "action": "standing with eyes closed"
+      }
+    },
+    {
+      "id": 2,
+      "start": 3.98,
+      "end": 5.14,
+      "asr": "你就该吃狗的",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 4.27,
+          "items": [
+            {
+              "text": "你就该吃狗的",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.989
+            }
+          ]
+        },
+        {
+          "time": 4.56,
+          "items": [
+            {
+              "text": "你就该吃狗的",
+              "score": 1.0
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.986
+            }
+          ]
+        },
+        {
+          "time": 4.85,
+          "items": [
+            {
+              "text": "你就该吃狗的",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.978
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "woman in beige dress, dark hair styled back, wearing gold jewelry",
+        "gender_presentation": "female",
+        "age_band": "20s-30s",
+        "emotion": "disgusted or condescending",
+        "action": "sitting at table, looking down"
+      }
+    },
+    {
+      "id": 3,
+      "start": 5.14,
+      "end": 6.28,
+      "asr": "狗吃完了",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 5.425,
+          "items": [
+            {
+              "text": "你就该吃狗的",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 5.71,
+          "items": []
+        },
+        {
+          "time": 5.995,
+          "items": [
+            {
+              "text": "狗吃完了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "woman in beige suit, dark hair in ponytail, gold jewelry",
+        "gender_presentation": "female",
+        "age_band": "20s-30s",
+        "emotion": "neutral to slightly concerned",
+        "action": "sitting at table, looking down"
+      }
+    },
+    {
+      "id": 4,
+      "start": 6.28,
+      "end": 7.54,
+      "asr": "该你吃了",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_5",
+      "ocr": [
+        {
+          "time": 6.595,
+          "items": [
+            {
+              "text": "Z",
+              "score": 0.674
+            }
+          ]
+        },
+        {
+          "time": 6.91,
+          "items": [
+            {
+              "text": "该你吃了",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 7.225,
+          "items": [
+            {
+              "text": "该你吃了",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing blue shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly concerned",
+        "action": "standing and looking at someone"
+      }
+    },
+    {
+      "id": 5,
+      "start": 8.22,
+      "end": 8.66,
+      "asr": "吃",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_6",
+      "ocr": [
+        {
+          "time": 8.33,
+          "items": []
+        },
+        {
+          "time": 8.44,
+          "items": []
+        },
+        {
+          "time": 8.55,
+          "items": [
+            {
+              "text": "吃",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "woman in beige dress, dark hair in ponytail, gold earrings and layered necklaces",
+        "gender_presentation": "female",
+        "age_band": "20s-30s",
+        "emotion": "surprised or startled",
+        "action": "looking upward, mouth slightly open, possibly reacting to off-screen speech"
+      }
+    },
+    {
+      "id": 6,
+      "start": 21.47,
+      "end": 22.75,
+      "asr": "这是今天的午餐",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_7",
+      "ocr": [
+        {
+          "time": 21.79,
+          "items": []
+        },
+        {
+          "time": 22.11,
+          "items": [
+            {
+              "text": "这是今天的午餐",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 22.43,
+          "items": [
+            {
+              "text": "这是今天的午餐",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in blue shirt",
+        "gender_presentation": "male",
+        "age_band": "20s-30s",
+        "emotion": "neutral to slightly concerned",
+        "action": "presenting a lunchbox"
+      }
+    },
+    {
+      "id": 7,
+      "start": 23.57,
+      "end": 24.63,
+      "asr": "结婚三年",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_8",
+      "ocr": [
+        {
+          "time": 23.835,
+          "items": []
+        },
+        {
+          "time": 24.1,
+          "items": [
+            {
+              "text": "结婚三年",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 24.365,
+          "items": [
+            {
+              "text": "结婚三年",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing blue button-up shirt with sleeves rolled up",
+        "gender_presentation": "male",
+        "age_band": "20s-30s",
+        "emotion": "smiling, slightly amused or content",
+        "action": "standing, holding a bento box"
+      }
+    },
+    {
+      "id": 8,
+      "start": 24.63,
+      "end": 28.17,
+      "asr": "我的妻子对餐饮要求苛刻到极致",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_9",
+      "ocr": [
+        {
+          "time": 25.515,
+          "items": [
+            {
+              "text": "我的妻子对餐饮要求",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 26.4,
+          "items": [
+            {
+              "text": "我的妻子对餐饮要求",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 27.285,
+          "items": [
+            {
+              "text": "苛刻到极致",
+              "score": 0.995
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in chef's apron",
+        "gender_presentation": "male",
+        "age_band": "20s-30s",
+        "emotion": "smiling",
+        "action": "standing behind counter"
+      }
+    },
+    {
+      "id": 9,
+      "start": 28.17,
+      "end": 29.45,
+      "asr": "从不吃外卖",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_10",
+      "ocr": [
+        {
+          "time": 28.49,
+          "items": []
+        },
+        {
+          "time": 28.81,
+          "items": [
+            {
+              "text": "从不吃外卖",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 29.13,
+          "items": [
+            {
+              "text": "从不吃外卖",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing blue shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "smiling slightly, confident",
+        "action": "standing, holding a lunchbox"
+      }
+    },
+    {
+      "id": 10,
+      "start": 29.45,
+      "end": 30.59,
+      "asr": "不碰垃圾食品",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_11",
+      "ocr": [
+        {
+          "time": 29.735,
+          "items": [
+            {
+              "text": "不碰垃圾食品",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 30.02,
+          "items": [
+            {
+              "text": "不碰垃圾食品",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 30.305,
+          "items": [
+            {
+              "text": "不碰垃圾食品",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing blue shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious",
+        "action": "standing"
+      }
+    },
+    {
+      "id": 11,
+      "start": 30.59,
+      "end": 32.39,
+      "asr": "所以我每天四点起",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_12",
+      "ocr": [
+        {
+          "time": 31.04,
+          "items": [
+            {
+              "text": "所以我每天四点起",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 31.49,
+          "items": [
+            {
+              "text": "所以我每天四点起",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 31.94,
+          "items": [
+            {
+              "text": "所以我每天四点起",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man with dark hair, wearing a light-colored shirt and a black-and-white checkered apron",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "focused, determined",
+        "action": "lifting a pot lid while standing in a kitchen"
+      }
+    },
+    {
+      "id": 12,
+      "start": 32.39,
+      "end": 35.19,
+      "asr": "给她做最健康卫生的三餐",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_13",
+      "ocr": [
+        {
+          "time": 33.09,
+          "items": [
+            {
+              "text": "给她做最健康卫生的三餐",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 33.79,
+          "items": [
+            {
+              "text": "给她做最健康卫生的三餐",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 34.49,
+          "items": [
+            {
+              "text": "给她做最健康卫生的三餐",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing blue shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "thoughtful or concerned",
+        "action": "standing still, eyes closed"
+      }
+    },
+    {
+      "id": 13,
+      "start": 35.19,
+      "end": 36.69,
+      "asr": "今天食材新鲜吗",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_14",
+      "ocr": [
+        {
+          "time": 35.565,
+          "items": [
+            {
+              "text": "bbb",
+              "score": 0.831
+            }
+          ]
+        },
+        {
+          "time": 35.94,
+          "items": [
+            {
+              "text": "今天食材新鲜吗",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 36.315,
+          "items": [
+            {
+              "text": "今天食材新鲜吗",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "beige blazer, gold jewelry, dark hair",
+        "gender_presentation": "female",
+        "age_band": "20s",
+        "emotion": "neutral to slightly concerned",
+        "action": "sitting at table, holding phone, looking down"
+      }
+    },
+    {
+      "id": 14,
+      "start": 36.69,
+      "end": 37.91,
+      "asr": "都是早上四点",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_15",
+      "ocr": [
+        {
+          "time": 36.995,
+          "items": [
+            {
+              "text": "今天食材新鲜吗",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 37.3,
+          "items": [
+            {
+              "text": "都是早上四点",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 37.605,
+          "items": [
+            {
+              "text": "都是早上四点",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man with dark hair, wearing a blue button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "sad or weary",
+        "action": "looking down with eyes slightly closed"
+      }
+    },
+    {
+      "id": 15,
+      "start": 37.91,
+      "end": 39.77,
+      "asr": "从菜市场买最新鲜的食材",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_16",
+      "ocr": [
+        {
+          "time": 38.375,
+          "items": [
+            {
+              "text": "从菜市场买最新鲜的食材",
+              "score": 0.997
+            }
+          ]
+        },
+        {
+          "time": 38.84,
+          "items": [
+            {
+              "text": "从菜市场买最新鲜的食材",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 39.305,
+          "items": [
+            {
+              "text": "从菜市场买最新鲜的食材",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man with dark hair, wearing a blue button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly serious",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 16,
+      "start": 39.77,
+      "end": 40.69,
+      "asr": "菜市场洗了几遍",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_17",
+      "ocr": [
+        {
+          "time": 40.0,
+          "items": [
+            {
+              "text": "菜擦洗了几遍",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 40.23,
+          "items": [
+            {
+              "text": "菜擦洗了几遍",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 40.46,
+          "items": [
+            {
+              "text": "菜擦洗了几遍",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "woman in beige blazer, gold jewelry, dark hair in ponytail",
+        "gender_presentation": "female",
+        "age_band": "20s-30s",
+        "emotion": "concerned or thoughtful",
+        "action": "holding tablet, looking off-screen"
+      }
+    },
+    {
+      "id": 17,
+      "start": 40.69,
+      "end": 41.25,
+      "asr": "三遍",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_18",
+      "ocr": [
+        {
+          "time": 40.83,
+          "items": [
+            {
+              "text": "菜擦洗了几遍",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 40.97,
+          "items": [
+            {
+              "text": "三遍",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 41.11,
+          "items": [
+            {
+              "text": "三遍",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man with dark hair and a blue button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious or focused",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 18,
+      "start": 41.25,
+      "end": 42.57,
+      "asr": "还用果蔬清洁剂",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_19",
+      "ocr": [
+        {
+          "time": 41.58,
+          "items": []
+        },
+        {
+          "time": 41.91,
+          "items": [
+            {
+              "text": "还用果蔬清洁剂",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 42.24,
+          "items": [
+            {
+              "text": "还用果蔬清洁剂",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man with dark hair, wearing a blue button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "surprised or shocked",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 19,
+      "start": 42.57,
+      "end": 43.51,
+      "asr": "浸泡了十五分钟",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_20",
+      "ocr": [
+        {
+          "time": 42.805,
+          "items": [
+            {
+              "text": "浸泡了十五分钟",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 43.04,
+          "items": [
+            {
+              "text": "浸泡了十五分钟",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 43.275,
+          "items": [
+            {
+              "text": "浸泡了十五分钟",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man with dark hair, wearing a blue button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly concerned",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 20,
+      "start": 43.51,
+      "end": 44.15,
+      "asr": "行了",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_21",
+      "ocr": [
+        {
+          "time": 43.67,
+          "items": []
+        },
+        {
+          "time": 43.83,
+          "items": []
+        },
+        {
+          "time": 43.99,
+          "items": [
+            {
+              "text": "行了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "woman in beige suit, holding tablet, wearing gold jewelry",
+        "gender_presentation": "female",
+        "age_band": "20s-30s",
+        "emotion": "neutral to slightly surprised",
+        "action": "speaking, looking off-screen"
+      }
+    },
+    {
+      "id": 21,
+      "start": 44.53,
+      "end": 45.19,
+      "asr": "你走吧",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_22",
+      "ocr": [
+        {
+          "time": 44.695,
+          "items": []
+        },
+        {
+          "time": 44.86,
+          "items": []
+        },
+        {
+          "time": 45.025,
+          "items": [
+            {
+              "text": "你走吧",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "woman in beige suit, holding tablet, wearing gold jewelry",
+        "gender_presentation": "female",
+        "age_band": "20s-30s",
+        "emotion": "neutral to slightly concerned",
+        "action": "looking upward, holding tablet"
+      }
+    },
+    {
+      "id": 22,
+      "start": 45.19,
+      "end": 47.27,
+      "asr": "你一个行政部的小职员",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_23",
+      "ocr": [
+        {
+          "time": 45.71,
+          "items": [
+            {
+              "text": "田",
+              "score": 0.943
+            }
+          ]
+        },
+        {
+          "time": 46.23,
+          "items": [
+            {
+              "text": "你一个行政部的小职员",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 46.75,
+          "items": [
+            {
+              "text": "你一个行政部的小职员",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in blue shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious",
+        "action": "standing"
+      }
+    },
+    {
+      "id": 23,
+      "start": 47.27,
+      "end": 48.53,
+      "asr": "跟我这儿待待久",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_24",
+      "ocr": [
+        {
+          "time": 47.585,
+          "items": [
+            {
+              "text": "跟我这待太久",
+              "score": 0.996
+            }
+          ]
+        },
+        {
+          "time": 47.9,
+          "items": [
+            {
+              "text": "跟我这待太久",
+              "score": 0.994
+            }
+          ]
+        },
+        {
+          "time": 48.215,
+          "items": [
+            {
+              "text": "跟我这待太久",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing a blue button-up shirt with sleeves rolled up",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "frustrated or annoyed",
+        "action": "standing still, looking slightly to the side"
+      }
+    },
+    {
+      "id": 24,
+      "start": 48.53,
+      "end": 50.63,
+      "asr": "会引起别人不必要的喘息",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_25",
+      "ocr": [
+        {
+          "time": 49.055,
+          "items": []
+        },
+        {
+          "time": 49.58,
+          "items": [
+            {
+              "text": "会引起别人不必要的揣测",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 50.105,
+          "items": [
+            {
+              "text": "会引起别人不必要的揣测",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "beige blazer, gold necklace, dark hair in ponytail",
+        "gender_presentation": "female",
+        "age_band": "20s-30s",
+        "emotion": "thoughtful, slightly concerned",
+        "action": "sitting at table, looking upward and to side"
+      }
+    },
+    {
+      "id": 25,
+      "start": 54.44,
+      "end": 55.04,
+      "asr": "好",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_26",
+      "ocr": [
+        {
+          "time": 54.59,
+          "items": []
+        },
+        {
+          "time": 54.74,
+          "items": []
+        },
+        {
+          "time": 54.89,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing glasses and white shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral",
+        "action": "sitting at table, looking at others"
+      }
+    },
+    {
+      "id": 26,
+      "start": 55.9,
+      "end": 56.78,
+      "asr": "那你趁热吃",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_27",
+      "ocr": [
+        {
+          "time": 56.12,
+          "items": []
+        },
+        {
+          "time": 56.34,
+          "items": [
+            {
+              "text": "那你趁热吃",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 56.56,
+          "items": [
+            {
+              "text": "那你趁热吃",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing blue shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "sighing or resigned",
+        "action": "standing with eyes closed"
+      }
+    },
+    {
+      "id": 27,
+      "start": 57.5,
+      "end": 58.62,
+      "asr": "凉了对胃不好",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_28",
+      "ocr": [
+        {
+          "time": 57.78,
+          "items": [
+            {
+              "text": "凉了对胃不好",
+              "score": 0.991
+            }
+          ]
+        },
+        {
+          "time": 58.06,
+          "items": [
+            {
+              "text": "凉了对胃不好",
+              "score": 0.991
+            }
+          ]
+        },
+        {
+          "time": 58.34,
+          "items": [
+            {
+              "text": "凉了对胃不好",
+              "score": 0.992
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man wearing blue button-up shirt with sleeves rolled up",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "concerned or apologetic",
+        "action": "looking down while speaking"
+      }
+    },
+    {
+      "id": 28,
+      "start": 62.51,
+      "end": 63.09,
+      "asr": "言辰",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_29",
+      "ocr": [
+        {
+          "time": 62.655,
+          "items": [
+            {
+              "text": "义亲",
+              "score": 0.742
+            }
+          ]
+        },
+        {
+          "time": 62.8,
+          "items": [
+            {
+              "text": "义亲",
+              "score": 0.795
+            }
+          ]
+        },
+        {
+          "time": 62.945,
+          "items": [
+            {
+              "text": "义亲",
+              "score": 0.924
+            },
+            {
+              "text": "炎辰",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned tie and shirt, wearing a small pin",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "smiling, friendly",
+        "action": "speaking to someone off-screen, gesturing with hand"
+      }
+    },
+    {
+      "id": 29,
+      "start": 63.09,
+      "end": 64.67,
+      "asr": "你又去给瑶瑶送饭了",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_30",
+      "ocr": [
+        {
+          "time": 63.485,
+          "items": [
+            {
+              "text": "你又去给瑶瑶送饭了",
+              "score": 0.997
+            }
+          ]
+        },
+        {
+          "time": 63.88,
+          "items": [
+            {
+              "text": "你又去给瑶瑶送饭了",
+              "score": 0.997
+            }
+          ]
+        },
+        {
+          "time": 64.275,
+          "items": [
+            {
+              "text": "你又去给瑶瑶送饭了",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly concerned",
+        "action": "standing and facing someone off-screen"
+      }
+    },
+    {
+      "id": 30,
+      "start": 64.67,
+      "end": 65.87,
+      "asr": "真是辛苦你了",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_31",
+      "ocr": [
+        {
+          "time": 64.97,
+          "items": [
+            {
+              "text": "真是辛苦你了",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 65.27,
+          "items": [
+            {
+              "text": "真是辛苦你了",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 65.57,
+          "items": [
+            {
+              "text": "真是辛苦你了",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned tie and pin",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "appreciative, slightly amused",
+        "action": "speaking to someone off-screen, gesturing with hand"
+      }
+    },
+    {
+      "id": 31,
+      "start": 65.87,
+      "end": 66.75,
+      "asr": "照顾妻子",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_32",
+      "ocr": [
+        {
+          "time": 66.09,
+          "items": [
+            {
+              "text": "真是辛苦你了",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 66.31,
+          "items": [
+            {
+              "text": "照顾妻子",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 66.53,
+          "items": [
+            {
+              "text": "照顾妻子",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s-30s",
+        "emotion": "serious, contemplative",
+        "action": "standing still, looking forward"
+      }
+    },
+    {
+      "id": 32,
+      "start": 67.17,
+      "end": 68.73,
+      "asr": "只是我作为丈夫的责任",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_33",
+      "ocr": [
+        {
+          "time": 67.56,
+          "items": [
+            {
+              "text": "只是我作为丈夫的责任",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 67.95,
+          "items": [
+            {
+              "text": "只是我作为丈夫的责任",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 68.34,
+          "items": [
+            {
+              "text": "只是我作为丈夫的责任",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s-30s",
+        "emotion": "serious, resigned",
+        "action": "standing still, eyes closed"
+      }
+    },
+    {
+      "id": 33,
+      "start": 69.59,
+      "end": 70.77,
+      "asr": "当年要不是你",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_34",
+      "ocr": [
+        {
+          "time": 69.885,
+          "items": []
+        },
+        {
+          "time": 70.18,
+          "items": [
+            {
+              "text": "当年要不是你",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 70.475,
+          "items": [
+            {
+              "text": "当年要不是你",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned tie and vest, pin on lapel",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "regretful or reflective",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 34,
+      "start": 71.19,
+      "end": 72.97,
+      "asr": "与我们夏氏商业联姻",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_35",
+      "ocr": [
+        {
+          "time": 71.635,
+          "items": [
+            {
+              "text": "与我们夏氏商业联姻",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 72.08,
+          "items": [
+            {
+              "text": "与我们夏氏商业联姻",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 72.525,
+          "items": [
+            {
+              "text": "与我们夏氏商业联姻",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned shirt and tie, wearing a pin",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "serious, assertive",
+        "action": "speaking, gesturing with hand to chest"
+      }
+    },
+    {
+      "id": 35,
+      "start": 72.97,
+      "end": 74.23,
+      "asr": "我们夏氏集团",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_36",
+      "ocr": [
+        {
+          "time": 73.285,
+          "items": [
+            {
+              "text": "与我们夏氏商业联姻",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 73.6,
+          "items": [
+            {
+              "text": "我们夏氏集团",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 73.915,
+          "items": [
+            {
+              "text": "我们夏氏集团",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark blue shirt and black pants with a belt buckle shaped like a 'Z'",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious, composed",
+        "action": "standing still, looking slightly downward"
+      }
+    },
+    {
+      "id": 36,
+      "start": 74.23,
+      "end": 75.83,
+      "asr": "早在三年前就破产了",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_37",
+      "ocr": [
+        {
+          "time": 74.63,
+          "items": [
+            {
+              "text": "早在三年前就破产了",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 75.03,
+          "items": [
+            {
+              "text": "早在三年前就破产了",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 75.43,
+          "items": [
+            {
+              "text": "早在三年前就破产了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt and black pants",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious, somber",
+        "action": "standing still, looking forward"
+      }
+    },
+    {
+      "id": 37,
+      "start": 75.83,
+      "end": 77.71,
+      "asr": "你谈谈陆氏集团继承人",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_38",
+      "ocr": [
+        {
+          "time": 76.3,
+          "items": [
+            {
+              "text": "你堂堂陆氏集团继承人",
+              "score": 0.985
+            }
+          ]
+        },
+        {
+          "time": 76.77,
+          "items": [
+            {
+              "text": "你堂堂陆氏集团继承人",
+              "score": 0.996
+            }
+          ]
+        },
+        {
+          "time": 77.24,
+          "items": [
+            {
+              "text": "你堂堂陆氏集团继承人",
+              "score": 0.991
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned shirt and tie, wearing a small pin",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "serious, authoritative",
+        "action": "pointing while speaking"
+      }
+    },
+    {
+      "id": 38,
+      "start": 77.71,
+      "end": 78.93,
+      "asr": "甘愿引信埋名",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_39",
+      "ocr": [
+        {
+          "time": 78.015,
+          "items": [
+            {
+              "text": "甘愿隐姓埋名",
+              "score": 0.996
+            }
+          ]
+        },
+        {
+          "time": 78.32,
+          "items": [
+            {
+              "text": "甘愿隐姓埋名",
+              "score": 0.998
+            }
+          ]
+        },
+        {
+          "time": 78.625,
+          "items": [
+            {
+              "text": "甘愿隐姓埋名",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man in a dark blue button-up shirt with rolled sleeves, wearing black pants and a belt with a silver buckle",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious, contemplative, resigned",
+        "action": "standing still, looking forward"
+      }
+    },
+    {
+      "id": 39,
+      "start": 78.93,
+      "end": 79.69,
+      "asr": "来我们公司",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_40",
+      "ocr": [
+        {
+          "time": 79.12,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.997
+            }
+          ]
+        },
+        {
+          "time": 79.31,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.996
+            }
+          ]
+        },
+        {
+          "time": 79.5,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey button-up shirt with sleeves rolled up",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly serious",
+        "action": "standing still, looking directly at camera"
+      }
+    },
+    {
+      "id": 40,
+      "start": 79.69,
+      "end": 80.51,
+      "asr": "做一个小职员",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_41",
+      "ocr": [
+        {
+          "time": 79.895,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.997
+            }
+          ]
+        },
+        {
+          "time": 80.1,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.997
+            }
+          ]
+        },
+        {
+          "time": 80.305,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt with rolled sleeves",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly serious",
+        "action": "standing still, looking directly at camera"
+      }
+    },
+    {
+      "id": 41,
+      "start": 80.91,
+      "end": 82.79,
+      "asr": "一次次帮公司填窟窿",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_42",
+      "ocr": [
+        {
+          "time": 81.38,
+          "items": [
+            {
+              "text": "一次次帮公司填窟窿",
+              "score": 0.993
+            }
+          ]
+        },
+        {
+          "time": 81.85,
+          "items": [
+            {
+              "text": "一次次帮公司填窟窿",
+              "score": 0.995
+            }
+          ]
+        },
+        {
+          "time": 82.32,
+          "items": [
+            {
+              "text": "一次次帮公司填窟窿",
+              "score": 0.995
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "emotion": "serious",
+        "action": "speaking to younger man"
+      }
+    },
+    {
+      "id": 42,
+      "start": 82.79,
+      "end": 83.75,
+      "asr": "我隐瞒身份",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_43",
+      "ocr": [
+        {
+          "time": 83.03,
+          "items": [
+            {
+              "text": "我隐瞒身份",
+              "score": 0.995
+            }
+          ]
+        },
+        {
+          "time": 83.27,
+          "items": [
+            {
+              "text": "我隐瞒身份",
+              "score": 0.996
+            }
+          ]
+        },
+        {
+          "time": 83.51,
+          "items": [
+            {
+              "text": "我隐瞒身份",
+              "score": 0.995
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man with dark hair, wearing a grey button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious, possibly secretive or conflicted",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 43,
+      "start": 83.75,
+      "end": 85.61,
+      "asr": "一是不想让公司上下知道",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_44",
+      "ocr": [
+        {
+          "time": 84.215,
+          "items": [
+            {
+              "text": "一是不想让公司上下知道",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 84.68,
+          "items": [
+            {
+              "text": "一是不想让公司上下知道",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 85.145,
+          "items": [
+            {
+              "text": "一是不想让公司上下知道",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned shirt and tie, pin on lapel",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "concerned or secretive",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 44,
+      "start": 85.61,
+      "end": 87.35,
+      "asr": "夏氏靠陆氏撑腰",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_45",
+      "ocr": [
+        {
+          "time": 86.045,
+          "items": [
+            {
+              "text": "夏氏靠陆氏撑腰",
+              "score": 0.983
+            }
+          ]
+        },
+        {
+          "time": 86.48,
+          "items": [
+            {
+              "text": "夏氏靠陆氏撑腰",
+              "score": 0.989
+            }
+          ]
+        },
+        {
+          "time": 86.915,
+          "items": [
+            {
+              "text": "夏氏靠陆氏撑腰",
+              "score": 0.983
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man in a grey button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious, possibly concerned or contemplative",
+        "action": "standing still, looking slightly off-camera"
+      }
+    },
+    {
+      "id": 45,
+      "start": 87.35,
+      "end": 88.69,
+      "asr": "免得人心浮动",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_46",
+      "ocr": [
+        {
+          "time": 87.685,
+          "items": []
+        },
+        {
+          "time": 88.02,
+          "items": [
+            {
+              "text": "免得人心浮动",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 88.355,
+          "items": [
+            {
+              "text": "免得人心浮动",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned shirt and tie, pin on lapel",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "serious, concerned",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 46,
+      "start": 88.69,
+      "end": 90.85,
+      "asr": "二也是对民谣的一种考验吧",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_47",
+      "ocr": [
+        {
+          "time": 89.23,
+          "items": []
+        },
+        {
+          "time": 89.77,
+          "items": [
+            {
+              "text": "也是对明瑶的一种考验吧",
+              "score": 0.997
+            }
+          ]
+        },
+        {
+          "time": 90.31,
+          "items": [
+            {
+              "text": "也是对明瑶的一种考验吧",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man with dark hair, wearing a gray button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "serious, contemplative",
+        "action": "standing still, looking directly at camera"
+      }
+    },
+    {
+      "id": 47,
+      "start": 90.85,
+      "end": 92.01,
+      "asr": "民谣他不懂事",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_48",
+      "ocr": [
+        {
+          "time": 91.14,
+          "items": [
+            {
+              "text": "明瑶她不懂事",
+              "score": 0.97
+            }
+          ]
+        },
+        {
+          "time": 91.43,
+          "items": [
+            {
+              "text": "明瑶她不懂事",
+              "score": 0.968
+            }
+          ]
+        },
+        {
+          "time": 91.72,
+          "items": [
+            {
+              "text": "明瑶她不懂事",
+              "score": 0.968
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned shirt and tie, pin on lapel",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "frustrated or exasperated",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 48,
+      "start": 92.73,
+      "end": 93.79,
+      "asr": "不知道你的好",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_49",
+      "ocr": [
+        {
+          "time": 92.995,
+          "items": [
+            {
+              "text": "不知道你的好",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 93.26,
+          "items": [
+            {
+              "text": "不知道你的好",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 93.525,
+          "items": [
+            {
+              "text": "不知道你的好",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "young man with dark hair, wearing a grey button-up shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly regretful",
+        "action": "looking slightly off-camera"
+      }
+    },
+    {
+      "id": 49,
+      "start": 93.79,
+      "end": 95.25,
+      "asr": "我作为当爸的",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_50",
+      "ocr": [
+        {
+          "time": 94.155,
+          "items": [
+            {
+              "text": "不知道你的好",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 94.52,
+          "items": [
+            {
+              "text": "我作为当爸的",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 94.885,
+          "items": [
+            {
+              "text": "我作为当爸的",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned shirt and tie, wearing a small pin",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "serious, earnest",
+        "action": "gesturing with hand to chest while speaking"
+      }
+    },
+    {
+      "id": 50,
+      "start": 95.93,
+      "end": 97.25,
+      "asr": "真的很感激你啊",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_51",
+      "ocr": [
+        {
+          "time": 96.26,
+          "items": [
+            {
+              "text": "真的很感激你啊",
+              "score": 0.999
+            }
+          ]
+        },
+        {
+          "time": 96.59,
+          "items": [
+            {
+              "text": "真的很感激你啊",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 96.92,
+          "items": [
+            {
+              "text": "真的很感激你啊",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in blue shirt",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "emotion": "grateful",
+        "action": "being comforted"
+      }
+    },
+    {
+      "id": 51,
+      "start": 97.25,
+      "end": 97.61,
+      "asr": "不用",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_52",
+      "ocr": [
+        {
+          "time": 97.34,
+          "items": []
+        },
+        {
+          "time": 97.43,
+          "items": []
+        },
+        {
+          "time": 97.52,
+          "items": [
+            {
+              "text": "不用",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "exhausted",
+        "action": "closing eyes"
+      }
+    },
+    {
+      "id": 52,
+      "start": 98.01,
+      "end": 98.37,
+      "asr": "我",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_53",
+      "ocr": [
+        {
+          "time": 98.1,
+          "items": []
+        },
+        {
+          "time": 98.19,
+          "items": []
+        },
+        {
+          "time": 98.28,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly amused",
+        "action": "speaking"
+      }
+    },
+    {
+      "id": 53,
+      "start": 101.22,
+      "end": 102.24,
+      "asr": "车钥匙落在餐厅里",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_54",
+      "ocr": [
+        {
+          "time": 101.475,
+          "items": [
+            {
+              "text": "我车钥匙落在餐厅了",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 101.73,
+          "items": [
+            {
+              "text": "我车钥匙落在餐厅了",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 101.985,
+          "items": [
+            {
+              "text": "我车钥匙落在餐厅了",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "concerned",
+        "action": "talking"
+      }
+    },
+    {
+      "id": 54,
+      "start": 102.8,
+      "end": 103.7,
+      "asr": "我回去拿一下",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_55",
+      "ocr": [
+        {
+          "time": 103.025,
+          "items": []
+        },
+        {
+          "time": 103.25,
+          "items": [
+            {
+              "text": "我回去拿一下",
+              "score": 1.0
+            }
+          ]
+        },
+        {
+          "time": 103.475,
+          "items": [
+            {
+              "text": "我回去拿一下",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly concerned",
+        "action": "speaking"
+      }
+    }
+  ],
+  "schema": 1,
+  "job_id": "drive-perception-check-20261210",
+  "source": {
+    "id": 861557154,
+    "name": "source.mp4",
+    "size": 19191273,
+    "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
+    "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/source.mp4"
+  },
+  "background": {
+    "id": 861757142,
+    "name": "no_vocals.wav",
+    "size": 21620804,
+    "digest": "sha256:b266f6eb8ad7d41e223c201c701a0b5bc9e18d2faba7f39ba8c2ca14f3784808",
+    "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-check-20261210/no_vocals.wav"
+  }
+}
