@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r requirements.txt kaggle==2.2.5
+      - run: python -m pip install -r requirements.txt kaggle==2.2.5 six
       - name: Quick save private notebook
         env:
           KAGGLE_USERNAME: ${{ inputs.task == 'perception' && secrets.PERCEPTION_KAGGLE_USER || inputs.task == 'translation' && secrets.TRANSLATION_KAGGLE_USER || secrets.SYNTHESIS_KAGGLE_USER }}
