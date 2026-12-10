@@ -22,18 +22,22 @@ def log_tail(api, version):
     return redact(raw or "")[-12000:]
 
 
+class SnapshotComplete(Exception):
+    pass
+
+
 def live_snapshot(api, version):
     # The stream replays earlier events, then stays open on a live GPU session.
     events = deque(maxlen=120)
     def end_snapshot(*_):
-        raise TimeoutError("end of snapshot")
+        raise SnapshotComplete()
     previous = signal.signal(signal.SIGALRM, end_snapshot)
     try:
         signal.alarm(12)
         with closing(api.kernels_logs_stream(version)) as stream:
             for event in stream:
                 events.append(str(event.get("data", ""))[-1000:])
-    except TimeoutError:
+    except SnapshotComplete:
         pass
     finally:
         signal.alarm(0)
