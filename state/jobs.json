@@ -45,7 +45,7 @@
   },
   "drive-perception-optimized-20261211": {
     "job_id": "drive-perception-optimized-20261211",
-    "status": "SUBMITTED",
+    "status": "RUNNING",
     "task": "perception",
     "source": {
       "id": 864710555,
@@ -54,7 +54,7 @@
       "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-optimized-20261211/source.mp4"
     },
-    "updated_at": "2026-12-11T17:38:56.313936+00:00",
+    "updated_at": "2026-12-11T17:38:57.998057+00:00",
     "stop_after_perception": true,
     "attempt": "911ece4497dd4d7196da77b1c6ba59e0",
     "error": null,
@@ -62,6 +62,7 @@
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-911ece4497dd4d7196da77b1c6ba59e0",
     "replacing_queued": false,
-    "submission": 1
+    "submission": 1,
+    "worker": "e2c02be62b31486bb93f8b34a0a5b9ec"
   }
 }
