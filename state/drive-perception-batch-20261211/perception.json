@@ -1,0 +1,1863 @@
+{
+  "duration": 122.566667,
+  "language": "zh",
+  "vision_model": "Qwen/Qwen3-VL-4B-Instruct",
+  "speakers": {
+    "speaker_1": {
+      "file": "ref_speaker_1.wav",
+      "segment_ids": [
+        51,
+        0
+      ],
+      "source_seconds": 0.96,
+      "padded": true,
+      "asset": {
+        "id": 864032722,
+        "name": "ref_speaker_1.wav",
+        "size": 96044,
+        "digest": "sha256:9faa629c23eb64504ee81514731c3bbea330dc84f0ce3745f6cbeff31e4ba488",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_1.wav"
+      }
+    },
+    "speaker_2": {
+      "file": "ref_speaker_2.wav",
+      "segment_ids": [
+        8
+      ],
+      "source_seconds": 3.54,
+      "padded": false,
+      "asset": {
+        "id": 864032791,
+        "name": "ref_speaker_2.wav",
+        "size": 113324,
+        "digest": "sha256:2921893a4c9594d0eba14c7f0c72789c2085ebc7d908462b49cf3a1f68b01da3",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_2.wav"
+      }
+    },
+    "speaker_3": {
+      "file": "ref_speaker_3.wav",
+      "segment_ids": [
+        38,
+        50,
+        40
+      ],
+      "source_seconds": 3.36,
+      "padded": false,
+      "asset": {
+        "id": 864032853,
+        "name": "ref_speaker_3.wav",
+        "size": 107564,
+        "digest": "sha256:779cede290cee1a299fb627a1af9de5d9cd17501159c1c9054d77c12a5eef033",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_3.wav"
+      }
+    },
+    "speaker_4": {
+      "file": "ref_speaker_4.wav",
+      "segment_ids": [
+        5
+      ],
+      "source_seconds": 0.44,
+      "padded": true,
+      "asset": {
+        "id": 864032899,
+        "name": "ref_speaker_4.wav",
+        "size": 96044,
+        "digest": "sha256:e9abeabdc4b37533ddded1b9cbf5324b0bba0ba7b41186bfd8120289b02a7530",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_4.wav"
+      }
+    },
+    "speaker_5": {
+      "file": "ref_speaker_5.wav",
+      "segment_ids": [
+        23,
+        13,
+        24
+      ],
+      "source_seconds": 4.86,
+      "padded": false,
+      "asset": {
+        "id": 864032957,
+        "name": "ref_speaker_5.wav",
+        "size": 155564,
+        "digest": "sha256:ac5f05a8a7234099fa60bc77a7f1adbbf79fd0b84d6d49193e4fa3d8dce51810",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_5.wav"
+      }
+    },
+    "speaker_6": {
+      "file": "ref_speaker_6.wav",
+      "segment_ids": [
+        20
+      ],
+      "source_seconds": 0.64,
+      "padded": true,
+      "asset": {
+        "id": 864033009,
+        "name": "ref_speaker_6.wav",
+        "size": 96044,
+        "digest": "sha256:abccb71c9b73ca499d0af1629fa4555cb36014e5d271f26a1f286d2c1933c1c7",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_6.wav"
+      }
+    },
+    "speaker_7": {
+      "file": "ref_speaker_7.wav",
+      "segment_ids": [
+        21
+      ],
+      "source_seconds": 0.66,
+      "padded": true,
+      "asset": {
+        "id": 864033063,
+        "name": "ref_speaker_7.wav",
+        "size": 96044,
+        "digest": "sha256:26a0c3a27d87f8e87eabb536319b2055cc6b20aaaf8c7b7c1cc33b55aabbd3c7",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_7.wav"
+      }
+    },
+    "speaker_8": {
+      "file": "ref_speaker_8.wav",
+      "segment_ids": [
+        28,
+        25
+      ],
+      "source_seconds": 1.18,
+      "padded": true,
+      "asset": {
+        "id": 864033099,
+        "name": "ref_speaker_8.wav",
+        "size": 96044,
+        "digest": "sha256:ea9374c870323a3c3d4fbad9993bb77ef13a29266328ead2105eaf852d02f468",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_8.wav"
+      }
+    },
+    "speaker_9": {
+      "file": "ref_speaker_9.wav",
+      "segment_ids": [
+        52
+      ],
+      "source_seconds": 0.36,
+      "padded": true,
+      "asset": {
+        "id": 864033171,
+        "name": "ref_speaker_9.wav",
+        "size": 96044,
+        "digest": "sha256:b76142d7d64df7d2f65293fc2fd87857ed509681ace7b4fbcf8a836092486cbc",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/ref_speaker_9.wav"
+      }
+    }
+  },
+  "segments": [
+    {
+      "id": 0,
+      "start": 1.26,
+      "end": 1.86,
+      "asr": "老婆",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 1.56,
+          "items": [
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.995
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue button-up shirt with rolled-up sleeves and black pants with a belt featuring a distinctive 'Z' buckle. He is standing indoors, possibly in an office or modern building, with blurred background elements inclu",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Surprised or shocked, with slightly parted lips and wide eyes.",
+        "action": "Standing still, looking slightly upward and to the side, as if reacting to something or someone off-screen."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 1,
+      "start": 2.38,
+      "end": 3.98,
+      "asr": "你的饭给狗吃了",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 3.18,
+          "items": [
+            {
+              "text": "你的饭给狗吃了",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.995
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "Same young man, now with eyes closed and head slightly tilted downward, conveying a sense of sadness or disappointment.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Sadness or disappointment, with eyes closed and mouth slightly open as if in mid-speech or sigh.",
+        "action": "Standing still, eyes closed, head tilted downward, suggesting emotional reaction to the dialogue."
+      },
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 2,
+      "start": 3.98,
+      "end": 5.14,
+      "asr": "你就该吃狗的",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 4.56,
+          "items": [
+            {
+              "text": "你就该吃狗的",
+              "score": 1.0
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.986
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A woman with dark hair styled in a ponytail, wearing a beige blazer with pearl buttons and gold necklaces. She is seated at a table with a bowl of food and a metal dog bowl in front of her.",
+        "gender_presentation": "Female",
+        "age_band": "Adult",
+        "emotion": "Disgusted or annoyed",
+        "action": "Speaking, looking down at the food with a disgusted expression."
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 3,
+      "start": 5.14,
+      "end": 6.28,
+      "asr": "狗吃完了",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 5.71,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "A woman with dark hair styled in a ponytail, wearing a beige blazer with pearl buttons and gold necklaces. She is seated at a table with a bowl of food and a metal dog bowl in front of her.",
+        "gender_presentation": "Female",
+        "age_band": "Adult",
+        "emotion": "Neutral or slightly amused",
+        "action": "Looking slightly to the side, not speaking."
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 4,
+      "start": 6.28,
+      "end": 7.54,
+      "asr": "该你吃了",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 6.91,
+          "items": [
+            {
+              "text": "该你吃了",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in blue shirt, black pants, belt with Z-shaped buckle",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly surprised",
+        "action": "standing, looking at someone off-screen"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 5,
+      "start": 8.22,
+      "end": 8.66,
+      "asr": "吃",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 8.44,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "woman in beige dress, wearing gold necklace and earrings, sitting at table",
+        "gender_presentation": "female",
+        "age_band": "20s",
+        "emotion": "surprised or confused",
+        "action": "sitting, looking up and to the side"
+      },
+      "character_id": "young_woman_beige_dress",
+      "character_label": "Nữ trẻ váy be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 6,
+      "start": 21.47,
+      "end": 22.75,
+      "asr": "这是今天的午餐",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 22.11,
+          "items": [
+            {
+              "text": "这是今天的午餐",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man in a blue button-up shirt with rolled-up sleeves, standing and holding a two-tiered lunchbox. He is looking at someone off-screen, with a neutral to slightly concerned expression.",
+        "gender_presentation": "Male",
+        "age_band": "20s-30s",
+        "emotion": "Neutral to slightly concerned",
+        "action": "Presenting a lunchbox to someone off-screen."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 7,
+      "start": 23.57,
+      "end": 24.63,
+      "asr": "结婚三年",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 24.1,
+          "items": [
+            {
+              "text": "结婚三年",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man in a blue button-up shirt with rolled-up sleeves, standing with his hands by his sides. He is looking at someone off-screen with a slight smile.",
+        "gender_presentation": "Male",
+        "age_band": "20s-30s",
+        "emotion": "Slightly smiling, possibly amused or affectionate",
+        "action": "Standing still, looking at someone off-screen."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 8,
+      "start": 24.63,
+      "end": 28.17,
+      "asr": "我的妻子对餐饮要求苛刻到极致",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 26.4,
+          "items": [
+            {
+              "text": "我的妻子对餐饮要求",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man in a kitchen, wearing a light-colored shirt and a black-and-white checkered apron, standing behind a counter. The scene is viewed through a glass window, with bright lighting and reflections. Another man is partially visible in the background, ",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Neutral to Slightly Smiling",
+        "action": "Standing at a counter, possibly preparing food or working in a kitchen."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 9,
+      "start": 28.17,
+      "end": 29.45,
+      "asr": "从不吃外卖",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 28.81,
+          "items": [
+            {
+              "text": "从不吃外卖",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man in a blue button-up shirt with rolled-up sleeves and black pants, standing in a room with a neutral background. He is holding a white and pink insulated container.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Slightly Smiling, Satisfied",
+        "action": "Standing still, holding a container."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 10,
+      "start": 29.45,
+      "end": 30.59,
+      "asr": "不碰垃圾食品",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 30.02,
+          "items": [
+            {
+              "text": "不碰垃圾食品",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man in a blue button-up shirt with rolled-up sleeves, standing indoors. He has dark hair and is looking slightly to his right with a serious expression. A belt with a distinctive 'Z' buckle is visible.",
+        "gender_presentation": "Male",
+        "age_band": "20s",
+        "emotion": "Serious, determined",
+        "action": "Standing still, looking off to the side"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 11,
+      "start": 30.59,
+      "end": 32.39,
+      "asr": "所以我每天四点起",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 31.49,
+          "items": [
+            {
+              "text": "所以我每天四点起",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man wearing a light-colored shirt and a black-and-white checkered apron, standing in a kitchen. He is holding a pot lid and looking down at a steaming pot on the counter. A green plant is visible in the background.",
+        "gender_presentation": "Male",
+        "age_band": "20s",
+        "emotion": "Focused, concentrated",
+        "action": "Cooking, lifting a pot lid"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 12,
+      "start": 32.39,
+      "end": 35.19,
+      "asr": "给她做最健康卫生的三餐",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 33.79,
+          "items": [
+            {
+              "text": "给她做最健康卫生的三餐",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man in a blue button-up shirt with rolled-up sleeves and black pants, standing indoors with a neutral background.",
+        "gender_presentation": "Male",
+        "age_band": "20s",
+        "emotion": "Serious, focused, possibly slightly weary or contemplative",
+        "action": "Standing, looking slightly downward with eyes closed, as if thinking or about to speak."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 13,
+      "start": 35.19,
+      "end": 36.69,
+      "asr": "今天食材新鲜吗",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_5",
+      "ocr": [
+        {
+          "time": 35.94,
+          "items": [
+            {
+              "text": "今天食材新鲜吗",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A woman in a beige blazer with puffed sleeves, sitting at a table with a two-tiered lunchbox in front of her, holding a phone.",
+        "gender_presentation": "Female",
+        "age_band": "20s",
+        "emotion": "Curious, attentive, possibly skeptical or inquisitive",
+        "action": "Sitting at a table, looking down at the lunchbox while holding a phone, asking a question."
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 14,
+      "start": 36.69,
+      "end": 37.91,
+      "asr": "都是早上四点",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 37.3,
+          "items": [
+            {
+              "text": "都是早上四点",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue button-up shirt, looking slightly downward with his eyes closed.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Slightly weary or contemplative",
+        "action": "Speaking, eyes closed"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 15,
+      "start": 37.91,
+      "end": 39.77,
+      "asr": "从菜市场买最新鲜的食材",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 38.84,
+          "items": [
+            {
+              "text": "从菜市场买最新鲜的食材",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue button-up shirt, looking slightly to the side with his eyes open.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Focused or serious",
+        "action": "Speaking, eyes open"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 16,
+      "start": 39.77,
+      "end": 40.69,
+      "asr": "菜市场洗了几遍",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_5",
+      "ocr": [
+        {
+          "time": 40.23,
+          "items": [
+            {
+              "text": "菜擦洗了几遍",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A woman with dark hair pulled back, wearing a beige blazer and gold jewelry, holding a tablet. She is seated at a table with a stack of white containers in the foreground.",
+        "gender_presentation": "Female",
+        "age_band": "Adult",
+        "emotion": "Curious or inquisitive",
+        "action": "Looking slightly to the side while holding a tablet."
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 17,
+      "start": 40.69,
+      "end": 41.25,
+      "asr": "三遍",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 40.97,
+          "items": [
+            {
+              "text": "三遍",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue button-up shirt. He is standing in a dimly lit indoor setting with a light fixture visible in the background.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Slightly concerned or thoughtful",
+        "action": "Looking forward with a slight frown, as if responding to a question."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 18,
+      "start": 41.25,
+      "end": 42.57,
+      "asr": "还用果蔬清洁剂",
+      "asr_logprob": -0.151,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 41.91,
+          "items": [
+            {
+              "text": "还用果蔬清洁剂",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue button-up shirt, looking slightly to the side with a concerned expression.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Concerned or surprised",
+        "action": "Speaking"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 19,
+      "start": 42.57,
+      "end": 43.51,
+      "asr": "浸泡了十五分钟",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 43.04,
+          "items": [
+            {
+              "text": "浸泡了十五分钟",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue button-up shirt, looking slightly to the side with a concerned expression.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Concerned or surprised",
+        "action": "Speaking"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 20,
+      "start": 43.51,
+      "end": 44.15,
+      "asr": "行了",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_6",
+      "ocr": [
+        {
+          "time": 43.83,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "A woman with dark hair pulled back, wearing a beige blazer and gold jewelry, holding a tablet. She is seated at a table with a stack of containers in front of her.",
+        "gender_presentation": "Female",
+        "age_band": "Adult",
+        "emotion": "Neutral to slightly surprised or contemplative",
+        "action": "Looking up and to the side, mouth slightly open as if speaking or reacting."
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 21,
+      "start": 44.53,
+      "end": 45.19,
+      "asr": "你走吧",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_7",
+      "ocr": [
+        {
+          "time": 44.86,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "Same woman, same attire and setting, holding the tablet.",
+        "gender_presentation": "Female",
+        "age_band": "Adult",
+        "emotion": "Neutral to slightly surprised or contemplative",
+        "action": "Looking up and to the side, mouth slightly open as if speaking or reacting."
+      },
+      "character_id": "unresolved_female",
+      "character_label": "Nữ chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 22,
+      "start": 45.19,
+      "end": 47.27,
+      "asr": "你一个行政部的小职员",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_5",
+      "ocr": [
+        {
+          "time": 46.23,
+          "items": [
+            {
+              "text": "你一个行政部的小职员",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue button-up shirt with rolled-up sleeves, standing indoors against a plain background.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Serious, slightly concerned or admonishing",
+        "action": "Standing still, looking slightly off-camera as if speaking to someone."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 23,
+      "start": 47.27,
+      "end": 48.53,
+      "asr": "跟我这儿待待久",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_5",
+      "ocr": [
+        {
+          "time": 47.9,
+          "items": [
+            {
+              "text": "跟我这待太久",
+              "score": 0.994
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "Same young man, same attire and setting, maintaining a similar posture and expression.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Serious, slightly stern or impatient",
+        "action": "Standing still, looking slightly off-camera as if continuing to speak."
+      },
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 24,
+      "start": 48.53,
+      "end": 50.63,
+      "asr": "会引起别人不必要的喘息",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_5",
+      "ocr": [
+        {
+          "time": 49.58,
+          "items": [
+            {
+              "text": "会引起别人不必要的揣测",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A woman with dark hair styled in a ponytail, wearing a beige blazer with puffed sleeves and gold jewelry, seated at a table with a stacked lunchbox in front of her. She is looking slightly upward and to her right, with a thoughtful or slightly concer",
+        "gender_presentation": "Female",
+        "age_band": "Adult",
+        "emotion": "Thoughtful, slightly concerned or contemplative",
+        "action": "Sitting at a table, looking upward and to her right, holding a phone in one hand and a lunchbox in front of her."
+      },
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 25,
+      "start": 54.44,
+      "end": 55.04,
+      "asr": "好",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_8",
+      "ocr": [
+        {
+          "time": 54.74,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "Three men seated around a white table in a café, all leaning forward with their heads bowed, appearing to be focused on their drinks or food. The man on the right is wearing a white shirt and glasses, while the other two are in brown and blue shirts ",
+        "gender_presentation": "Male",
+        "age_band": "Adult",
+        "emotion": "Focused, possibly secretive or engaged in a private activity",
+        "action": "Sitting at a table, leaning forward with heads bowed, engaged in an activity involving drinks or food."
+      },
+      "character_id": "man_glasses_white_shirt",
+      "character_label": "Nam đeo kính áo trắng",
+      "character_confidence": "high"
+    },
+    {
+      "id": 26,
+      "start": 55.9,
+      "end": 56.78,
+      "asr": "那你趁热吃",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 56.34,
+          "items": [
+            {
+              "text": "那你趁热吃",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue button-up shirt with rolled-up sleeves and a black belt with a silver buckle. He is standing indoors with a neutral background.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Concerned or gentle",
+        "action": "Speaking, eyes slightly closed, mouth slightly open as if mid-sentence."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 27,
+      "start": 57.5,
+      "end": 58.62,
+      "asr": "凉了对胃不好",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 58.06,
+          "items": [
+            {
+              "text": "凉了对胃不好",
+              "score": 0.991
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "Same young man, same attire and setting.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Concerned or gentle",
+        "action": "Speaking, eyes slightly lowered, mouth slightly open as if mid-sentence."
+      },
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 28,
+      "start": 62.51,
+      "end": 63.09,
+      "asr": "言辰",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_8",
+      "ocr": [
+        {
+          "time": 62.8,
+          "items": [
+            {
+              "text": "义亲",
+              "score": 0.795
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned tie and pin, smiling and gesturing",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "smiling, possibly amused or proud",
+        "action": "talking to someone off-screen"
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 29,
+      "start": 63.09,
+      "end": 64.67,
+      "asr": "你又去给瑶瑶送饭了",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 63.88,
+          "items": [
+            {
+              "text": "你又去给瑶瑶送饭了",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey shirt and black pants, standing with hands down",
+        "gender_presentation": "male",
+        "age_band": "20-30",
+        "emotion": "neutral to slightly concerned or surprised",
+        "action": "standing and facing the other man"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 30,
+      "start": 64.67,
+      "end": 65.87,
+      "asr": "真是辛苦你了",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 65.27,
+          "items": [
+            {
+              "text": "真是辛苦你了",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned tie and pin, standing indoors",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "smiling, appreciative",
+        "action": "speaking to someone off-screen"
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 31,
+      "start": 65.87,
+      "end": 66.75,
+      "asr": "照顾妻子",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 66.31,
+          "items": [
+            {
+              "text": "照顾妻子",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey button-up shirt with rolled sleeves, standing indoors",
+        "gender_presentation": "male",
+        "age_band": "20-30",
+        "emotion": "neutral to slightly sad",
+        "action": "listening, standing still"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 32,
+      "start": 67.17,
+      "end": 68.73,
+      "asr": "只是我作为丈夫的责任",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 67.95,
+          "items": [
+            {
+              "text": "只是我作为丈夫的责任",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man in a dark blue button-up shirt with rolled sleeves and black trousers, standing in an office hallway. He has dark hair and is looking slightly upward with a serious, perhaps regretful or resigned expression. His eyes are half-closed, and ",
+        "gender_presentation": "Male",
+        "age_band": "20s-30s",
+        "emotion": "Serious, regretful, or resigned",
+        "action": "Speaking"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 33,
+      "start": 69.59,
+      "end": 70.77,
+      "asr": "当年要不是你",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 70.18,
+          "items": [
+            {
+              "text": "当年要不是你",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "An older man in a dark suit with a patterned tie and a small pin on his lapel. He has graying hair and a goatee, and is looking toward the young man with an intense, possibly accusatory or reflective expression. His mouth is slightly open as if he is",
+        "gender_presentation": "Male",
+        "age_band": "40s-50s",
+        "emotion": "Accusatory, reflective, or intense",
+        "action": "Speaking"
+      },
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 34,
+      "start": 71.19,
+      "end": 72.97,
+      "asr": "与我们夏氏商业联姻",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 72.08,
+          "items": [
+            {
+              "text": "与我们夏氏商业联姻",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in dark suit with patterned shirt and tie, wearing a pin, gesturing with hand to chest",
+        "gender_presentation": "male",
+        "age_band": "40-50",
+        "emotion": "serious, assertive",
+        "action": "speaking, gesturing with hand to chest"
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 35,
+      "start": 72.97,
+      "end": 74.23,
+      "asr": "我们夏氏集团",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 73.6,
+          "items": [
+            {
+              "text": "我们夏氏集团",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in grey button-up shirt with rolled sleeves, black belt with silver buckle",
+        "gender_presentation": "male",
+        "age_band": "20-30",
+        "emotion": "serious, listening",
+        "action": "standing, looking forward"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 36,
+      "start": 74.23,
+      "end": 75.83,
+      "asr": "早在三年前就破产了",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 75.03,
+          "items": [
+            {
+              "text": "早在三年前就破产了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a dark gray button-up shirt with rolled-up sleeves and black trousers with a belt featuring a prominent 'Z' buckle. He is standing in what appears to be an office hallway with blurred background elements including ",
+        "gender_presentation": "Male",
+        "age_band": "20s",
+        "emotion": "Serious, possibly somber or resigned",
+        "action": "Standing still, looking directly at the camera with a neutral to slightly downturned expression."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 37,
+      "start": 75.83,
+      "end": 77.71,
+      "asr": "你谈谈陆氏集团继承人",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 76.77,
+          "items": [
+            {
+              "text": "你堂堂陆氏集团继承人",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "An older man with dark hair and a goatee, wearing a dark navy suit, a patterned shirt, and a tie. He has a small pin on his lapel and is gesturing with his right hand, pointing towards the viewer or the other character.",
+        "gender_presentation": "Male",
+        "age_band": "40s",
+        "emotion": "Assertive, possibly condescending or authoritative",
+        "action": "Speaking and gesturing with his right hand, pointing forward."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 38,
+      "start": 77.71,
+      "end": 78.93,
+      "asr": "甘愿引信埋名",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 78.32,
+          "items": [
+            {
+              "text": "甘愿隐姓埋名",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a dark gray button-up shirt with rolled-up sleeves and black pants. He is standing in an office environment with blurred background elements like fluorescent lights and possibly plants or office furniture.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Serious, contemplative, slightly resigned",
+        "action": "Standing still, looking directly at the camera with a neutral to slightly somber expression."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 39,
+      "start": 78.93,
+      "end": 79.69,
+      "asr": "来我们公司",
+      "asr_logprob": -0.147,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 79.31,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "Same young man as in frame 0, maintaining the same posture and attire.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Serious, determined, perhaps a bit weary",
+        "action": "Standing still, looking directly at the camera with a more focused expression."
+      },
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 40,
+      "start": 79.69,
+      "end": 80.51,
+      "asr": "做一个小职员",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 80.1,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a grey button-up shirt with rolled-up sleeves and black trousers. He is standing in an office environment, looking directly at the camera with a neutral expression.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Neutral / Slightly serious",
+        "action": "Standing still, facing forward"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 41,
+      "start": 80.91,
+      "end": 82.79,
+      "asr": "一次次帮公司填窟窿",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 81.85,
+          "items": [
+            {
+              "text": "一次次帮公司填窟窿",
+              "score": 0.995
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man in a dark suit and patterned shirt, standing in an office setting. He is facing the young man, appearing to be in conversation.",
+        "gender_presentation": "Male",
+        "age_band": "Middle-aged",
+        "emotion": "Serious / Conversational",
+        "action": "Standing and speaking to the young man"
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 42,
+      "start": 82.79,
+      "end": 83.75,
+      "asr": "我隐瞒身份",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 83.27,
+          "items": [
+            {
+              "text": "我隐瞒身份",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a dark gray button-up shirt, standing in what appears to be an office environment with blurred background elements like plants and fluorescent lighting.",
+        "gender_presentation": "Male",
+        "age_band": "20s-30s",
+        "emotion": "Serious, possibly secretive or contemplative",
+        "action": "Speaking, with mouth slightly open as if mid-sentence."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 43,
+      "start": 83.75,
+      "end": 85.61,
+      "asr": "一是不想让公司上下知道",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 84.68,
+          "items": [
+            {
+              "text": "一是不想让公司上下知道",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A middle-aged man with graying hair, wearing a dark suit jacket over a patterned shirt and tie, with a small pin on his lapel. He is positioned in front of horizontal blinds.",
+        "gender_presentation": "Male",
+        "age_band": "40s-50s",
+        "emotion": "Surprised or concerned",
+        "action": "Speaking, with eyes slightly widened and mouth open as if reacting to or explaining something."
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 44,
+      "start": 85.61,
+      "end": 87.35,
+      "asr": "夏氏靠陆氏撑腰",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 86.48,
+          "items": [
+            {
+              "text": "夏氏靠陆氏撑腰",
+              "score": 0.989
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a grey button-up shirt, standing indoors with a blurred office background.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Concerned or thoughtful",
+        "action": "Looking slightly to the side with a serious expression."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 45,
+      "start": 87.35,
+      "end": 88.69,
+      "asr": "免得人心浮动",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 88.02,
+          "items": [
+            {
+              "text": "免得人心浮动",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A middle-aged man with graying hair, wearing a dark suit, patterned tie, and a small pin on his lapel, standing in front of blinds.",
+        "gender_presentation": "Male",
+        "age_band": "Middle Aged",
+        "emotion": "Serious or worried",
+        "action": "Looking slightly to the side with a concerned expression."
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 46,
+      "start": 88.69,
+      "end": 90.85,
+      "asr": "二也是对民谣的一种考验吧",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 89.77,
+          "items": [
+            {
+              "text": "也是对明瑶的一种考验吧",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a dark gray button-up shirt, standing in what appears to be an office or modern indoor setting with blurred background elements like plants and lighting fixtures.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Serious, contemplative",
+        "action": "Looking directly at the camera with a neutral to slightly concerned expression."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 47,
+      "start": 90.85,
+      "end": 92.01,
+      "asr": "民谣他不懂事",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 91.43,
+          "items": [
+            {
+              "text": "明瑶她不懂事",
+              "score": 0.968
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A middle-aged man with graying hair, wearing a dark suit, a patterned shirt, and a tie, with a small pin on his lapel. The background shows horizontal blinds.",
+        "gender_presentation": "Male",
+        "age_band": "Middle Aged",
+        "emotion": "Disapproving, critical",
+        "action": "Speaking, with his mouth slightly open and eyes looking off to the side, indicating he is addressing someone or something not in frame."
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 48,
+      "start": 92.73,
+      "end": 93.79,
+      "asr": "不知道你的好",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 93.26,
+          "items": [
+            {
+              "text": "不知道你的好",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a dark gray button-up shirt, standing in what appears to be an office or modern indoor setting with blurred background elements like shelves or plants.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Neutral to slightly concerned or thoughtful",
+        "action": "Looking slightly to his right with a calm, somewhat pensive expression."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 49,
+      "start": 93.79,
+      "end": 95.25,
+      "asr": "我作为当爸的",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 94.52,
+          "items": [
+            {
+              "text": "我作为当爸的",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "An older man with graying hair, wearing a dark suit with a patterned shirt and tie, standing in front of horizontal blinds. He has a small pin on his lapel.",
+        "gender_presentation": "Male",
+        "age_band": "Middle-aged",
+        "emotion": "Emotional, possibly regretful or earnest",
+        "action": "Speaking with his hand placed over his chest, indicating sincerity or heartfelt emotion."
+      },
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 50,
+      "start": 95.93,
+      "end": 97.25,
+      "asr": "真的很感激你啊",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 96.59,
+          "items": [
+            {
+              "text": "真的很感激你啊",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "A man in a blue shirt, seen from the side, with another person's hand resting on his shoulder. The hand has a ring on the ring finger.",
+        "gender_presentation": "Male",
+        "age_band": "Adult",
+        "emotion": "Grateful",
+        "action": "Being comforted or thanked by another person"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 51,
+      "start": 97.25,
+      "end": 97.61,
+      "asr": "不用",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 97.43,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a blue shirt, looking down with his eyes closed.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Humbled or appreciative",
+        "action": "Receiving a compliment or expression of gratitude"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 52,
+      "start": 98.01,
+      "end": 98.37,
+      "asr": "我",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_9",
+      "ocr": [
+        {
+          "time": 98.19,
+          "items": []
+        }
+      ],
+      "scene": {
+        "appearance": "A young man with dark hair, wearing a dark blue button-up shirt and black pants, standing in an office-like environment with blurred background lights.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Neutral to slightly concerned",
+        "action": "Looking at someone off-screen, mouth slightly open as if speaking."
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 53,
+      "start": 101.22,
+      "end": 102.24,
+      "asr": "车钥匙落在餐厅里",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 101.73,
+          "items": [
+            {
+              "text": "我车钥匙落在餐厅了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "Same young man, now with a more concerned or surprised expression, looking slightly to the side.",
+        "gender_presentation": "Male",
+        "age_band": "Young Adult",
+        "emotion": "Concerned or surprised",
+        "action": "Speaking, with text overlay: '我车钥匙落在餐厅里了'"
+      },
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 54,
+      "start": 102.8,
+      "end": 103.7,
+      "asr": "我回去拿一下",
+      "asr_logprob": -0.138,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 103.25,
+          "items": [
+            {
+              "text": "我回去拿一下",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "appearance": "man in a grey button-up shirt, standing in an office environment with blurred background lights",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "emotion": "neutral to slightly concerned",
+        "action": "speaking, looking at someone off-screen"
+      },
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    }
+  ],
+  "character_map": {
+    "young_man_blue_shirt": {
+      "display_name": "Nam trẻ áo xanh/xám",
+      "description": "nam trẻ, trang phục xanh hoặc xám, gồm các cảnh áo bếp",
+      "segment_ids": [
+        0,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        17,
+        18,
+        19,
+        22,
+        26,
+        29,
+        31,
+        32,
+        35,
+        36,
+        37,
+        38,
+        40,
+        42,
+        44,
+        46,
+        48,
+        50,
+        51,
+        52,
+        54
+      ],
+      "count": 32
+    },
+    "young_woman_beige_dress": {
+      "display_name": "Nữ trẻ váy be",
+      "description": "nữ trẻ, váy hoặc áo màu be, tóc buộc hoặc chải gọn",
+      "segment_ids": [
+        5
+      ],
+      "count": 1
+    },
+    "young_woman_beige_blazer": {
+      "display_name": "Nữ trẻ blazer be",
+      "description": "nữ trẻ, blazer hoặc vest màu be, trang sức vàng",
+      "segment_ids": [
+        2,
+        3,
+        13,
+        16,
+        20,
+        24
+      ],
+      "count": 6
+    },
+    "older_man_dark_suit": {
+      "display_name": "Nam trung niên vest sẫm",
+      "description": "nam trung niên, vest sẫm, cà vạt họa tiết và ghim ve áo",
+      "segment_ids": [
+        28,
+        30,
+        34,
+        41,
+        43,
+        45,
+        47,
+        49
+      ],
+      "count": 8
+    },
+    "man_glasses_white_shirt": {
+      "display_name": "Nam đeo kính áo trắng",
+      "description": "nam đeo kính, áo trắng",
+      "segment_ids": [
+        25
+      ],
+      "count": 1
+    },
+    "unresolved_female": {
+      "display_name": "Nữ chưa xác định",
+      "description": "nữ, chưa đủ dấu hiệu hình ảnh để đặt tên nhân vật",
+      "segment_ids": [
+        21
+      ],
+      "count": 1
+    },
+    "unresolved_male": {
+      "display_name": "Nam chưa xác định",
+      "description": "nam, chưa đủ dấu hiệu hình ảnh để đặt tên nhân vật",
+      "segment_ids": [
+        1,
+        23,
+        27,
+        33,
+        39,
+        53
+      ],
+      "count": 6
+    }
+  },
+  "review_assets": {
+    "perception_review.srt": {
+      "id": 864033221,
+      "name": "perception_review.srt",
+      "size": 13572,
+      "digest": "sha256:6aa74387f622acd93716dfba7284c771f864ab04dc357409740cb60995e00000",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/perception_review.srt"
+    },
+    "perception_review.vtt": {
+      "id": 864033264,
+      "name": "perception_review.vtt",
+      "size": 13589,
+      "digest": "sha256:08b7f4ef6daca47075fbac0611f28fc8d1ef4dbdf8b0f3128eeaae133a4739db",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/perception_review.vtt"
+    },
+    "character_map.json": {
+      "id": 864033319,
+      "name": "character_map.json",
+      "size": 1988,
+      "digest": "sha256:98601b2c952f0069ceb8c078a8d3ba7a7d1865d8ecacb26cfc0cafaf793c2dde",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/character_map.json"
+    }
+  },
+  "schema": 1,
+  "job_id": "drive-perception-batch-20261211",
+  "source": {
+    "id": 863898519,
+    "name": "source.mp4",
+    "size": 19191273,
+    "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
+    "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/source.mp4"
+  },
+  "background": {
+    "id": 864032591,
+    "name": "no_vocals.wav",
+    "size": 21620804,
+    "digest": "sha256:bc52644d6fe0b965b4a20e712bc0c6e0200f0ab3c38b0d1d0fbc48bc6f7f52bc",
+    "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/no_vocals.wav"
+  }
+}
