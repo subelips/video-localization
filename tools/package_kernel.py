@@ -35,9 +35,11 @@ def render(task, dest, *, config=None, submission=0):
             metadata["id"] = os.environ["KAGGLE_USERNAME"] + "/" + label
             metadata["title"] = label
             metadata["dataset_sources"] = [config["DUB_INPUT_DATASET"]]
+            if config.get("PADDLE_WHEEL_DATASET") and task == "perception":
+                metadata["dataset_sources"].append(config["PADDLE_WHEEL_DATASET"])
         # Only non-secret run settings may enter notebook source.
         allowed = {"JOB_ID", "PIPELINE_ATTEMPT", "GITHUB_REPOSITORY", "OCR_LANG", "PERCEPTION_VLM_MODEL",
-                   "PERCEPTION_ASR_MODEL", "PADDLE_OCR_BATCH", "DUB_INPUT_DATASET",
+                   "PERCEPTION_ASR_MODEL", "PADDLE_OCR_BATCH", "PADDLE_WHEEL_DATASET", "DUB_INPUT_DATASET",
                    "SPEAKER_SIMILARITY", "PERCEPTION_VLM_BATCH"}
         if set(config) - allowed:
             raise ValueError("Unexpected notebook setting")

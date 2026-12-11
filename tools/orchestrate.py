@@ -15,6 +15,7 @@ from tools.kaggle_files import prepare_inputs, publish_outputs
 from core.jobs import SUBMITTED_EVENT, TASKS, Jobs
 from core.telegram_notifier import error_text, notify, redact
 from tools.package_kernel import render
+from tools.install_task import PADDLE_CACHE
 
 
 def kaggle_api(task):
@@ -89,6 +90,8 @@ def route(jobs, event):
 def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
     config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt, "DUB_INPUT_DATASET": dataset}
     if task == "perception":
+        if os.getenv("USE_PADDLE_CACHE") == "true":
+            config["PADDLE_WHEEL_DATASET"] = f"{os.environ['KAGGLE_USERNAME']}/{PADDLE_CACHE}"
         settings = (
             "OCR_LANG",
             "PERCEPTION_VLM_MODEL",

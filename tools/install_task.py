@@ -11,6 +11,9 @@ import venv
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+PADDLE_CACHE = "dub-paddle-cu126-cp311-322"
+PADDLE_WHEEL = ("https://paddle-whl.cdn.bcebos.com/stable/cu126/paddlepaddle-gpu/"
+                "paddlepaddle_gpu-3.2.2-cp311-cp311-linux_x86_64.whl")
 
 
 def create_runtime(target):
@@ -75,8 +78,10 @@ def prepare_perception(target):
         def setup_ocr():
             run("venv", "--python", python, paddle)
             # The official cu126 wheel declares the matching NVIDIA shared libraries.
-            wheel = ("https://paddle-whl.cdn.bcebos.com/stable/cu126/paddlepaddle-gpu/"
-                     "paddlepaddle_gpu-3.2.2-cp311-cp311-linux_x86_64.whl")
+            wheel = PADDLE_WHEEL
+            if os.getenv("PADDLE_WHEEL_DATASET"):
+                mounts = Path("/kaggle/input").glob("**/" + PADDLE_CACHE + "/" + wheel.rsplit("/", 1)[-1])
+                wheel = next(mounts, PADDLE_WHEEL)
             run("pip", "install", "--python", paddle / "bin/python", wheel, "wrapt",
                 "paddleocr==3.3.2", "paddlex[ocr-core]==3.3.12", "numpy>=1.26,<2")
             subprocess.run([paddle / "bin/python", "-c",

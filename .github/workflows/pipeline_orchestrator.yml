@@ -81,6 +81,7 @@ jobs:
           SPEAKER_SIMILARITY: ${{ vars.SPEAKER_SIMILARITY }}
           OCR_LANG: ${{ vars.OCR_LANG }}
           PERCEPTION_ASR_MODEL: ${{ vars.PERCEPTION_ASR_MODEL }}
+          USE_PADDLE_CACHE: ${{ vars.USE_PADDLE_CACHE }}
           PADDLE_OCR_BATCH: ${{ vars.PADDLE_OCR_BATCH }}
 
   finish:
