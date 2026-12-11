@@ -21,5 +21,19 @@
     "submission": 4,
     "worker": "b645a74397424410adec5b95eef752df",
     "raw_script": "state/drive-perception-check-20261210/perception.json"
+  },
+  "drive-perception-batch-20261211": {
+    "job_id": "drive-perception-batch-20261211",
+    "status": "QUEUED",
+    "task": "perception",
+    "source": {
+      "id": 863898519,
+      "name": "source.mp4",
+      "size": 19191273,
+      "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/source.mp4"
+    },
+    "stop_after_perception": true,
+    "updated_at": "2026-12-11T05:37:04.284386+00:00"
   }
 }
