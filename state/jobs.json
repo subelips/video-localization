@@ -54,11 +54,11 @@
       "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-optimized-20261211/source.mp4"
     },
-    "updated_at": "2026-12-11T17:38:48.438336+00:00",
+    "updated_at": "2026-12-11T17:38:51.277666+00:00",
     "stop_after_perception": true,
     "attempt": "911ece4497dd4d7196da77b1c6ba59e0",
     "error": null,
-    "kernel": null,
+    "kernel": "maithanhtu/dub-perception-911ece4497dd/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-911ece4497dd4d7196da77b1c6ba59e0"
   }
