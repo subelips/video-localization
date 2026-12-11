@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def create_runtime(target):
     started = time.perf_counter()
-    venv.EnvBuilder(with_pip=True, system_site_packages=True).create(target)
+    # Kaggle's Python image does not always ship usable ensurepip wheels.
+    # Reuse its CUDA-enabled packages and let the host pip target this venv.
+    venv.EnvBuilder(with_pip=False, system_site_packages=True).create(target)
     print(f"TIMING bootstrap.python_runtime_create seconds={time.perf_counter() - started:.3f}",
           flush=True)
 
@@ -36,7 +38,13 @@ def has_two_gpu_torch(python):
 
 
 def install(python, *packages):
-    subprocess.run([str(python), "-m", "pip", "install", "--disable-pip-version-check", "--no-cache-dir",
+    python = Path(python)
+    probe = subprocess.run([str(python), "-m", "pip", "--version"], capture_output=True, text=True)
+    if probe.returncode:
+        command = [sys.executable, "-m", "pip", "--python", str(python)]
+    else:
+        command = [str(python), "-m", "pip"]
+    subprocess.run([*command, "install", "--disable-pip-version-check", "--no-cache-dir",
                     *map(str, packages)], check=True, env={**os.environ, "PIP_USER": "false"})
 
 
@@ -63,7 +71,7 @@ def main():
     print(f"TIMING bootstrap.task_dependencies_install seconds={time.perf_counter() - started:.3f}", flush=True)
     if folder == "perception" and not os.getenv("PADDLE_PYTHON"):
         env = ROOT / ".paddle"
-        venv.EnvBuilder(with_pip=True).create(env)
+        venv.EnvBuilder(with_pip=False).create(env)
         python = env / "bin" / "python"
         started = time.perf_counter()
         install(python, "paddlepaddle-gpu==3.2.2", "--index-url",

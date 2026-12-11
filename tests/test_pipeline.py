@@ -14,6 +14,7 @@ from core.github_sync import GitHub, asset_record
 from core.jobs import INDEX, TASKS, Jobs
 from core.media import extract_audio, ffmpeg, probe, video_clock
 from tools import orchestrate
+from tools import install_task
 from core.review import annotate_characters, write_review_files
 from tools.orchestrate import route
 from tools.package_kernel import render
@@ -41,6 +42,39 @@ class MemoryHub:
 
     def ensure_branch(self):
         pass
+
+
+def test_runtime_creation_does_not_depend_on_ensurepip(tmp_path, monkeypatch):
+    options = {}
+
+    class FakeBuilder:
+        def __init__(self, **kwargs):
+            options.update(kwargs)
+
+        def create(self, target):
+            assert target == tmp_path / "runtime"
+
+    monkeypatch.setattr(install_task.venv, "EnvBuilder", FakeBuilder)
+    install_task.create_runtime(tmp_path / "runtime")
+
+    assert options == {"with_pip": False, "system_site_packages": True}
+
+
+def test_install_uses_host_pip_when_runtime_has_no_pip(monkeypatch):
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs))
+        return SimpleNamespace(returncode=1 if len(calls) == 1 else 0)
+
+    monkeypatch.setattr(install_task.subprocess, "run", fake_run)
+    monkeypatch.setattr(install_task.sys, "executable", "/usr/bin/python3")
+    install_task.install("/tmp/runtime/bin/python", "package==1.0")
+
+    assert calls[1][0][:5] == [
+        "/usr/bin/python3", "-m", "pip", "--python", "/tmp/runtime/bin/python"
+    ]
+    assert calls[1][0][5:7] == ["install", "--disable-pip-version-check"]
 
 
 def test_kaggle_api_token_secret(monkeypatch):
