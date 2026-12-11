@@ -153,10 +153,15 @@ def build_references(rows, vox, bg, work, encode):
 def cluster_and_select(rows, work):
     import soundfile as sf
     import torch
-    from speechbrain.inference.speaker import EncoderClassifier
 
     if not rows:
         return {}
+
+    import torchaudio
+    if not hasattr(torchaudio, "list_audio_backends"):
+        torchaudio.list_audio_backends = lambda: []
+
+    from speechbrain.inference.speaker import EncoderClassifier
     for stem in ("vocals", "no_vocals"):
         with measure("diarization.audio_resample"):
             ffmpeg("-i", work / f"{stem}.wav", "-ac", 1, "-ar", 16000, work / f"{stem}_16k.wav")
