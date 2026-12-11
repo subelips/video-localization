@@ -74,7 +74,7 @@ def main():
         venv.EnvBuilder(with_pip=False).create(env)
         python = env / "bin" / "python"
         started = time.perf_counter()
-        install(python, "paddlepaddle-gpu==3.2.2", "--index-url",
+        install(python, "--no-deps", "paddlepaddle-gpu==3.2.2", "--index-url",
                 "https://www.paddlepaddle.org.cn/packages/stable/cu126/")
         install(python, "paddleocr==3.3.2", "paddlex[ocr-core]==3.3.12", "numpy>=1.26,<2")
         print(f"TIMING bootstrap.paddle_install seconds={time.perf_counter() - started:.3f}", flush=True)

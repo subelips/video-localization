@@ -7,7 +7,8 @@ from .runtime import clear_gpu
 class Qwen:
     def __init__(self, model_id, *, split):
         import torch
-        from transformers import AutoModelForImageTextToText, AutoProcessor
+        from transformers.models.auto.modeling_auto import AutoModelForImageTextToText
+        from transformers.models.auto.processing_auto import AutoProcessor
         try:
             self.processor = AutoProcessor.from_pretrained(model_id)
             placement = {"device_map": "balanced", "max_memory": {0: "13GiB", 1: "13GiB"}} if split else {
