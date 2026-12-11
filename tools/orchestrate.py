@@ -225,7 +225,7 @@ def wait_kernel(jobs, api, version, task, attempt):
                 notify(f"{jobs.id} · Lỗi khi {spec.activity}\n{detail[-2000:]}")
                 raise RuntimeError(detail)
             continue
-        time.sleep(45)
+        time.sleep(10 if task == "perception" else 45)
 
 
 def cleanup_input(api, dataset):

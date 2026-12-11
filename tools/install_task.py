@@ -1,5 +1,6 @@
 """Install in the current task's Python, keeping Paddle's CUDA libraries separate."""
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -68,6 +69,29 @@ def prepare_perception(target):
             subprocess.run([uv, *map(str, args)], env=env, check=True)
         run("venv", "--managed-python", "--python", "3.11", target)
         python = target / "bin/python"
+
+        def prefetch_models():
+            # A lightweight interpreter can fill the shared Hub cache before CUDA is installed.
+            from_env = os.getenv("PERCEPTION_VLM_MODEL") or "Qwen/Qwen3-VL-4B-Instruct"
+            if not Path(from_env).exists():
+                downloads = [(from_env, ["*.safetensors", "*.json", "*.txt", "*.jinja", "*.model"])]
+            else:
+                downloads = []
+            if (os.getenv("PERCEPTION_ASR_MODEL") or "large-v3-turbo") == "large-v3-turbo":
+                downloads.append(("mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+                                  ["config.json", "preprocessor_config.json", "model.bin",
+                                   "tokenizer.json", "vocabulary.*"]))
+            script = ("from huggingface_hub import snapshot_download\n"
+                      "import json,sys\n"
+                      "for model, patterns in json.loads(sys.argv[1]):\n"
+                      "    snapshot_download(model, allow_patterns=patterns)\n")
+            try:
+                subprocess.run([uv, "run", "--isolated", "--no-project", "--python", str(python),
+                                "--with", "huggingface-hub==0.34.6", "python", "-c",
+                                script, json.dumps(downloads)], check=True, timeout=160, env=env)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+                print("Model prefetch incomplete. The inference libraries will resume downloads.", flush=True)
+
         def setup_task():
             run("pip", "install", "--python", python, "torch==2.8.0", "torchvision==0.23.0",
                 "torchaudio==2.8.0", "-r", ROOT / "requirements.txt",
@@ -87,11 +111,13 @@ def prepare_perception(target):
             subprocess.run([paddle / "bin/python", "-c",
                             "import paddle; from paddleocr import PaddleOCR; "
                             "paddle.set_device('gpu:1'); print(paddle.ones([1]).numpy())"], check=True)
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            prefetch = pool.submit(prefetch_models)
             task = pool.submit(setup_task)
             if not os.getenv("PADDLE_PYTHON"):
                 pool.submit(setup_ocr).result()
             task.result()
+            prefetch.result()
     print(f"TIMING bootstrap.perception_dependencies seconds={time.perf_counter() - started:.3f}",
           flush=True)
 
