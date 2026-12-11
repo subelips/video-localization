@@ -49,21 +49,24 @@ def _text(row):
 
 def identify_character(row):
     """Return a stable visual identity without overwriting the acoustic cluster."""
+    scene = row.get("scene") or {}
+    if "speaker_visibility" in scene and scene["speaker_visibility"].lower() != "speaking":
+        return "unknown_character", "low"
     text = _text(row)
     gender = str((row.get("scene") or {}).get("gender_presentation", "")).lower()
-    if "glasses" in text or "kính" in text:
+    if gender == "male" and ("glasses" in text or "kính" in text) and "white" in text:
         return "man_glasses_white_shirt", "high"
-    if ("dark suit" in text or "vest sẫm" in text or "patterned tie" in text) and (
-            "40-50" in text or "middle-aged" in text or "trung niên" in text):
+    if gender == "male" and ("dark suit" in text or "vest sẫm" in text or "patterned tie" in text) and (
+            any(word in text for word in ("40-50", "40s", "50s", "middle-aged", "trung niên"))):
         return "older_man_dark_suit", "high"
-    if "beige blazer" in text or "beige suit" in text or "blazer be" in text:
+    if gender == "female" and any(w in text for w in ("beige blazer", "beige suit", "blazer be")):
         return "young_woman_beige_blazer", "high"
-    if "beige dress" in text or "váy be" in text:
+    if gender == "female" and ("beige dress" in text or "váy be" in text):
         return "young_woman_beige_dress", "high"
     if gender == "female" or "woman" in text or "nữ" in text:
         return "unresolved_female", "low"
     if ("male" in text or "man" in text or "nam" in text) and any(
-            token in text for token in ("blue shirt", "grey shirt", "gray shirt", "apron", "shirt")):
+            token in text for token in ("blue shirt", "grey shirt", "gray shirt", "apron")):
         return "young_man_blue_shirt", "medium"
     if gender == "male" or "man" in text or "nam" in text:
         return "unresolved_male", "low"

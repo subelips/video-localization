@@ -24,19 +24,27 @@ class Qwen:
             raise RuntimeError("The Qwen model did not shard across both GPUs")
 
     def ask(self, system, prompt, tokens, images=()):
+        return self.ask_batch(system, [(prompt, images)], tokens)[0]
+
+    def ask_batch(self, system, requests, tokens):
+        """Generate independent responses, left-padded for decoder-only generation."""
         import torch
-        content = [{"type": "image", "image": img} for img in images]
-        content.append({"type": "text", "text": prompt})
-        messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
-        template = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        kwargs = {"images": list(images)} if images else {}
-        inputs = self.processor(text=[template], return_tensors="pt", **kwargs)
+        templates, all_images = [], []
+        for prompt, images in requests:
+            content = [{"type": "image", "image": img} for img in images]
+            content.append({"type": "text", "text": prompt})
+            messages = [{"role": "system", "content": system}, {"role": "user", "content": content}]
+            templates.append(self.processor.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True))
+            all_images.extend(images)
+        self.processor.tokenizer.padding_side = "left"
+        kwargs = {"images": all_images} if all_images else {}
+        inputs = self.processor(text=templates, padding=True, return_tensors="pt", **kwargs)
         inputs = inputs.to(self.model.get_input_embeddings().weight.device)
         with torch.inference_mode():
             out = self.model.generate(**inputs, max_new_tokens=tokens, do_sample=False)
-        answer = self.processor.batch_decode(out[:, inputs.input_ids.shape[1]:],
-                                             skip_special_tokens=True)[0].strip()
-        return answer
+        answers = self.processor.batch_decode(out[:, inputs.input_ids.shape[1]:], skip_special_tokens=True)
+        return [answer.strip() for answer in answers]
 
     def close(self):
         del self.model, self.processor

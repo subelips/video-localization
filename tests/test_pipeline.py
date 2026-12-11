@@ -314,52 +314,29 @@ def test_perception_review_labels_and_subtitle_artifacts(tmp_path):
     assert "OCR: 你好" in srt and "WEBVTT" in vtt
 
 
-def test_visual_identity_is_inferred_once_per_voice_cluster(tmp_path, monkeypatch, capsys):
+def test_each_cue_gets_its_own_visual_evidence(tmp_path, monkeypatch):
     from PIL import Image
     from perception import run_perception
 
-    image_path = tmp_path / "frame.jpg"
-    Image.new("RGB", (16, 16), "blue").save(image_path)
-    rows = [
-        {"id": 0, "start": 0.0, "end": 1.0, "asr": "short", "asr_logprob": -0.2},
-        {"id": 1, "start": 2.0, "end": 4.0, "asr": "clear representative", "asr_logprob": -0.1},
-        {"id": 2, "start": 5.0, "end": 8.0, "asr": "speaker two representative", "asr_logprob": -0.1},
-    ]
-    evidence = {
-        "paths": [str(image_path)] * len(rows),
-        "ocr": [[{"items": [{"text": str(index)}]}] for index in range(len(rows))],
-    }
-    calls = []
-
-    class FakeQwen:
-        def __init__(self, *_args, **_kwargs):
-            pass
-
-        def ask(self, _system, _prompt, _tokens, images):
-            calls.append(len(images))
-            return json.dumps([
-                {"appearance": f"speaker {index}", "gender_presentation": "unknown",
-                 "age_band": "unknown", "emotion": "neutral", "action": "speaking"}
-                for index in range(len(images))
-            ])
-
-        def close(self):
-            pass
-
-    monkeypatch.setattr(run_perception, "Qwen", FakeQwen)
-    monkeypatch.setenv("PERCEPTION_VLM_BATCH", "4")
-    voice_clusters = ["speaker_1", "speaker_1", "speaker_2"]
-    result = run_perception.describe_speakers(rows, evidence, voice_clusters)
-
-    assert calls == [2]
-    assert result[0]["scene"]["appearance"] == result[1]["scene"]["appearance"]
-    assert result[1]["visual_evidence_segment"] == 1
-    assert result[0]["scene"]["action"] == "unknown"
-    assert result[1]["scene"]["action"] == "speaking"
-    assert [item[0]["items"][0]["text"] for item in (result[0]["ocr"], result[1]["ocr"], result[2]["ocr"])] == [
-        "0", "1", "2"
-    ]
-    assert "capped at 2" in capsys.readouterr().out
+    image = tmp_path / "frame.jpg"
+    Image.new("RGB", (32, 32), "blue").save(image)
+    rows = [{"id": i, "asr": f"line {i}"} for i in range(3)]
+    results = ["speaking | female | 20s | beige dress | worried | speaking",
+               "unclear | male | 40s | dark suit | calm | listening"]
+    def ask_batch(_system, prompts, _tokens):
+        assert [text for text, _ in prompts] == ["Dialogue: line 0", "Dialogue: line 1"]
+        assert all(len(images) == 1 for _, images in prompts)
+        return results
+    fake = SimpleNamespace(ask_batch=ask_batch, close=lambda: None)
+    monkeypatch.setattr(run_perception, "Qwen", lambda *a, **kw: fake)
+    evidence = {"ocr": [[], [], []], "paths": [image, image, None]}
+    data = run_perception.describe_speakers(rows, evidence, ["speaker_1"] * 3)
+    for row, item in zip(rows, data):
+        row.update(item)
+    annotate_characters({"segments": rows})
+    assert [r["visual_evidence_segment"] for r in rows] == [0, 1, None]
+    assert [r["character_id"] for r in rows] == ["young_woman_beige_dress", "unknown_character",
+                                                 "unknown_character"]
 
 
 def test_perception_kernel_accepts_safe_performance_settings(tmp_path, monkeypatch):
