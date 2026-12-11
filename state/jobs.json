@@ -24,7 +24,7 @@
   },
   "drive-perception-batch-20261211": {
     "job_id": "drive-perception-batch-20261211",
-    "status": "QUEUED",
+    "status": "SUBMITTED",
     "task": "perception",
     "source": {
       "id": 863898519,
@@ -34,6 +34,10 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-batch-20261211/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-11T05:37:04.284386+00:00"
+    "updated_at": "2026-12-11T05:37:23.655095+00:00",
+    "attempt": "9fe75901952945e5a9f2568a9b4d218e",
+    "error": null,
+    "kernel": null,
+    "pending_event": null
   }
 }
