@@ -101,12 +101,13 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-11T18:05:57.677353+00:00",
+    "updated_at": "2026-12-11T18:06:00.896834+00:00",
     "attempt": "1b73b731281344ddad61af8f3dca4242",
     "error": null,
-    "kernel": "maithanhtu/dub-perception-1b73b7312813/1",
+    "kernel": "maithanhtu/dub-perception-1b73b7312813-r1/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-1b73b731281344ddad61af8f3dca4242",
-    "replacing_queued": true
+    "replacing_queued": false,
+    "submission": 1
   }
 }
