@@ -50,6 +50,22 @@ def test_perception_pins_pyav_with_faster_whisper_api():
     assert "av>=16.1,<17" in requirements
 
 
+def test_kernel_failure_keeps_nested_cause_before_notebook_cleanup(monkeypatch):
+    monkeypatch.setenv("SAMPLE_TOKEN", "test-secret")
+    events = [{"data": line + "\n"} for line in (
+        "ModuleNotFoundError: No module named 'wrapt'",
+        "ImportError: libnvrtc.so.12 missing (test-secret)",
+        "subprocess.CalledProcessError: OCR exited",
+        "papermill.exceptions.PapermillExecutionError:",
+        "Notebook cleanup" * 500,
+    )]
+    summary = orchestrate.kernel_failure(orchestrate.kernel_log_text(json.dumps(events)))
+    assert summary.splitlines() == [
+        "ModuleNotFoundError: No module named 'wrapt'",
+        "ImportError: libnvrtc.so.12 missing (<redacted>)",
+    ]
+
+
 def test_runtime_creation_does_not_depend_on_ensurepip(tmp_path, monkeypatch):
     options = {}
 
