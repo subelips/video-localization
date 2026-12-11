@@ -45,7 +45,7 @@
   },
   "drive-perception-optimized-20261211": {
     "job_id": "drive-perception-optimized-20261211",
-    "status": "FAILED",
+    "status": "SUBMITTED",
     "task": "perception",
     "source": {
       "id": 864710555,
@@ -54,15 +54,11 @@
       "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-optimized-20261211/source.mp4"
     },
-    "updated_at": "2026-12-11T12:05:37.009302+00:00",
+    "updated_at": "2026-12-11T17:36:54.081251+00:00",
     "stop_after_perception": true,
-    "attempt": "6471b1f9cb2d4ed9a82f1234e649506f",
-    "error": "n\"}\n,{\"stream_name\":\"stderr\",\"time\":751.117385412,\"data\":\"    576         retcode = process.poll()\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":751.117389608,\"data\":\"    577         if check and retcode:\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":751.117404294,\"data\":\"--\\u003e 578             raise CalledProcessError(retcode, process.args,\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":751.11740805,\"data\":\"    579                                      output=stdout, stderr=stderr)\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":751.117411668,\"data\":\"    580     return CompletedProcess(process.args, retcode, stdout, stderr)\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":751.117415217,\"data\":\"\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":751.117418509,\"data\":\"CalledProcessError: Command '[PosixPath('/tmp/dub-python-qotnn54z/bin/python'), PosixPath('/tmp/dub-code-z52rz8xt/perception/run_perception.py')]' returned non-zero exit status 1.\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":751.117422319,\"data\":\"\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":753.516356313,\"data\":\"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\\\|'\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":753.516392603,\"data\":\"  cells[i][c] = re.sub('\\\\\\\\\\\\\\\\\\\\|', '|', cell)\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":753.742623923,\"data\":\"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\\\_'\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":753.742650705,\"data\":\"  text = re.sub(r'_', '\\\\_', text) # Escape underscores in display text\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":754.7797056,\"data\":\"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":754.869475054,\"data\":\"[NbConvertApp] Writing 99106 bytes to __notebook__.ipynb\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":757.467795994,\"data\":\"[NbConvertApp] Converting notebook __notebook__.ipynb to html\\n\"}\n,{\"stream_name\":\"stderr\",\"time\":757.987102731,\"data\":\"[NbConvertApp] Writing 374361 bytes to __results__.html\\n\"}\n]",
-    "kernel": "maithanhtu/dub-perception-6471b1f9cb2d-r6/1",
-    "pending_event": null,
-    "input_dataset": "maithanhtu/dub-input-6471b1f9cb2d4ed9a82f1234e649506f",
-    "replacing_queued": false,
-    "submission": 6,
-    "worker": "7f47d5799d0741a3aa0f2ca065bc8135"
+    "attempt": "4545af6c5bc54a4089067b6278d374f0",
+    "error": null,
+    "kernel": null,
+    "pending_event": null
   }
 }
