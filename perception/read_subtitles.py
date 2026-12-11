@@ -14,9 +14,8 @@ def main():
     if not paddle.is_compiled_with_cuda():
         raise RuntimeError("PaddleOCR requires the CUDA wheel")
     batch_size = max(1, int(os.getenv("PADDLE_OCR_BATCH", "4")))
-    config = {"batch_size": batch_size}
     started = time.perf_counter()
-    engine = PaddleOCR(device="gpu:1", lang=language, paddlex_config=config,
+    engine = PaddleOCR(device="gpu:1", lang=language,
                        use_doc_orientation_classify=False, use_doc_unwarping=False,
                        use_textline_orientation=False)
     print(f"TIMING visual.paddle_model_load seconds={time.perf_counter() - started:.3f}", flush=True)
