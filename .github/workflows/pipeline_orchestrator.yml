@@ -80,6 +80,8 @@ jobs:
           PERCEPTION_VLM_BATCH: ${{ vars.PERCEPTION_VLM_BATCH }}
           SPEAKER_SIMILARITY: ${{ vars.SPEAKER_SIMILARITY }}
           OCR_LANG: ${{ vars.OCR_LANG }}
+          PERCEPTION_ASR_MODEL: ${{ vars.PERCEPTION_ASR_MODEL }}
+          PADDLE_OCR_BATCH: ${{ vars.PADDLE_OCR_BATCH }}
 
   finish:
     if: needs.route.outputs.task == 'finish'

@@ -78,6 +78,7 @@ def annotate_characters(doc):
         profile = PROFILES[character_id]
         row["character_id"] = character_id
         row["character_label"] = profile["display_name"]
+        row["speaker_label"] = profile["display_name"]
         row["character_confidence"] = confidence
         members[character_id].append(row["id"])
     return {

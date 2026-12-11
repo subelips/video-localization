@@ -80,7 +80,11 @@ def test_dubbing_contract_and_final_notice(tmp_path, monkeypatch, use_kaggle_fil
         sf.write(work / "ref_speaker_1.wav", np.zeros(48000), 16000)
         return ["speaker_1"], {"speaker_1": {"file": "ref_speaker_1.wav", "segment_ids": [0]}}
     monkeypatch.setattr(perception, "audio_branch", fake_stems)
-    monkeypatch.setattr(perception, "visual_branch", lambda *args: [{"ocr": [], "scene": {"action": "greets"}}])
+    monkeypatch.setattr(perception, "extract_visual_evidence", lambda *args: {})
+    monkeypatch.setattr(perception, "describe_speakers", lambda rows, evidence, voices: [
+        {"ocr": [], "scene": {"action": "greets"}, "visual_evidence_segment": row["id"]}
+        for row in rows
+    ])
     response = '[{"id":0,"vi":"Chào em.","emotion":"","speaker_id":"speaker_1","corrected_asr":"Hello.","address_note":"anh-em"}]'
     monkeypatch.setattr(translation, "Qwen", lambda *args, **kwargs: SimpleNamespace(
         ask=lambda *a, **kw: response, close=lambda: None))

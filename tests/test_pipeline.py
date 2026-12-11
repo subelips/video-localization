@@ -248,6 +248,7 @@ def test_perception_review_labels_and_subtitle_artifacts(tmp_path):
     ]}
     mapping = annotate_characters(doc)
     assert doc["segments"][0]["character_id"] == "older_man_dark_suit"
+    assert doc["segments"][0]["speaker_label"] == "Nam trung niên vest sẫm"
     assert doc["segments"][1]["character_id"] == "young_woman_beige_dress"
     assert mapping["older_man_dark_suit"]["segment_ids"] == [0]
     write_review_files(doc, tmp_path)
@@ -255,6 +256,70 @@ def test_perception_review_labels_and_subtitle_artifacts(tmp_path):
     vtt = (tmp_path / "perception_review.vtt").read_text()
     assert "Nam trung niên vest sẫm | speaker_1" in srt
     assert "OCR: 你好" in srt and "WEBVTT" in vtt
+
+
+def test_visual_identity_is_inferred_once_per_voice_cluster(tmp_path, monkeypatch, capsys):
+    from PIL import Image
+    from perception import run_perception
+
+    image_path = tmp_path / "frame.jpg"
+    Image.new("RGB", (16, 16), "blue").save(image_path)
+    rows = [
+        {"id": 0, "start": 0.0, "end": 1.0, "asr": "short", "asr_logprob": -0.2},
+        {"id": 1, "start": 2.0, "end": 4.0, "asr": "clear representative", "asr_logprob": -0.1},
+        {"id": 2, "start": 5.0, "end": 8.0, "asr": "speaker two representative", "asr_logprob": -0.1},
+    ]
+    evidence = {
+        "paths": [str(image_path)] * len(rows),
+        "ocr": [[{"items": [{"text": str(index)}]}] for index in range(len(rows))],
+    }
+    calls = []
+
+    class FakeQwen:
+        def __init__(self, *_args, **_kwargs):
+            pass
+
+        def ask(self, _system, _prompt, _tokens, images):
+            calls.append(len(images))
+            return json.dumps([
+                {"appearance": f"speaker {index}", "gender_presentation": "unknown",
+                 "age_band": "unknown", "emotion": "neutral", "action": "speaking"}
+                for index in range(len(images))
+            ])
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(run_perception, "Qwen", FakeQwen)
+    monkeypatch.setenv("PERCEPTION_VLM_BATCH", "4")
+    voice_clusters = ["speaker_1", "speaker_1", "speaker_2"]
+    result = run_perception.describe_speakers(rows, evidence, voice_clusters)
+
+    assert calls == [2]
+    assert result[0]["scene"]["appearance"] == result[1]["scene"]["appearance"]
+    assert result[1]["visual_evidence_segment"] == 1
+    assert result[0]["scene"]["action"] == "unknown"
+    assert result[1]["scene"]["action"] == "speaking"
+    assert [item[0]["items"][0]["text"] for item in (result[0]["ocr"], result[1]["ocr"], result[2]["ocr"])] == [
+        "0", "1", "2"
+    ]
+    assert "capped at 2" in capsys.readouterr().out
+
+
+def test_perception_kernel_accepts_safe_performance_settings(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAGGLE_USERNAME", "tester")
+    rendered = tmp_path / "kernel"
+    rendered.mkdir()
+    render("perception", rendered, config={
+        "JOB_ID": "performance-test",
+        "PIPELINE_ATTEMPT": "a" * 32,
+        "DUB_INPUT_DATASET": "tester/dub-input-test",
+        "PERCEPTION_ASR_MODEL": "large-v3-turbo",
+        "PADDLE_OCR_BATCH": "4",
+        "PERCEPTION_VLM_BATCH": "2",
+    })
+    notebook = json.loads((rendered / "perception.ipynb").read_text())
+    assert "PERCEPTION_ASR_MODEL" in "".join(notebook["cells"][1]["source"])
 
 
 def tone(seconds, hz, level=0.2):
