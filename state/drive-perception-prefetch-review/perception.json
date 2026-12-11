@@ -1,0 +1,1685 @@
+{
+  "duration": 122.566667,
+  "language": "zh",
+  "vision_model": "Qwen/Qwen3-VL-4B-Instruct",
+  "visual_sampling": "one frame per dialogue cue for character attribution and OCR",
+  "visual_frames": 46,
+  "speakers": {
+    "speaker_1": {
+      "file": "ref_speaker_1.wav",
+      "segment_ids": [
+        6
+      ],
+      "source_seconds": 3.48,
+      "padded": false,
+      "asset": {
+        "id": 866618011,
+        "name": "ref_speaker_1.wav",
+        "size": 111404,
+        "digest": "sha256:de4435a87c1fb0651b3ebf9e87e061877e164a35f4b77fe47dc1df7d7134436b",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/ref_speaker_1.wav"
+      }
+    },
+    "speaker_2": {
+      "file": "ref_speaker_2.wav",
+      "segment_ids": [
+        3
+      ],
+      "source_seconds": 0.42,
+      "padded": true,
+      "asset": {
+        "id": 866618074,
+        "name": "ref_speaker_2.wav",
+        "size": 96044,
+        "digest": "sha256:cbb96b5dff095346b13a640911cac14bec51ce55a851eb2404f0955b39e1f933",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/ref_speaker_2.wav"
+      }
+    },
+    "speaker_3": {
+      "file": "ref_speaker_3.wav",
+      "segment_ids": [
+        18,
+        10,
+        19
+      ],
+      "source_seconds": 4.5,
+      "padded": false,
+      "asset": {
+        "id": 866618130,
+        "name": "ref_speaker_3.wav",
+        "size": 144044,
+        "digest": "sha256:8cb1f89f5731cf3b553df7bccf65418cf4723d59866c44c2cba2b36a7534f5da",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/ref_speaker_3.wav"
+      }
+    },
+    "speaker_4": {
+      "file": "ref_speaker_4.wav",
+      "segment_ids": [
+        42,
+        31,
+        29
+      ],
+      "source_seconds": 4.14,
+      "padded": false,
+      "asset": {
+        "id": 866618190,
+        "name": "ref_speaker_4.wav",
+        "size": 132524,
+        "digest": "sha256:00d7f6fb3c8e7c75aa4f3f8f3d6d7dd90460d5a46174a8314274f0a57077e743",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/ref_speaker_4.wav"
+      }
+    },
+    "speaker_5": {
+      "file": "ref_speaker_5.wav",
+      "segment_ids": [
+        43
+      ],
+      "source_seconds": 0.34,
+      "padded": true,
+      "asset": {
+        "id": 866618261,
+        "name": "ref_speaker_5.wav",
+        "size": 96044,
+        "digest": "sha256:78abee408c3dfc77f5754cc477bb6090e6da5ad5c8fe22e9786af540f7e61555",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/ref_speaker_5.wav"
+      }
+    }
+  },
+  "segments": [
+    {
+      "id": 0,
+      "start": 1.26,
+      "end": 4.02,
+      "asr": "老婆 你的饭给狗吃了",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 2.64,
+          "items": [
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.994
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "smiling",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 0,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 1,
+      "start": 4.02,
+      "end": 5.18,
+      "asr": "你就该吃狗的",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 4.6,
+          "items": [
+            {
+              "text": "你就该吃狗的",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.989
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "female",
+        "age_band": "unknown",
+        "appearance": "dark hair, beige dress",
+        "emotion": "annoyed",
+        "action": "sitting, looking down"
+      },
+      "visual_evidence_segment": 1,
+      "character_id": "young_woman_beige_dress",
+      "character_label": "Nữ trẻ váy be",
+      "speaker_label": "Nữ trẻ váy be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 2,
+      "start": 5.18,
+      "end": 7.6,
+      "asr": "狗吃完了 该你吃了",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 6.39,
+          "items": [
+            {
+              "text": "该你吃了",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "surprised",
+        "action": "standing"
+      },
+      "visual_evidence_segment": 2,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 3,
+      "start": 8.28,
+      "end": 8.7,
+      "asr": "吃",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_2",
+      "ocr": [
+        {
+          "time": 8.49,
+          "items": [
+            {
+              "text": "吃",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "shocked",
+        "action": "open mouth"
+      },
+      "visual_evidence_segment": 3,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 4,
+      "start": 21.61,
+      "end": 22.85,
+      "asr": "这是今天的午餐",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 22.23,
+          "items": [
+            {
+              "text": "这是今天的午餐",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "female",
+        "age_band": "unknown",
+        "appearance": "dark hair, beige suit",
+        "emotion": "neutral",
+        "action": "holding phone"
+      },
+      "visual_evidence_segment": 4,
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "speaker_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 5,
+      "start": 23.69,
+      "end": 24.73,
+      "asr": "结婚三年",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 24.21,
+          "items": [
+            {
+              "text": "结婚三年",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "smiling",
+        "action": "standing"
+      },
+      "visual_evidence_segment": 5,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 6,
+      "start": 24.73,
+      "end": 28.21,
+      "asr": "我的妻子对餐饮要求苛刻到极致",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 26.47,
+          "items": [
+            {
+              "text": "我的妻子对餐饮要求",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, apron",
+        "emotion": "amused",
+        "action": "smiling while cooking"
+      },
+      "visual_evidence_segment": 6,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 7,
+      "start": 28.21,
+      "end": 30.63,
+      "asr": "从不吃外卖 不碰垃圾食品",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 29.42,
+          "items": [
+            {
+              "text": "不碰垃圾食品",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "neutral",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 7,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 8,
+      "start": 30.63,
+      "end": 32.43,
+      "asr": "所以我每天四点起",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 31.53,
+          "items": [
+            {
+              "text": "所以我每天四点起",
+              "score": 0.993
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, apron",
+        "emotion": "focused",
+        "action": "holding jar"
+      },
+      "visual_evidence_segment": 8,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 9,
+      "start": 32.43,
+      "end": 35.27,
+      "asr": "给她做最健康卫生的三餐",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 33.85,
+          "items": [
+            {
+              "text": "给她做最健康卫生的三餐",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 9,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 10,
+      "start": 35.27,
+      "end": 36.75,
+      "asr": "今天食材新鲜吗",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 36.01,
+          "items": [
+            {
+              "text": "今天食材新鲜吗",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "female",
+        "age_band": "unknown",
+        "appearance": "dark hair, beige blazer",
+        "emotion": "neutral",
+        "action": "holding phone"
+      },
+      "visual_evidence_segment": 10,
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "speaker_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 11,
+      "start": 36.75,
+      "end": 37.93,
+      "asr": "都是早上四点",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 37.34,
+          "items": [
+            {
+              "text": "都是早上四点",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "neutral",
+        "action": "looking forward"
+      },
+      "visual_evidence_segment": 11,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 12,
+      "start": 37.93,
+      "end": 39.79,
+      "asr": "从菜市场买最新鲜的食材",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 38.86,
+          "items": [
+            {
+              "text": "从菜市场买最新鲜的食材",
+              "score": 0.994
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "smirking",
+        "action": "looking at camera"
+      },
+      "visual_evidence_segment": 12,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 13,
+      "start": 39.79,
+      "end": 40.75,
+      "asr": "菜洗了几遍",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 40.27,
+          "items": [
+            {
+              "text": "菜擦洗了几遍",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "female",
+        "age_band": "unknown",
+        "appearance": "dark hair, beige suit",
+        "emotion": "surprised",
+        "action": "holding tablet"
+      },
+      "visual_evidence_segment": 13,
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "speaker_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 14,
+      "start": 40.75,
+      "end": 41.29,
+      "asr": "三遍",
+      "asr_logprob": -0.145,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 41.02,
+          "items": [
+            {
+              "text": "三遍",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "surprised",
+        "action": "looking forward"
+      },
+      "visual_evidence_segment": 14,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 15,
+      "start": 41.29,
+      "end": 43.55,
+      "asr": "还用果蔬腥鲜剂浸泡了十五分钟",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 42.42,
+          "items": [
+            {
+              "text": "浸泡了十五分钟",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "neutral",
+        "action": "looking down"
+      },
+      "visual_evidence_segment": 15,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 16,
+      "start": 43.55,
+      "end": 45.37,
+      "asr": "行了 你走吧",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 44.46,
+          "items": []
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "female",
+        "age_band": "unknown",
+        "appearance": "dark hair, beige suit",
+        "emotion": "surprised",
+        "action": "holding tablet"
+      },
+      "visual_evidence_segment": 16,
+      "character_id": "young_woman_beige_blazer",
+      "character_label": "Nữ trẻ blazer be",
+      "speaker_label": "Nữ trẻ blazer be",
+      "character_confidence": "high"
+    },
+    {
+      "id": 17,
+      "start": 45.37,
+      "end": 47.31,
+      "asr": "你一个行政部的小职员",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 46.34,
+          "items": [
+            {
+              "text": "你一个行政部的小职员",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "serious",
+        "action": "looking forward"
+      },
+      "visual_evidence_segment": 17,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 18,
+      "start": 47.31,
+      "end": 48.55,
+      "asr": "跟我这带带酒",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 47.93,
+          "items": [
+            {
+              "text": "跟我这待太久",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 18,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 19,
+      "start": 48.91,
+      "end": 50.69,
+      "asr": "会引起别人不必要的传送",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_3",
+      "ocr": [
+        {
+          "time": 49.8,
+          "items": [
+            {
+              "text": "会引起别人不必要的揣测",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "female",
+        "age_band": "unknown",
+        "appearance": "dark hair, beige outfit",
+        "emotion": "surprised",
+        "action": "sitting, holding phone"
+      },
+      "visual_evidence_segment": 19,
+      "character_id": "unresolved_female",
+      "character_label": "Nữ chưa xác định",
+      "speaker_label": "Nữ chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 20,
+      "start": 54.5,
+      "end": 56.9,
+      "asr": "好 那你趁热吃",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 55.7,
+          "items": []
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "slight smile",
+        "action": "looking down"
+      },
+      "visual_evidence_segment": 20,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 21,
+      "start": 57.52,
+      "end": 58.74,
+      "asr": "凉了对胃不好",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 58.13,
+          "items": [
+            {
+              "text": "凉了对胃不好",
+              "score": 0.992
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "disapproval",
+        "action": "looking down"
+      },
+      "visual_evidence_segment": 21,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 22,
+      "start": 62.61,
+      "end": 64.73,
+      "asr": "严谄 你又去给瑶瑶送饭了",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 63.67,
+          "items": [
+            {
+              "text": "你又去给瑶瑶送饭了",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "annoyed",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 22,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 23,
+      "start": 64.73,
+      "end": 65.95,
+      "asr": "真是辛苦你了",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 65.34,
+          "items": [
+            {
+              "text": "真是辛苦你了",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "appearance": "dark hair, suit",
+        "emotion": "grateful",
+        "action": "gesturing with hand"
+      },
+      "visual_evidence_segment": 23,
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "speaker_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 24,
+      "start": 65.95,
+      "end": 66.85,
+      "asr": "照顾妻子",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 66.4,
+          "items": [
+            {
+              "text": "照顾妻子",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "20s-30s",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 24,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 25,
+      "start": 67.23,
+      "end": 68.81,
+      "asr": "只是我作为丈夫的责任",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 68.02,
+          "items": [
+            {
+              "text": "只是我作为丈夫的责任",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "20s-30s",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 25,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 26,
+      "start": 69.67,
+      "end": 70.87,
+      "asr": "当年要不是你",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 70.27,
+          "items": [
+            {
+              "text": "当年要不是你",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "appearance": "dark suit, patterned tie",
+        "emotion": "surprised",
+        "action": "gesturing with hands"
+      },
+      "visual_evidence_segment": 26,
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 27,
+      "start": 70.87,
+      "end": 73.03,
+      "asr": "与我们下市商业联姻",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 71.95,
+          "items": [
+            {
+              "text": "与我们夏氏商业联姻",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "appearance": "dark suit, patterned tie",
+        "emotion": "serious",
+        "action": "gesturing with hand"
+      },
+      "visual_evidence_segment": 27,
+      "character_id": "older_man_dark_suit",
+      "character_label": "Nam trung niên vest sẫm",
+      "speaker_label": "Nam trung niên vest sẫm",
+      "character_confidence": "high"
+    },
+    {
+      "id": 28,
+      "start": 73.03,
+      "end": 74.31,
+      "asr": "我们下市集团",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 73.67,
+          "items": [
+            {
+              "text": "我们夏氏集团",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 28,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 29,
+      "start": 74.31,
+      "end": 75.93,
+      "asr": "早在三年前就破产了",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 75.12,
+          "items": [
+            {
+              "text": "早在三年前就破产了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "solemn",
+        "action": "standing"
+      },
+      "visual_evidence_segment": 29,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 30,
+      "start": 75.93,
+      "end": 77.75,
+      "asr": "你谈谈陆市集团继承人",
+      "asr_logprob": -0.162,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 76.84,
+          "items": [
+            {
+              "text": "你堂堂陆氏集团继承人",
+              "score": 0.992
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "appearance": "dark hair, suit",
+        "emotion": "serious",
+        "action": "gesturing with hands"
+      },
+      "visual_evidence_segment": 30,
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "speaker_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 31,
+      "start": 77.75,
+      "end": 78.97,
+      "asr": "甘愿隐姻埋民",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 78.36,
+          "items": [
+            {
+              "text": "甘愿隐姓埋名",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 31,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 32,
+      "start": 78.97,
+      "end": 80.55,
+      "asr": "来我们公司做一个小职员",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 79.76,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 32,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 33,
+      "start": 81.01,
+      "end": 82.81,
+      "asr": "一次次帮公司填窟窿",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 81.91,
+          "items": [
+            {
+              "text": "一次次帮公司填窟窿",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark suit",
+        "emotion": "serious",
+        "action": "standing"
+      },
+      "visual_evidence_segment": 33,
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "speaker_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 34,
+      "start": 82.81,
+      "end": 83.77,
+      "asr": "我隐瞒身份",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 83.29,
+          "items": [
+            {
+              "text": "我隐瞒身份",
+              "score": 0.995
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "20s",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 34,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 35,
+      "start": 83.77,
+      "end": 85.71,
+      "asr": "一是不想让公司上下知道",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 84.74,
+          "items": [
+            {
+              "text": "一是不想让公司上下知道",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "appearance": "dark hair, suit",
+        "emotion": "serious",
+        "action": "speaking"
+      },
+      "visual_evidence_segment": 35,
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "speaker_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 36,
+      "start": 85.71,
+      "end": 87.39,
+      "asr": "下市靠陆市撑腰",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 86.55,
+          "items": [
+            {
+              "text": "夏氏靠陆氏撑腰",
+              "score": 0.982
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "serious",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 36,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 37,
+      "start": 87.39,
+      "end": 88.71,
+      "asr": "免得人心浮动",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 88.05,
+          "items": [
+            {
+              "text": "免得人心浮动",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "appearance": "dark hair, suit",
+        "emotion": "concerned",
+        "action": "looking sideways"
+      },
+      "visual_evidence_segment": 37,
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "speaker_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 38,
+      "start": 88.71,
+      "end": 90.89,
+      "asr": "二 也是对民谣的一种考验吧",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 89.8,
+          "items": [
+            {
+              "text": "也是对明瑶的一种考验吧",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "neutral",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 38,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 39,
+      "start": 90.89,
+      "end": 92.05,
+      "asr": "民谣他不懂事",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 91.47,
+          "items": [
+            {
+              "text": "明瑶她不懂事",
+              "score": 0.968
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "appearance": "dark hair, suit",
+        "emotion": "serious",
+        "action": "speaking"
+      },
+      "visual_evidence_segment": 39,
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "speaker_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 40,
+      "start": 92.87,
+      "end": 93.89,
+      "asr": "我知道你的好",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 93.38,
+          "items": [
+            {
+              "text": "不知道你的好",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "neutral",
+        "action": "standing still"
+      },
+      "visual_evidence_segment": 40,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 41,
+      "start": 93.89,
+      "end": 95.33,
+      "asr": "我作为当爸的",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 94.61,
+          "items": [
+            {
+              "text": "我作为当爸的",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "middle-aged",
+        "appearance": "dark hair, suit",
+        "emotion": "serious",
+        "action": "gesturing with hand"
+      },
+      "visual_evidence_segment": 41,
+      "character_id": "unresolved_male",
+      "character_label": "Nam chưa xác định",
+      "speaker_label": "Nam chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 42,
+      "start": 96.03,
+      "end": 97.33,
+      "asr": "真的很感激你啊",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_4",
+      "ocr": [
+        {
+          "time": 96.68,
+          "items": [
+            {
+              "text": "真的很感激你啊",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "female",
+        "age_band": "unknown",
+        "appearance": "dark hair, blue shirt",
+        "emotion": "grateful",
+        "action": "placing hand on shoulder"
+      },
+      "visual_evidence_segment": 42,
+      "character_id": "unresolved_female",
+      "character_label": "Nữ chưa xác định",
+      "speaker_label": "Nữ chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 43,
+      "start": 97.33,
+      "end": 97.67,
+      "asr": "不用",
+      "asr_logprob": -0.158,
+      "voice_cluster": "speaker_5",
+      "ocr": [
+        {
+          "time": 97.5,
+          "items": [
+            {
+              "text": "不用",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "neutral",
+        "action": "looking at person"
+      },
+      "visual_evidence_segment": 43,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 44,
+      "start": 100.96,
+      "end": 102.32,
+      "asr": "我车钥匙拉到餐厅了",
+      "asr_logprob": -0.554,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 101.64,
+          "items": [
+            {
+              "text": "我车钥匙落在餐厅了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "surprised",
+        "action": "standing"
+      },
+      "visual_evidence_segment": 44,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    },
+    {
+      "id": 45,
+      "start": 102.94,
+      "end": 103.8,
+      "asr": "我回去拿一下",
+      "asr_logprob": -0.554,
+      "voice_cluster": "speaker_1",
+      "ocr": [
+        {
+          "time": 103.37,
+          "items": [
+            {
+              "text": "我回去拿一下",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "gender_presentation": "male",
+        "age_band": "unknown",
+        "appearance": "dark hair, grey shirt",
+        "emotion": "neutral",
+        "action": "looking ahead"
+      },
+      "visual_evidence_segment": 45,
+      "character_id": "young_man_blue_shirt",
+      "character_label": "Nam trẻ áo xanh/xám",
+      "speaker_label": "Nam trẻ áo xanh/xám",
+      "character_confidence": "medium"
+    }
+  ],
+  "character_map": {
+    "young_man_blue_shirt": {
+      "display_name": "Nam trẻ áo xanh/xám",
+      "description": "nam trẻ, trang phục xanh hoặc xám, gồm các cảnh áo bếp",
+      "segment_ids": [
+        0,
+        2,
+        3,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        14,
+        15,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24,
+        25,
+        28,
+        29,
+        31,
+        32,
+        34,
+        36,
+        38,
+        40,
+        43,
+        44,
+        45
+      ],
+      "count": 30
+    },
+    "young_woman_beige_dress": {
+      "display_name": "Nữ trẻ váy be",
+      "description": "nữ trẻ, váy hoặc áo màu be, tóc buộc hoặc chải gọn",
+      "segment_ids": [
+        1
+      ],
+      "count": 1
+    },
+    "young_woman_beige_blazer": {
+      "display_name": "Nữ trẻ blazer be",
+      "description": "nữ trẻ, blazer hoặc vest màu be, trang sức vàng",
+      "segment_ids": [
+        4,
+        10,
+        13,
+        16
+      ],
+      "count": 4
+    },
+    "older_man_dark_suit": {
+      "display_name": "Nam trung niên vest sẫm",
+      "description": "nam trung niên, vest sẫm, cà vạt họa tiết và ghim ve áo",
+      "segment_ids": [
+        26,
+        27
+      ],
+      "count": 2
+    },
+    "unresolved_female": {
+      "display_name": "Nữ chưa xác định",
+      "description": "nữ, chưa đủ dấu hiệu hình ảnh để đặt tên nhân vật",
+      "segment_ids": [
+        19,
+        42
+      ],
+      "count": 2
+    },
+    "unresolved_male": {
+      "display_name": "Nam chưa xác định",
+      "description": "nam, chưa đủ dấu hiệu hình ảnh để đặt tên nhân vật",
+      "segment_ids": [
+        23,
+        30,
+        33,
+        35,
+        37,
+        39,
+        41
+      ],
+      "count": 7
+    }
+  },
+  "review_assets": {
+    "perception_review.srt": {
+      "id": 866618317,
+      "name": "perception_review.srt",
+      "size": 8448,
+      "digest": "sha256:ebd9935bfabad87fbcf1d69d211a13f3a9f5ed6d0601ef98f0a8d80d22676219",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/perception_review.srt"
+    },
+    "perception_review.vtt": {
+      "id": 866618363,
+      "name": "perception_review.vtt",
+      "size": 8455,
+      "digest": "sha256:40de143365610ed7076ce0f1803dc8552e33ef31f8c150a6540f3730840829d3",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/perception_review.vtt"
+    },
+    "character_map.json": {
+      "id": 866618405,
+      "name": "character_map.json",
+      "size": 1720,
+      "digest": "sha256:a1cf4290109f34ea00532517b6eb4c809c5dfa9389c191d426a296f24639958a",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/character_map.json"
+    }
+  },
+  "schema": 1,
+  "job_id": "drive-perception-prefetch-review",
+  "source": {
+    "id": 866580119,
+    "name": "source.mp4",
+    "size": 19191273,
+    "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
+    "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/source.mp4"
+  },
+  "background": {
+    "id": 866617909,
+    "name": "no_vocals.wav",
+    "size": 21620804,
+    "digest": "sha256:ca42d85ed961c75bfeabc35fe8a497516f05a9eb8c8b07b75aa6ed71155b0d6a",
+    "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-prefetch-review/no_vocals.wav"
+  }
+}
