@@ -5,6 +5,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from requests.exceptions import HTTPError
+
 from core.batch import ref_name, write_json
 from core.github_sync import asset_record
 from core.script import validate_script
@@ -33,8 +35,15 @@ def prepare_inputs(api, jobs, task, attempt, directory):
     if created.error or created.status.lower() != "ok":
         raise RuntimeError(f"Kaggle dataset creation failed: {created.error or created.status}")
     jobs.patch(attempt, ["SUBMITTED"], input_dataset=dataset)
-    for _ in range(60):
-        status = api.dataset_status(dataset)
+    for poll in range(60):
+        try:
+            status = api.dataset_status(dataset)
+        except HTTPError as exc:
+            # A newly created private dataset may not be visible to the status endpoint yet.
+            if exc.response.status_code not in (403, 404, 429, 502, 503, 504) or poll >= 11:
+                raise
+            time.sleep(5)
+            continue
         if status == "ready":
             return dataset
         if status in {"error", "failed", "deleted"}:
