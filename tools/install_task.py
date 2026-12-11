@@ -5,6 +5,8 @@ import shutil
 import subprocess
 import sys
 import time
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 import venv
 from pathlib import Path
 
@@ -48,12 +50,55 @@ def install(python, *packages):
                     *map(str, packages)], check=True, env={**os.environ, "PIP_USER": "false"})
 
 
+def prepare_perception(target):
+    # Binary wheels for NumPy 1.x and both CUDA stacks are available on CPython 3.11.
+    # Keep the two resolvers and dynamic linkers independent.
+    started = time.perf_counter()
+    with tempfile.TemporaryDirectory(prefix="dub-uv-") as temp:
+        uv = shutil.which("uv")
+        if not uv:
+            install(sys.executable, "--target", temp, "uv==0.13.13")
+            uv = str(Path(temp) / "bin/uv")
+        env = {**os.environ, "UV_NATIVE_TLS": "true"}
+        paddle = ROOT / ".paddle"
+        def run(*args):
+            subprocess.run([uv, *map(str, args)], env=env, check=True)
+        run("venv", "--managed-python", "--python", "3.11", target)
+        python = target / "bin/python"
+        def setup_task():
+            run("pip", "install", "--python", python, "torch==2.8.0", "torchvision==0.23.0",
+                "torchaudio==2.8.0", "-r", ROOT / "requirements.txt",
+                "-r", ROOT / "perception/requirements.txt")
+            subprocess.run([python, "-c", "from transformers.models.auto.processing_auto import AutoProcessor; "
+                            "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration"],
+                           check=True)
+        def setup_ocr():
+            run("venv", "--python", python, paddle)
+            # The official cu126 wheel declares the matching NVIDIA shared libraries.
+            wheel = ("https://paddle-whl.cdn.bcebos.com/stable/cu126/paddlepaddle-gpu/"
+                     "paddlepaddle_gpu-3.2.2-cp311-cp311-linux_x86_64.whl")
+            run("pip", "install", "--python", paddle / "bin/python", wheel, "wrapt",
+                "paddleocr==3.3.2", "paddlex[ocr-core]==3.3.12", "numpy>=1.26,<2")
+            subprocess.run([paddle / "bin/python", "-c",
+                            "import paddle; from paddleocr import PaddleOCR; "
+                            "paddle.set_device('gpu:1'); print(paddle.ones([1]).numpy())"], check=True)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            task = pool.submit(setup_task)
+            if not os.getenv("PADDLE_PYTHON"):
+                pool.submit(setup_ocr).result()
+            task.result()
+    print(f"TIMING bootstrap.perception_dependencies seconds={time.perf_counter() - started:.3f}",
+          flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("task", choices=("perception", "translation", "synthesis"))
     parser.add_argument("--create-runtime", type=Path)
     args = parser.parse_args()
     folder = args.task
+    if args.create_runtime and folder == "perception":
+        return prepare_perception(args.create_runtime)
     if args.create_runtime:
         create_runtime(args.create_runtime)
         python = args.create_runtime / "bin" / "python"
@@ -74,9 +119,9 @@ def main():
         venv.EnvBuilder(with_pip=False).create(env)
         python = env / "bin" / "python"
         started = time.perf_counter()
-        install(python, "--no-deps", "paddlepaddle-gpu==3.2.2", "--index-url",
+        install(python, "paddlepaddle-gpu==3.2.2", "--index-url",
                 "https://www.paddlepaddle.org.cn/packages/stable/cu126/")
-        install(python, "paddleocr==3.3.2", "paddlex[ocr-core]==3.3.12", "numpy>=1.26,<2")
+        install(python, "wrapt", "paddleocr==3.3.2", "paddlex[ocr-core]==3.3.12", "numpy>=1.26,<2")
         print(f"TIMING bootstrap.paddle_install seconds={time.perf_counter() - started:.3f}", flush=True)
 
 
