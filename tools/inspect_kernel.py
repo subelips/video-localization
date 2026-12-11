@@ -1,6 +1,5 @@
 """Print a bounded, redacted diagnostic snapshot for a recorded notebook version."""
 import argparse
-import json
 import signal
 from collections import deque
 from contextlib import closing
@@ -8,18 +7,15 @@ from contextlib import closing
 from core.github_sync import GitHub, job_id
 from core.jobs import Jobs
 from core.telegram_notifier import redact
-from tools.orchestrate import kaggle_api
+from tools.orchestrate import kaggle_api, kernel_failure, kernel_log_text
 
 
 def log_tail(api, version):
-    raw = api.kernels_logs(version)
-    try:
-        events = json.loads(raw)
-    except (ValueError, TypeError):
-        events = None
-    if isinstance(events, list):
-        raw = "".join(str(event.get("data", "")) for event in events if isinstance(event, dict))
-    return redact(raw or "")[-12000:]
+    log = kernel_log_text(api.kernels_logs(version))
+    if not log:
+        return ""
+    timings = dict.fromkeys(line for line in log.splitlines() if line.startswith("TIMING "))
+    return "\n".join([*timings, kernel_failure(log), log[-8000:]])
 
 
 class SnapshotComplete(Exception):

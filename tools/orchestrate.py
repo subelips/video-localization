@@ -1,4 +1,6 @@
 import argparse
+import json
+import re
 import os
 import tempfile
 import time
@@ -142,6 +144,26 @@ def replace_queued(jobs, api, task, attempt, row):
     return new
 
 
+def kernel_log_text(raw):
+    try:
+        events = json.loads(raw)
+    except (ValueError, TypeError):
+        events = None
+    if isinstance(events, list):
+        raw = "".join(str(e.get("data", "")) for e in events if isinstance(e, dict))
+    return redact(raw or "")
+
+
+def kernel_failure(log):
+    # Child processes emit their exception before multiprocessing and Papermill wrap it.
+    lines = [line.strip() for line in log.splitlines()]
+    causes = [line for line in lines if re.match(
+        r"^(?:[\w.]+(?:Error|Exception):|ERROR:|FatalError:)", line
+    ) and not any(wrapper in line.split(":", 1)[0] for wrapper in
+                  ("CalledProcessError", "PapermillExecutionError"))]
+    return "\n".join(dict.fromkeys(causes))[:1600] or log[-1600:]
+
+
 def wait_kernel(jobs, api, version, task, attempt):
     spec = TASKS[task]
     terminal = {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}
@@ -188,7 +210,7 @@ def wait_kernel(jobs, api, version, task, attempt):
             continue
         if state in terminal:
             try:
-                tail = api.kernels_logs(version)[-4500:]
+                tail = kernel_failure(kernel_log_text(api.kernels_logs(version)))
             except Exception:
                 tail = ""
             detail = redact(f"Kaggle {version}: {state}. {status.failure_message or ''}\n{tail}")
