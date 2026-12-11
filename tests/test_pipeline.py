@@ -3,6 +3,7 @@ import base64
 import copy
 import json
 import os
+from pathlib import Path
 import sys
 from types import ModuleType, SimpleNamespace
 
@@ -42,6 +43,11 @@ class MemoryHub:
 
     def ensure_branch(self):
         pass
+
+
+def test_perception_pins_pyav_with_faster_whisper_api():
+    requirements = (Path(__file__).resolve().parents[1] / "perception" / "requirements.txt").read_text()
+    assert "av>=16.1,<17" in requirements
 
 
 def test_runtime_creation_does_not_depend_on_ensurepip(tmp_path, monkeypatch):
