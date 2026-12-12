@@ -136,7 +136,7 @@
   },
   "drive-perception-captions-clean": {
     "job_id": "drive-perception-captions-clean",
-    "status": "SUBMITTED",
+    "status": "RUNNING",
     "task": "perception",
     "source": {
       "id": 870895409,
@@ -146,13 +146,14 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-captions-clean/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T16:40:31.606998+00:00",
+    "updated_at": "2026-12-12T16:40:32.906749+00:00",
     "attempt": "5390156dc5dd416f979dc7a51cd8fc87",
     "error": null,
     "kernel": "maithanhtu/dub-perception-5390156dc5dd-r5/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-5390156dc5dd416f979dc7a51cd8fc87",
     "replacing_queued": false,
-    "submission": 5
+    "submission": 5,
+    "worker": "c5b15ebd999f4f35b8117984675a37e0"
   }
 }
