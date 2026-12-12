@@ -114,7 +114,7 @@
   },
   "drive-perception-face-review": {
     "job_id": "drive-perception-face-review",
-    "status": "RUNNING",
+    "status": "PERCEPTION_COMPLETED",
     "task": "perception",
     "source": {
       "id": 870774985,
@@ -124,13 +124,14 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-face-review/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T16:29:55.783018+00:00",
+    "updated_at": "2026-12-12T16:33:47.033345+00:00",
     "attempt": "56144e3eb5b442ee80aa92a7a5ddc045",
     "error": null,
     "kernel": "maithanhtu/dub-perception-56144e3eb5b4/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-56144e3eb5b442ee80aa92a7a5ddc045",
     "replacing_queued": false,
-    "worker": "354d8dac062a4a6d979d47e5867fa4cd"
+    "worker": "354d8dac062a4a6d979d47e5867fa4cd",
+    "raw_script": "state/drive-perception-face-review/perception.json"
   }
 }
