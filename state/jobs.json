@@ -114,7 +114,7 @@
   },
   "drive-perception-face-review": {
     "job_id": "drive-perception-face-review",
-    "status": "QUEUED",
+    "status": "SUBMITTED",
     "task": "perception",
     "source": {
       "id": 870774985,
@@ -124,6 +124,10 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-face-review/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T16:06:33.169373+00:00"
+    "updated_at": "2026-12-12T16:06:46.421095+00:00",
+    "attempt": "db83a025bb8d4474a544802c3ffce004",
+    "error": null,
+    "kernel": null,
+    "pending_event": null
   }
 }
