@@ -114,7 +114,7 @@
   },
   "drive-perception-face-review": {
     "job_id": "drive-perception-face-review",
-    "status": "FAILED",
+    "status": "SUBMITTED",
     "task": "perception",
     "source": {
       "id": 870774985,
@@ -124,12 +124,10 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-face-review/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T16:22:30.262330+00:00",
-    "attempt": "db83a025bb8d4474a544802c3ffce004",
-    "error": "Kaggle maithanhtu/dub-perception-db83a025bb8d/1: ERROR. \nValueError: Key backend: 'module://matplotlib_inline.backend_inline' is not a valid value for backend; supported values are ['gtk3agg', 'gtk3cairo', 'gtk4agg', 'gtk4cairo', 'macosx', 'nbagg', 'notebook', 'qtagg', 'qtcairo', 'qt5agg', 'qt5cairo', 'tkagg', 'tkcairo', 'webagg', 'wx', 'wxagg', 'wxcairo', 'agg', 'cairo', 'pdf', 'pgf', 'ps', 'svg', 'template']",
-    "kernel": "maithanhtu/dub-perception-db83a025bb8d/1",
-    "pending_event": null,
-    "input_dataset": "maithanhtu/dub-input-db83a025bb8d4474a544802c3ffce004",
-    "worker": "faa12159f8564fb5b9b699ab173e7831"
+    "updated_at": "2026-12-12T16:25:07.102016+00:00",
+    "attempt": "56144e3eb5b442ee80aa92a7a5ddc045",
+    "error": null,
+    "kernel": null,
+    "pending_event": null
   }
 }
