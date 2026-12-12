@@ -146,12 +146,13 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-captions-clean/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T16:40:08.046632+00:00",
+    "updated_at": "2026-12-12T16:40:11.817249+00:00",
     "attempt": "5390156dc5dd416f979dc7a51cd8fc87",
     "error": null,
-    "kernel": "maithanhtu/dub-perception-5390156dc5dd/1",
+    "kernel": "maithanhtu/dub-perception-5390156dc5dd-r1/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-5390156dc5dd416f979dc7a51cd8fc87",
-    "replacing_queued": true
+    "replacing_queued": false,
+    "submission": 1
   }
 }
