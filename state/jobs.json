@@ -133,5 +133,19 @@
     "replacing_queued": false,
     "worker": "354d8dac062a4a6d979d47e5867fa4cd",
     "raw_script": "state/drive-perception-face-review/perception.json"
+  },
+  "drive-perception-captions-clean": {
+    "job_id": "drive-perception-captions-clean",
+    "status": "QUEUED",
+    "task": "perception",
+    "source": {
+      "id": 870895409,
+      "name": "source.mp4",
+      "size": 19191273,
+      "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-captions-clean/source.mp4"
+    },
+    "stop_after_perception": true,
+    "updated_at": "2026-12-12T16:39:30.182913+00:00"
   }
 }
