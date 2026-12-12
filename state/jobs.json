@@ -200,5 +200,19 @@
     "input_dataset": "maithanhtu/dub-input-4205f3c06b0a47d3b3fcd66b360b8610",
     "worker": "7da4e46960c548018fe585d71532310b",
     "raw_script": "state/drive-perception-av-sync-20261212/perception.json"
+  },
+  "drive-perception-av-captions-20261212": {
+    "job_id": "drive-perception-av-captions-20261212",
+    "status": "QUEUED",
+    "task": "perception",
+    "source": {
+      "id": 871545534,
+      "name": "source.mp4",
+      "size": 19191273,
+      "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-av-captions-20261212/source.mp4"
+    },
+    "stop_after_perception": true,
+    "updated_at": "2026-12-12T19:49:15.673468+00:00"
   }
 }
