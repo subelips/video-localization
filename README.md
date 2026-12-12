@@ -45,12 +45,12 @@ cp .env.example .env
 | `TRANSLATION_KAGGLE_USER`, `TRANSLATION_KAGGLE_KEY` | Gửi notebook dịch |
 | `SYNTHESIS_KAGGLE_USER`, `SYNTHESIS_KAGGLE_KEY` | Gửi notebook lồng tiếng |
 | `GH_PAT_TOKEN` | Contents, Releases và dispatch |
-| `HF_TOKEN` | Tuỳ chọn khi chạy checkpoint có kiểm soát quyền trên máy local |
+| `HF_TOKEN` | Quyền đọc checkpoint pyannote Community-1 |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Thông báo vào chat đã cho bot quyền gửi tin |
 
 ### Trao đổi dữ liệu với notebook
 
-Actions tải đúng input từ repo private vào một dataset Kaggle private dành cho từng attempt. Notebook đọc dataset, ghi kết quả vào thư mục output của Kaggle. Actions theo dõi đúng phiên notebook, xác minh job/attempt, công bố JSON và media vào GitHub rồi gửi Telegram. Thông tin xác thực GitHub, Telegram và Kaggle thuộc về runner. Notebook dùng checkpoint công khai hoặc model đã được gắn vào môi trường. Dataset tạm được dọn sau khi kết thúc, output Kaggle nằm trong notebook riêng tư của lượt chạy. Nếu Kaggle xác nhận `QUEUED`, Actions xóa riêng notebook của lần gửi đó rồi gửi lại với cùng dataset. Khi Kaggle trả về `RUNNING`, Actions giữ phiên này. Workflow **Inspect Kaggle job** đọc trạng thái và log của đúng version từ mã tác vụ.
+Actions tải đúng input từ repo private vào một dataset Kaggle private dành cho từng attempt. Notebook đọc dataset, ghi kết quả vào thư mục output của Kaggle. Actions theo dõi đúng phiên notebook, xác minh job/attempt, công bố JSON và media vào GitHub rồi gửi Telegram. Thông tin xác thực GitHub, Telegram và Kaggle thuộc về runner. Runner dùng HF_TOKEN để tải các tệp trọng số pyannote và gắn chúng vào dataset riêng. Tài khoản Hugging Face của token cần chấp nhận điều kiện truy cập model. [Pyannote Community-1](https://huggingface.co/pyannote/speaker-diarization-community-1) Dataset tạm được dọn sau khi kết thúc, output Kaggle nằm trong notebook riêng tư của lượt chạy. Nếu Kaggle xác nhận `QUEUED`, Actions xóa riêng notebook của lần gửi đó rồi gửi lại với cùng dataset. Khi Kaggle trả về `RUNNING`, Actions giữ phiên này. Workflow **Inspect Kaggle job** đọc trạng thái và log của đúng version từ mã tác vụ.
 
 #### Chọn mô hình và ngôn ngữ OCR
 
@@ -72,13 +72,13 @@ Trong lần chạy kiểm thử perception riêng, bật input **Dừng sau khi 
 
 | Tác vụ | GPU 0 | GPU 1 | Đầu ra được công bố |
 |---|---|---|---|
-| Phân tích hình ảnh và âm thanh | faster-whisper large-v3-turbo FP16 với VAD và word timestamps, sau đó htdemucs và embedding ECAPA | PaddleOCR đọc một frame giữa mỗi câu thoại. Qwen-VL nhận diện nhân vật trong từng khung hình theo lô tối đa tám câu | JSON thô, WAV nền stereo và WAV tham chiếu mono cho từng giọng |
+| Phân tích hình ảnh và âm thanh | faster-whisper large-v3-turbo FP16 với VAD và word timestamps, sau đó htdemucs và pyannote Community-1 | PaddleOCR đọc một frame giữa mỗi câu thoại. Qwen-VL nhận diện nhân vật trong từng khung hình theo lô tối đa tám câu | JSON thô, WAV nền stereo và WAV tham chiếu mono cho từng giọng |
 | Dịch lời thoại | Qwen3-VL-4B-Instruct FP16 | Phần còn lại của cùng model qua Accelerate | Kịch bản tiếng Việt, ASR đã sửa, ID giọng, cảm xúc và timecode |
 | Lồng tiếng video | VieNeu v3 Turbo xử lý index chẵn | VieNeu v3 Turbo xử lý index lẻ | MP4 với video stream gốc và audio AAC tiếng Việt |
 
-**Phân tích hình ảnh và âm thanh.** FFmpeg đưa audio về mốc bắt đầu của video. Whisper large-v3-turbo tạo các đoạn thoại rồi thoát tiến trình để giải phóng VRAM. Một lượt FFmpeg giải mã video ở 2 fps thay vì khởi chạy một tiến trình cho từng câu. Nhánh Demucs và nhánh OCR chạy song song. Demucs đọc khối audio có phần biên chồng lấn để giới hạn RAM. OCR đọc vùng 45% phía dưới frame cho từng câu và nhận ảnh theo lô. Qwen xét người đang nói, ngoại hình, cảm xúc và hành động cho từng câu. Câu có người nói ngoài hình hoặc ít bằng chứng nhận nhãn chưa xác định và giữ mã cụm giọng để đối chiếu. Notebook ghi thời gian riêng cho cài đặt thư viện, tải model, suy luận ASR, tách âm thanh, OCR, Qwen và trao đổi artifact dưới dạng các dòng `TIMING` trong log. `voice_cluster` biểu thị tín hiệu giọng. `character_id` và `speaker_label` biểu thị nhân vật suy ra từ hình ảnh, giới tính, trang phục và ngữ cảnh. Mỗi dòng ghi `character_confidence` để người kiểm định lọc trường hợp cần xem lại. Ngưỡng tương đồng trung bình `SPEAKER_SIMILARITY` mặc định là 0.20, cấu hình qua Repository Variable hoặc `.env`. Mẫu tham chiếu ưu tiên đoạn 3–8 giây theo tỷ lệ năng lượng giọng/nền, mức clipping và độ tin cậy ASR. Với thoại ngắn, notebook ghép các đoạn cùng cụm. Nếu tổng vẫn dưới 3 giây, WAV được đệm yên lặng và JSON ghi rõ `source_seconds`, `padded=true`.
+**Phân tích hình ảnh và âm thanh.** Pyannote Community-1 đối chiếu từng từ Whisper với lượt nói, tách câu khi đổi giọng và ghi mức tin cậy vào `speaker_confidence`. WAV tham chiếu ưu tiên khoảng chỉ có một giọng. YuNet phát hiện các mặt, SFace so embedding bằng cosine (`FACE_SIMILARITY`, mặc định 0.45) và giữ `face_id` trong phạm vi video. Qwen chọn người có dấu hiệu đang nói trong tập mặt nhìn thấy. Một giọng ngoài hình có thể nhận `character_id` khi nhiều khung hình trước đó liên kết nhất quán giọng ấy với một mặt. Dòng thiếu bằng chứng mang nhãn chưa xác định.
 
-Sau khi phân tích, release chứa `perception_review.srt`, `perception_review.vtt` và `character_map.json`. SRT và VTT có timecode, nhãn nhân vật, cụm giọng, ASR, OCR và mô tả cảnh cho từng câu thoại. Đây là bộ file kiểm định trước khi chạy dịch.
+PaddleOCR đọc hardsub thoại. Qwen đọc nguyên văn thẻ tên, vai trò, thời gian, địa điểm và lời dẫn ở khung giữa câu và các khung cách nhau hai giây xuyên video. `scene_text` lưu mốc quan sát và loại chữ. `perception_text.srt` hiển thị các quan sát kể cả khoảng không có thoại. Thẻ quá ngắn có thể nằm giữa hai mẫu. `perception_review.srt`, `perception_review.vtt` và `character_map.json` phục vụ đối chiếu giọng và mặt. [YuNet](https://huggingface.co/opencv/face_detection_yunet) · [SFace](https://huggingface.co/opencv/face_recognition_sface)
 
 **Dịch lời thoại.** Model đọc từng cửa sổ tám đoạn, có thoại trước/sau, danh mục giọng mẫu và ghi chú xưng hô xuyên cửa sổ. Mỗi dòng giữ nguyên ID và timecode. Bộ kiểm tra xác nhận ID tham chiếu, số dòng, giới hạn ký tự và ngân sách âm tiết theo duration. Câu có cả thẻ cảm xúc phải dưới 220 ký tự. Model có tối đa ba lượt để sửa đầu ra sai hợp đồng.
 

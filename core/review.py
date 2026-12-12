@@ -74,24 +74,41 @@ def identify_character(row):
 
 
 def annotate_characters(doc):
-    """Annotate every dialogue row and return a compact review map."""
-    members = {key: [] for key in PROFILES}
-    for row in doc.get("segments", []):
-        character_id, confidence = identify_character(row)
-        profile = PROFILES[character_id]
-        row["character_id"] = character_id
-        row["character_label"] = profile["display_name"]
-        row["speaker_label"] = profile["display_name"]
-        row["character_confidence"] = confidence
-        members[character_id].append(row["id"])
-    return {
-        key: {
-            **profile,
-            "segment_ids": members[key],
-            "count": len(members[key]),
-        }
-        for key, profile in PROFILES.items() if members[key]
-    }
+    """Publish visible character tracks and evidence for each acoustic association."""
+    from collections import defaultdict
+    aliases = defaultdict(list)
+    for item in doc.get("scene_text", []):
+        face = item.get("face_id")
+        if face and item["kind"] == "character" and item["text"] not in aliases[face]:
+            aliases[face].append(item["text"])
+    mapping = {face: dict(segment_ids=[], count=0, times=track["times"], screen_labels=aliases[face])
+               for face, track in doc.get("face_tracks", {}).items()}
+    votes = defaultdict(lambda: defaultdict(set))
+    for row in doc["segments"]:
+        if row.get("face_id") and row.get("speaker_confidence") == "aligned":
+            votes[row["speaker_id"]][row["face_id"]].add(row["frame_time"])
+    for row in doc["segments"]:
+        face = row.get("face_id")
+        confidence = "medium" if face else "low"
+        if not face and row.get("speaker_confidence") == "aligned":
+            links = votes.get(row["speaker_id"], {})
+            if len(links) == 1:
+                candidate, times = next(iter(links.items()))
+                if len(times) >= 2 and sum(candidate in other for other in votes.values()) == 1:
+                    face, confidence = candidate, "medium"
+        if face:
+            label = " / ".join(aliases[face]) or ("Nhân vật " + face.removeprefix("face_"))
+            key = face
+        elif doc.get("face_model"):
+            key, label = "unknown_character", PROFILES["unknown_character"]["display_name"]
+        else:
+            key, confidence = identify_character(row)
+            label = PROFILES[key]["display_name"]
+        row.update(character_id=key, speaker_label=label, character_label=label, character_confidence=confidence)
+        entry = mapping.setdefault(key, dict(segment_ids=[], count=0))
+        entry.update(display_name=label, count=entry["count"]+1)
+        entry["segment_ids"].append(row["id"])
+    return mapping
 
 
 def _clock(seconds, decimal):
@@ -120,13 +137,26 @@ def review_text(row):
         scene.get("gender_presentation"), scene.get("age_band"),
         scene.get("emotion"), scene.get("action"),
     )))
-    lines = [f"[{label} | {row.get('voice_cluster', 'voice_unknown')} | {confidence}]",
+    lines = [f"[{label} | {row.get('speaker_id', row.get('voice_cluster', 'voice_unknown'))} | {confidence}]",
              f"ASR: {row.get('asr', '').strip()}"]
     ocr = _ocr_text(row)
+    if row.get("speaker_confidence") == "low":
+        lines.append("Kiểm tra giọng tại ranh giới lượt nói")
     if ocr:
         lines.append(f"OCR: {ocr}")
     if details:
         lines.append(f"Scene: {details}")
+    qwen_text = [f"{item.get('kind', 'other')}={item.get('text', '')}"
+                 for item in row.get("qwen_screen_text") or [] if item.get("text")]
+    if qwen_text:
+        lines.append("Qwen text: " + " / ".join(qwen_text))
+    scene_text = [
+        f"{item.get('kind', 'other')}={item.get('text', '')}"
+        for item in row.get("scene_text") or []
+        if item.get("text")
+    ]
+    if scene_text:
+        lines.append("Scene text: " + " / ".join(scene_text))
     return "\n".join(lines)
 
 
@@ -143,6 +173,14 @@ def write_review_files(doc, folder):
                     html.escape(text), ""))
     (folder / "perception_review.srt").write_text("\n".join(srt), encoding="utf-8")
     (folder / "perception_review.vtt").write_text("\n".join(vtt), encoding="utf-8")
+    text_srt = []
+    for index, item in enumerate(doc.get("scene_text") or [], 1):
+        start = float(item.get("time", 0))
+        end = min(doc["duration"], start + 0.5)
+        label = item.get("kind", "other")
+        text_srt.extend((str(index), f"{_clock(start, ',')} --> {_clock(end, ',')}",
+                         f"[{label}] {item.get('text', '')}", ""))
+    (folder / "perception_text.srt").write_text("\n".join(text_srt), encoding="utf-8")
     (folder / "character_map.json").write_text(
         json.dumps(character_map, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return character_map

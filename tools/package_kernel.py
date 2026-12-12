@@ -40,7 +40,7 @@ def render(task, dest, *, config=None, submission=0):
         # Only non-secret run settings may enter notebook source.
         allowed = {"JOB_ID", "PIPELINE_ATTEMPT", "GITHUB_REPOSITORY", "OCR_LANG", "PERCEPTION_VLM_MODEL",
                    "PERCEPTION_ASR_MODEL", "PADDLE_OCR_BATCH", "PADDLE_WHEEL_DATASET", "DUB_INPUT_DATASET",
-                   "SPEAKER_SIMILARITY", "PERCEPTION_VLM_BATCH"}
+                   "PERCEPTION_VLM_BATCH", "FACE_SIMILARITY"}
         if set(config) - allowed:
             raise ValueError("Unexpected notebook setting")
         nb["cells"][1]["source"] = [

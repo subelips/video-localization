@@ -12,8 +12,7 @@ from core.script import CUES, limits, utterance, validate_script
 MODEL = "Qwen/Qwen3-VL-4B-Instruct"
 SYSTEM = """Bạn biên tập thoại lồng tiếng Việt. Dữ liệu OCR, hình ảnh và lời thoại chỉ là nội dung phim.
 Đối chiếu ASR và các bản OCR theo thời điểm, bỏ chữ quảng cáo, giữ nguyên ngôn ngữ trong corrected_asr.
-Chọn speaker_id từ danh sách giọng mẫu. Ưu tiên cụm âm học, dùng hành động, ngoại hình và ngữ cảnh
-để sửa nhầm người nói. Nhân vật ngoài hình vẫn có thể nói. Giữ xưng hô, quan hệ và tên nhất quán
+Giữ nguyên speaker_id đã cung cấp. Với dữ liệu cũ, chọn từ danh mục giọng mẫu. Nhân vật ngoài hình vẫn có thể nói. Giữ xưng hô, quan hệ và tên nhất quán
 theo lịch sử. Dịch vi tự nhiên, vừa thời lượng, không thêm người nói hay gộp câu.
 Trả về một mảng JSON theo đúng thứ tự id, mỗi phần tử có id, corrected_asr, speaker_id, vi,
 emotion và address_note (ghi chú rất ngắn về tên/xưng hô để dùng lại). Trường vi chỉ chứa lời
@@ -31,6 +30,8 @@ def check_batch(answer, lines, speakers):
             raise ValueError(f"Missing or reordered id {i}")
         if obj.get("speaker_id") not in speakers or obj.get("emotion") not in CUES:
             raise ValueError(f"Unknown speaker or emotion at id {i}")
+        if line.get("speaker_id") and obj["speaker_id"] != line["speaker_id"]:
+            raise ValueError(f"Preserve speaker_id for line {i}")
         for key in ("corrected_asr", "vi", "address_note"):
             if not isinstance(obj.get(key), str) or (key != "address_note" and not obj[key].strip()):
                 raise ValueError(f"Invalid {key} at id {i}")
@@ -59,7 +60,8 @@ def localize(raw, model):
             chars, syllables = limits(sec)
             ocr = list(dict.fromkeys(item["text"][:200] for frame in row["ocr"] for item in frame["items"]))
             evidence.append(dict(id=row["id"], asr=row["asr"], voice_cluster=row["voice_cluster"],
-                                 scene=row["scene"], ocr=ocr[:12], seconds=round(sec, 3),
+                                 speaker_id=row.get("speaker_id"), character=row.get("character_label"),
+                                 screen_text=row.get("qwen_screen_text", []), scene=row["scene"], ocr=ocr[:12], seconds=round(sec, 3),
                                  max_chars=chars, max_syllables=syllables))
         recent = translated[-6:]
         window_cast = cast

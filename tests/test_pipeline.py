@@ -314,29 +314,35 @@ def test_perception_review_labels_and_subtitle_artifacts(tmp_path):
     assert "OCR: 你好" in srt and "WEBVTT" in vtt
 
 
-def test_each_cue_gets_its_own_visual_evidence(tmp_path, monkeypatch):
+def test_pyannote_split_and_multiface_reentry():
+    from perception.diarization import split_rows
+    from perception.face_lock import match_frame
+    turns = [(0, 1, "speaker_1"), (1, 2, "speaker_2")]
+    rows = [dict(asr_logprob=-0.2, words=[dict(start=a, end=b, text=t) for a, b, t in
+                 [(0, .8, "Xin"), (1.1, 1.9, " chào"), (2.1, 2.3, "!")]])]
+    cues = split_rows(rows, turns)
+    assert [(r["speaker_id"], r["asr"]) for r in cues] == [("speaker_1", "Xin"), ("speaker_2", "chào!")]
+    assert cues[-1]["speaker_confidence"] == "low"
+    tracks = []
+    a, b = np.eye(2)
+    assert [i for i, _ in match_frame([a, b], tracks, .45)] == [0, 1]
+    assert [i for i, _ in match_frame([b, a], tracks, .45)] == [1, 0]
+
+
+def test_frame_text_outside_dialogue(tmp_path, monkeypatch):
     from PIL import Image
     from perception import run_perception
-
-    image = tmp_path / "frame.jpg"
-    Image.new("RGB", (32, 32), "blue").save(image)
-    rows = [{"id": i, "asr": f"line {i}"} for i in range(3)]
-    results = ["speaking | female | 20s | beige dress | worried | speaking",
-               "unclear | male | 40s | dark suit | calm | listening"]
-    def ask_batch(_system, prompts, _tokens):
-        assert [text for text, _ in prompts] == ["Dialogue: line 0", "Dialogue: line 1"]
-        assert all(len(images) == 1 for _, images in prompts)
-        return results
-    fake = SimpleNamespace(ask_batch=ask_batch, close=lambda: None)
-    monkeypatch.setattr(run_perception, "Qwen", lambda *a, **kw: fake)
-    evidence = {"ocr": [[], [], []], "paths": [image, image, None]}
-    data = run_perception.describe_speakers(rows, evidence, ["speaker_1"] * 3)
-    for row, item in zip(rows, data):
-        row.update(item)
-    annotate_characters({"segments": rows})
-    assert [r["visual_evidence_segment"] for r in rows] == [0, 1, None]
-    assert [r["character_id"] for r in rows] == ["young_woman_beige_dress", "unknown_character",
-                                                 "unknown_character"]
+    image = tmp_path / "000004.jpg"
+    Image.new("RGB", (32, 32)).save(image)
+    def ask_batch(system, prompts, tokens):
+        return [json.dumps({"speaker": "absent", "screen_text": [{"kind": "time", "text": "翌日"}]})]
+    monkeypatch.setattr(run_perception, "Qwen", lambda *a, **kw: SimpleNamespace(
+        ask_batch=ask_batch, close=lambda: None))
+    data = run_perception.read_frames([image], {image: []})[image]
+    assert data["face_id"] is None
+    doc = dict(segments=[], duration=2.3, scene_text=[dict(time=2, **data["screen_text"][0])])
+    write_review_files(doc, tmp_path)
+    assert "00:00:02,000 --> 00:00:02,300\n[time] 翌日" in (tmp_path / "perception_text.srt").read_text()
 
 
 def test_perception_kernel_accepts_safe_performance_settings(tmp_path, monkeypatch):

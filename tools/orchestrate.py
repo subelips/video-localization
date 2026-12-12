@@ -95,10 +95,10 @@ def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
         settings = (
             "OCR_LANG",
             "PERCEPTION_VLM_MODEL",
-            "SPEAKER_SIMILARITY",
             "PERCEPTION_VLM_BATCH",
             "PERCEPTION_ASR_MODEL",
             "PADDLE_OCR_BATCH",
+            "FACE_SIMILARITY",
         )
         config.update({k: os.environ[k] for k in settings if os.getenv(k)})
     with tempfile.TemporaryDirectory() as tmp:

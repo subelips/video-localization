@@ -5,8 +5,9 @@ faster-whisper==1.2.1
 av>=16.1,<17
 ctranslate2==4.6.0
 demucs==4.0.1
-speechbrain==1.0.3
+pyannote.audio==4.0.3
+opencv-python-headless==4.12.0.88
 soundfile>=0.12,<1
-numpy>=1.26,<2
+numpy>=2.2.2,<2.3
 scipy>=1.11,<2
 pillow>=10,<13

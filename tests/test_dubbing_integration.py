@@ -75,16 +75,18 @@ def test_dubbing_contract_and_final_notice(tmp_path, monkeypatch, use_kaggle_fil
         AutoConfig=SimpleNamespace(from_pretrained=lambda model: {})))
     rows = [{"id": 0, "start": 0.3, "end": 1.3, "asr": "hello", "asr_logprob": -0.2}]
     monkeypatch.setattr(perception, "transcribe", lambda *args: (rows, "en"))
-    def fake_stems(rows, audio, work):
+    def fake_stems(rows, audio, work, checkpoint):
         shutil.copyfile(audio, work / "no_vocals.wav")
         sf.write(work / "ref_speaker_1.wav", np.zeros(48000), 16000)
-        return ["speaker_1"], {"speaker_1": {"file": "ref_speaker_1.wav", "segment_ids": [0]}}
+        return [dict(rows[0], speaker_id="speaker_1", voice_cluster="speaker_1")], {"speaker_1": {"file": "ref_speaker_1.wav", "segment_ids": [0]}}, {"backend": "pyannote"}
     monkeypatch.setattr(perception, "audio_branch", fake_stems)
-    monkeypatch.setattr(perception, "extract_visual_evidence", lambda *args: {})
-    monkeypatch.setattr(perception, "describe_speakers", lambda rows, evidence, voices: [
-        {"ocr": [], "scene": {"action": "greets"}, "visual_evidence_segment": row["id"]}
-        for row in rows
-    ])
+    from perception import face_lock
+    from tools import diarization_weights
+    monkeypatch.setattr(diarization_weights, "prepare_checkpoint", lambda path: path.touch())
+    monkeypatch.setattr(face_lock, "lock_faces", lambda paths: ({p: [] for p in paths}, {}))
+    monkeypatch.setattr(perception, "read_dialogue", lambda rows, paths, work: [[] for row in rows])
+    monkeypatch.setattr(perception, "read_frames", lambda paths, detections: {
+        p: dict(face_id=None, screen_text=[], emotion="", action="greets") for p in paths})
     response = '[{"id":0,"vi":"Chào em.","emotion":"","speaker_id":"speaker_1","corrected_asr":"Hello.","address_note":"anh-em"}]'
     monkeypatch.setattr(translation, "Qwen", lambda *args, **kwargs: SimpleNamespace(
         ask=lambda *a, **kw: response, close=lambda: None))

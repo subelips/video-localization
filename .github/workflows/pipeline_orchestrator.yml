@@ -65,7 +65,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -r requirements.txt kaggle==2.2.5 six
+      - run: python -m pip install -r requirements.txt kaggle==2.2.5 six huggingface-hub==0.34.6
       - name: Submit and monitor this kernel version
         run: python -m tools.orchestrate launch --task "$TASK"
         env:
@@ -78,7 +78,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PERCEPTION_VLM_MODEL: ${{ vars.PERCEPTION_VLM_MODEL }}
           PERCEPTION_VLM_BATCH: ${{ vars.PERCEPTION_VLM_BATCH }}
-          SPEAKER_SIMILARITY: ${{ vars.SPEAKER_SIMILARITY }}
+          FACE_SIMILARITY: ${{ vars.FACE_SIMILARITY }}
           OCR_LANG: ${{ vars.OCR_LANG }}
           PERCEPTION_ASR_MODEL: ${{ vars.PERCEPTION_ASR_MODEL }}
           USE_PADDLE_CACHE: ${{ vars.USE_PADDLE_CACHE }}

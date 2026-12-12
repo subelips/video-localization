@@ -31,13 +31,14 @@ def run_batch(task, inputs, output, job, attempt):
         if task == "perception":
             from perception.run_perception import analyze
             from .review import write_review_files
-            doc = analyze(inputs / "source.mp4", work)
+            doc = analyze(inputs / "source.mp4", work, checkpoint=inputs / "diarization.bin")
             doc["character_map"] = write_review_files(doc, work)
             names = [
                 "no_vocals.wav",
                 *(ref_name(s) for s in doc["speakers"]),
                 "perception_review.srt",
                 "perception_review.vtt",
+                "perception_text.srt",
                 "character_map.json",
             ]
             for name in names:
