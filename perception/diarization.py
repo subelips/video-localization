@@ -39,6 +39,10 @@ def split_rows(rows, turns):
 
 
 def run(rows, work, checkpoint=None):
+    # Kaggle notebooks may export an IPython-only backend that fails when
+    # Lightning imports matplotlib from a headless worker process.
+    os.environ["MPLBACKEND"] = "Agg"
+
     import soundfile as sf
     import torch
     from pyannote.audio import Pipeline
