@@ -169,10 +169,10 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T17:09:30.857226+00:00",
+    "updated_at": "2026-12-12T17:09:33.831845+00:00",
     "attempt": "c526a37edb424c7494881e136a81166f",
     "error": null,
-    "kernel": null,
+    "kernel": "maithanhtu/dub-perception-c526a37edb42/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-c526a37edb424c7494881e136a81166f"
   }
