@@ -85,7 +85,8 @@ def test_dubbing_contract_and_final_notice(tmp_path, monkeypatch, use_kaggle_fil
     monkeypatch.setattr(diarization_weights, "prepare_checkpoint", lambda path: path.touch())
     monkeypatch.setattr(face_lock, "lock_faces", lambda paths: ({p: [] for p in paths}, {}))
     monkeypatch.setattr(perception, "read_dialogue", lambda paths, work: [[] for path in paths])
-    monkeypatch.setattr(perception, "read_frames", lambda paths, detections: {
+    monkeypatch.setattr(perception, "load_vision", lambda: None)
+    monkeypatch.setattr(perception, "read_frames", lambda paths, detections, model: {
         p: dict(face_id=None, screen_text=[], emotion="", action="greets") for p in paths})
     response = '[{"id":0,"vi":"Chào em.","emotion":"","speaker_id":"speaker_1","corrected_asr":"Hello.","address_note":"anh-em"}]'
     monkeypatch.setattr(translation, "Qwen", lambda *args, **kwargs: SimpleNamespace(

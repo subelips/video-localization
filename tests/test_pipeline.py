@@ -430,6 +430,14 @@ def test_perception_filters_qwen_subtitles_but_keeps_scene_text():
     assert remove_dialogue_subtitles(items, ocr) == items[2:]
     silent = [{"kind": "narration", "text": "风暴逼近了"}, {"kind": "narration", "text": "网微剧备字（2026）第412924号"}]
     assert remove_dialogue_subtitles(silent, [{"items": silent}], near_speech=False) == silent[:1]
+    prop_and_card = [
+        {"kind": "narration", "text": "Iced Latte\nIced Mocha\nIced Cappuccino\nIced Americano"},
+        {"kind": "narration", "text": "阿辰 财务总监"},
+        {"kind": "narration", "text": "一次次幫公司填窟窿"},
+        {"kind": "narration", "text": "那一晚他才明白了一切"},
+    ]
+    nearby_ocr = [{"items": [{"text": "一次次帮公司填窟窿"}]}]
+    assert remove_dialogue_subtitles(prop_and_card, nearby_ocr, card_texts=["阿辰财务总监"]) == prop_and_card[-1:]
 
 
 def test_active_speaker_evidence_excludes_overlaps_and_listener_cutaways():

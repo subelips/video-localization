@@ -5,7 +5,8 @@ import os
 import re
 import subprocess
 import sys
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from difflib import SequenceMatcher
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -187,7 +188,7 @@ def read_dialogue(paths, work):
     manifest.write_text(json.dumps([[{"time": int(Path(p).stem)/2, "path": p}] for p in paths]))
     out = work / "ocr.json"
     python = os.getenv("PADDLE_PYTHON") or str(ROOT / ".paddle" / "bin" / "python")
-    env = {**os.environ, "DISABLE_MODEL_SOURCE_CHECK": "True"}
+    env = {**os.environ, "DISABLE_MODEL_SOURCE_CHECK": "True", "FLAGS_allocator_strategy": "auto_growth"}
     if "DUB_SYSTEM_LD_LIBRARY_PATH" in env:
         env["LD_LIBRARY_PATH"] = env["DUB_SYSTEM_LD_LIBRARY_PATH"]
     with measure("visual.paddle_ocr"):
@@ -199,7 +200,7 @@ def read_dialogue(paths, work):
 SCREEN_KINDS = {"character", "time", "location", "narration"}
 
 
-def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True):
+def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts=()):
     """Keep Qwen's scene text while excluding captions detected by PaddleOCR."""
     def normalize(value):
         return "".join(char for char in str(value).casefold() if char.isalnum())
@@ -213,9 +214,20 @@ def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True):
             continue
         matches_caption = any(text == caption or (
             min(len(text), len(caption)) >= 4 and (text in caption or caption in text)
+        ) or (
+            min(len(text), len(caption)) >= 6 and SequenceMatcher(None, text, caption).ratio() >= .85
         ) for caption in captions)
-        if item.get("kind") == "narration" and matches_caption and near_speech:
-            continue
+        if item.get("kind") == "narration":
+            if matches_caption and near_speech:
+                continue
+            if text and any(text == normalize(card) for card in card_texts):
+                continue
+            # A board listing many variants of the same product is part of the set.
+            lines = [line.casefold().split() for line in item["text"].splitlines() if line.strip()]
+            if len(lines) >= 4 and all(1 < len(line) <= 5 for line in lines):
+                heads = [line[0] for line in lines]
+                if max(heads.count(head) for head in set(heads)) >= .75 * len(lines):
+                    continue
         kept.append(item)
     return kept
 
@@ -226,7 +238,9 @@ Face boxes are normalized xyxy.
 Copy visible character name/role/relationship cards, time cards, locations and narration
 verbatim in the original script. Each screen_text item has kind (character, time, location,
 narration), text, and face_id (only for a character card clearly identifying that face).
-Exclude dialogue subtitles and watermarks. Use [] if no such text. Never infer missing text."""
+Narration is an editorial story caption added for the viewer. Omit menus, props, packaging,
+signage unrelated to a location, credits, license numbers, watermarks and dialogue subtitles.
+Character name and title overlays are character cards. Copy only visible text. Use [] if absent."""
 
 
 def parse_frame(answer, faces):
@@ -250,13 +264,18 @@ def parse_frame(answer, faces):
                 action=str(value.get("action") or ""))
 
 
-def read_frames(paths, detections):
+def load_vision():
+    with measure("visual.qwen_model_load"):
+        return Qwen(os.getenv("PERCEPTION_VLM_MODEL") or DEFAULT_MODEL, split=False)
+
+
+def read_frames(paths, detections, model=None):
     from PIL import Image
     batch = min(8, int(os.getenv("PERCEPTION_VLM_BATCH") or 8))
     if batch < 1:
         raise ValueError("PERCEPTION_VLM_BATCH must be positive")
-    with measure("visual.qwen_model_load"):
-        model = Qwen(os.getenv("PERCEPTION_VLM_MODEL") or DEFAULT_MODEL, split=False)
+    if model is None:
+        model = load_vision()
     results = {}
     try:
         offset = 0
@@ -299,7 +318,9 @@ def analyze(video, work, checkpoint=None):
         with measure("media.audio_extraction"):
             extract_audio(video, audio, start, duration)
         ctx = mp.get_context("spawn")
-        with ProcessPoolExecutor(2, mp_context=ctx) as pool:
+        with ProcessPoolExecutor(2, mp_context=ctx) as pool, ThreadPoolExecutor(1) as loader:
+            # GPU 1 can load the vision weights while GPU 0 processes the original audio.
+            vision = loader.submit(load_vision)
             frames = pool.submit(extract_frames, video, work)
             rows, lang = pool.submit(transcribe, audio, duration).result()
             audio_task = pool.submit(audio_branch, rows, audio, work, checkpoint)
@@ -312,16 +333,28 @@ def analyze(video, work, checkpoint=None):
                 detections, tracks = lock_faces(samples)
             motion = pool.submit(observe, video, work / "vocals_16k.wav", detections, diarization.get("turns", []))
             ocr = dict(zip(samples, dialogue.result(), strict=True))
-            visual = read_frames(samples, detections)
+            visual = read_frames(samples, detections, vision.result())
             observations = motion.result()
         active = {item["time"]: item for item in observations}
         scene_text, failed = [], []
+        cards = {}
         for path, data in visual.items():
-            time = int(Path(path).stem)/2
+            by_face = {}
+            for item in data["screen_text"]:
+                if item["kind"] == "character" and item.get("face_id"):
+                    by_face.setdefault(item["face_id"], []).append(item["text"])
+            cards[int(Path(path).stem)] = by_face
+        for path, data in visual.items():
+            tick = int(Path(path).stem)
+            time = tick/2
             if data.get("review_reason"):
                 failed.append(time)
             near_speech = any(r["start"] - .35 <= time <= r["end"] + .35 for r in rows)
-            text_items = remove_dialogue_subtitles(data["screen_text"], ocr.get(path, []), near_speech=near_speech)
+            visible = {face["face_id"] for face in detections[path]}
+            nearby_cards = ["".join(words) for other in range(tick - 2, tick + 3)
+                            for face, words in cards.get(other, {}).items() if face in visible]
+            text_items = remove_dialogue_subtitles(data["screen_text"], ocr.get(path, []),
+                                                   near_speech=near_speech, card_texts=nearby_cards)
             data["screen_text"] = text_items
             scene_text.extend(dict(time=time, **item) for item in text_items)
         for row, path in zip(rows, paths, strict=True):
