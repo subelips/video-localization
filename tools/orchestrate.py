@@ -126,8 +126,12 @@ def replace_queued(jobs, api, task, attempt, row):
         # Recover if the runner was interrupted after push but before the GitHub commit.
         try:
             api.kernels_status(next_version)
-        except HTTPError as exc:
-            if exc.response.status_code != 404:
+        except (HTTPError, ValueError) as exc:
+            missing = isinstance(exc, HTTPError) and exc.response.status_code == 404
+            # Kaggle's SDK maps a private, not-yet-created kernel to this 403 ValueError.
+            missing |= isinstance(exc, ValueError) and "Cannot access kernel" in str(exc) \
+                and "kernels.get" in str(exc)
+            if not missing:
                 raise
         else:
             jobs.patch(attempt, ["SUBMITTED"], kernel=next_version, submission=revision+1, replacing_queued=False)

@@ -453,6 +453,39 @@ def test_replace_only_confirmed_queue(monkeypatch, confirmed, replacements):
     assert jobs.get()["kernel"] == new
 
 
+def test_queued_replacement_recovers_when_kaggle_hides_missing_revision(monkeypatch):
+    hub = MemoryHub()
+    jobs = Jobs(hub, "queue-recovery")
+    jobs.create({"id": 7})
+    attempt = jobs.reserve("perception")
+    slug = "owner/dub-perception-" + attempt[:12]
+    version = slug + "/1"
+    row = jobs.patch(attempt, ["SUBMITTED"], kernel=version, input_dataset="owner/input",
+                     replacing_queued=True)
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+    actions = []
+
+    def status(kernel):
+        if kernel == slug + "-r1/1":
+            raise ValueError("Cannot access kernel (Permission 'kernels.get' was denied)")
+        assert kernel == version
+        return SimpleNamespace(status=SimpleNamespace(name="QUEUED"))
+
+    api = SimpleNamespace(kernels_status=status,
+                          kernels_delete=lambda name, no_confirm: actions.append(("delete", name)))
+
+    def push(_jobs, _api, _task, _attempt, dataset, revision):
+        assert dataset == "owner/input" and revision == 1
+        actions.append(("push", revision))
+        return slug + "-r1/1"
+
+    monkeypatch.setattr(orchestrate, "submit_notebook", push)
+    new = orchestrate.replace_queued(jobs, api, "perception", attempt, row)
+    assert new == slug + "-r1/1"
+    assert actions == [("delete", slug), ("push", 1)]
+    assert jobs.get()["replacing_queued"] is False
+
+
 def test_monitor_resubmits_queued_versions_without_sleep(monkeypatch):
     jobs = Jobs(MemoryHub(), "queue-test")
     jobs.create({"id": 7}, stop_after_perception=True)
