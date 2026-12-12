@@ -213,11 +213,12 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-av-captions-20261212/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T19:49:47.567845+00:00",
+    "updated_at": "2026-12-12T19:49:48.947379+00:00",
     "attempt": "339dae6b99cb4d96abd259b9e009c94d",
     "error": null,
     "kernel": "maithanhtu/dub-perception-339dae6b99cb/1",
     "pending_event": null,
-    "input_dataset": "maithanhtu/dub-input-339dae6b99cb4d96abd259b9e009c94d"
+    "input_dataset": "maithanhtu/dub-input-339dae6b99cb4d96abd259b9e009c94d",
+    "replacing_queued": true
   }
 }
