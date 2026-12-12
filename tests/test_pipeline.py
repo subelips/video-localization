@@ -329,6 +329,22 @@ def test_pyannote_split_and_multiface_reentry():
     assert [i for i, _ in match_frame([b, a], tracks, .45)] == [1, 0]
 
 
+def test_pyannote_worker_overrides_notebook_matplotlib_backend(tmp_path, monkeypatch):
+    for name in ("soundfile", "torch"):
+        monkeypatch.setitem(sys.modules, name, ModuleType(name))
+    pyannote = ModuleType("pyannote")
+    audio = ModuleType("pyannote.audio")
+    audio.Pipeline = object
+    pyannote.audio = audio
+    monkeypatch.setitem(sys.modules, "pyannote", pyannote)
+    monkeypatch.setitem(sys.modules, "pyannote.audio", audio)
+    monkeypatch.setenv("MPLBACKEND", "module://matplotlib_inline.backend_inline")
+
+    from perception.diarization import run
+    assert run([], tmp_path)[2]["backend"] == "pyannote"
+    assert os.environ["MPLBACKEND"] == "Agg"
+
+
 def test_frame_text_outside_dialogue(tmp_path, monkeypatch):
     from PIL import Image
     from perception import run_perception
