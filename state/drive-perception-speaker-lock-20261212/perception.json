@@ -1,0 +1,2959 @@
+{
+  "duration": 122.566667,
+  "language": "zh",
+  "diarization": {
+    "backend": "pyannote",
+    "model": "pyannote/speaker-diarization-community-1",
+    "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+    "turns": [
+      {
+        "start": 1.617,
+        "end": 2.14,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 2.798,
+        "end": 5.347,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 5.701,
+        "end": 7.675,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 8.536,
+        "end": 9.177,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 14.746,
+        "end": 15.033,
+        "speaker_id": "speaker_2"
+      },
+      {
+        "start": 21.85,
+        "end": 22.947,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 23.977,
+        "end": 24.955,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 25.377,
+        "end": 35.35,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 35.587,
+        "end": 36.852,
+        "speaker_id": "speaker_2"
+      },
+      {
+        "start": 37.088,
+        "end": 39.923,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 39.923,
+        "end": 40.868,
+        "speaker_id": "speaker_2"
+      },
+      {
+        "start": 40.936,
+        "end": 43.619,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 43.923,
+        "end": 44.48,
+        "speaker_id": "speaker_2"
+      },
+      {
+        "start": 44.851,
+        "end": 47.129,
+        "speaker_id": "speaker_2"
+      },
+      {
+        "start": 47.332,
+        "end": 48.563,
+        "speaker_id": "speaker_2"
+      },
+      {
+        "start": 49.154,
+        "end": 50.69,
+        "speaker_id": "speaker_2"
+      },
+      {
+        "start": 54.993,
+        "end": 55.364,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 56.225,
+        "end": 57.153,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 57.625,
+        "end": 58.773,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 62.823,
+        "end": 64.831,
+        "speaker_id": "speaker_3"
+      },
+      {
+        "start": 64.966,
+        "end": 65.978,
+        "speaker_id": "speaker_3"
+      },
+      {
+        "start": 66.097,
+        "end": 67.025,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 67.345,
+        "end": 68.847,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 69.91,
+        "end": 80.727,
+        "speaker_id": "speaker_3"
+      },
+      {
+        "start": 81.031,
+        "end": 82.921,
+        "speaker_id": "speaker_3"
+      },
+      {
+        "start": 82.921,
+        "end": 90.835,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 91.105,
+        "end": 92.27,
+        "speaker_id": "speaker_3"
+      },
+      {
+        "start": 92.928,
+        "end": 94.025,
+        "speaker_id": "speaker_3"
+      },
+      {
+        "start": 94.295,
+        "end": 95.392,
+        "speaker_id": "speaker_3"
+      },
+      {
+        "start": 96.033,
+        "end": 97.298,
+        "speaker_id": "speaker_3"
+      },
+      {
+        "start": 97.45,
+        "end": 97.805,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 101.18,
+        "end": 102.344,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 103.12,
+        "end": 103.93,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 108.925,
+        "end": 108.976,
+        "speaker_id": "speaker_2"
+      },
+      {
+        "start": 108.976,
+        "end": 109.111,
+        "speaker_id": "speaker_3"
+      }
+    ]
+  },
+  "speakers": {
+    "speaker_1": {
+      "file": "ref_speaker_1.wav",
+      "segment_ids": [
+        9
+      ],
+      "source_seconds": 8.0,
+      "padded": false,
+      "overlapping_speech": false,
+      "asset": {
+        "id": 871036984,
+        "name": "ref_speaker_1.wav",
+        "size": 256044,
+        "digest": "sha256:214609986f50d880970bf01a0f659a238943829244fa68f1bf789d6774457969",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/ref_speaker_1.wav"
+      }
+    },
+    "speaker_2": {
+      "file": "ref_speaker_2.wav",
+      "segment_ids": [
+        17,
+        19,
+        10
+      ],
+      "source_seconds": 3.054375,
+      "padded": false,
+      "overlapping_speech": false,
+      "asset": {
+        "id": 871037011,
+        "name": "ref_speaker_2.wav",
+        "size": 97784,
+        "digest": "sha256:da4162db6562716d70c25de233c66325f778844a907006ee85105715d1ae3067",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/ref_speaker_2.wav"
+      }
+    },
+    "speaker_3": {
+      "file": "ref_speaker_3.wav",
+      "segment_ids": [
+        28
+      ],
+      "source_seconds": 8.0,
+      "padded": false,
+      "overlapping_speech": false,
+      "asset": {
+        "id": 871037055,
+        "name": "ref_speaker_3.wav",
+        "size": 256044,
+        "digest": "sha256:51671969539589552090e720b4555cbc2e5c9e28a248e65c517d80de0748a87f",
+        "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/ref_speaker_3.wav"
+      }
+    }
+  },
+  "segments": [
+    {
+      "id": 0,
+      "start": 1.26,
+      "end": 4.02,
+      "asr": "老婆 你的饭给狗吃了",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 2.5,
+          "items": [
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.994
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.924,
+          "bbox": [
+            0.315,
+            0.19,
+            0.557,
+            0.366
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 2.5,
+      "qwen_screen_text": [
+        {
+          "kind": "character",
+          "text": "陆炎辰",
+          "face_id": "face_1"
+        },
+        {
+          "kind": "character",
+          "text": "陆氏集团董事长",
+          "face_id": "face_1"
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 1,
+      "start": 4.02,
+      "end": 5.18,
+      "asr": "你就该吃狗的",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 4.5,
+          "items": [
+            {
+              "text": "你就该吃狗的",
+              "score": 0.999
+            },
+            {
+              "text": "（百度）网微剧备字（2026）第412924号",
+              "score": 0.989
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_2",
+          "similarity": 0.909,
+          "bbox": [
+            0.287,
+            0.219,
+            0.588,
+            0.442
+          ]
+        }
+      ],
+      "face_id": "face_2",
+      "frame_time": 4.5,
+      "qwen_screen_text": [
+        {
+          "kind": "character",
+          "text": "夏明瑶",
+          "face_id": "face_2"
+        },
+        {
+          "kind": "character",
+          "text": "夏氏集团总裁",
+          "face_id": "face_2"
+        }
+      ],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "angry",
+        "action": "sitting at a table with a bowl of food and a dog bowl, looking down with a stern expression"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 2,
+      "start": 5.18,
+      "end": 7.6,
+      "asr": "狗吃完了 该你吃了",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 6.5,
+          "items": [
+            {
+              "text": "该你吃了",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.911,
+          "bbox": [
+            0.339,
+            0.199,
+            0.594,
+            0.383
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 6.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing and speaking"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 3,
+      "start": 8.28,
+      "end": 8.7,
+      "asr": "吃",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 8.5,
+          "items": [
+            {
+              "text": "吃",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.601,
+          "bbox": [
+            0.314,
+            0.21,
+            0.595,
+            0.418
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 8.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "surprised",
+        "action": "shouting"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 4,
+      "start": 21.61,
+      "end": 22.85,
+      "asr": "这是今天的午餐",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 22.0,
+          "items": [
+            {
+              "text": "这是今天的午餐",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_2",
+          "similarity": 0.817,
+          "bbox": [
+            0.343,
+            0.219,
+            0.597,
+            0.405
+          ]
+        }
+      ],
+      "face_id": null,
+      "frame_time": 22.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "neutral",
+        "action": "sitting at table, looking at food"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 5,
+      "start": 23.69,
+      "end": 24.73,
+      "asr": "结婚三年",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 24.0,
+          "items": [
+            {
+              "text": "结婚三年",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.854,
+          "bbox": [
+            0.406,
+            0.145,
+            0.588,
+            0.286
+          ]
+        }
+      ],
+      "face_id": null,
+      "frame_time": 24.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "smiling",
+        "action": "standing with hands on table"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 6,
+      "start": 24.73,
+      "end": 28.21,
+      "asr": "我的妻子对餐饮要求苛刻到极致",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 26.5,
+          "items": [
+            {
+              "text": "我的妻子对餐饮要求",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.582,
+          "bbox": [
+            0.494,
+            0.259,
+            0.659,
+            0.381
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 26.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing at kitchen counter, looking down"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 7,
+      "start": 28.21,
+      "end": 30.63,
+      "asr": "从不吃外卖 不碰垃圾食品",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 29.5,
+          "items": [
+            {
+              "text": "不碰垃圾食品",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.914,
+          "bbox": [
+            0.429,
+            0.186,
+            0.664,
+            0.374
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 29.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 8,
+      "start": 30.63,
+      "end": 32.43,
+      "asr": "所以我每天四点起",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 31.5,
+          "items": [
+            {
+              "text": "所以我每天四点起",
+              "score": 0.993
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.7,
+          "bbox": [
+            0.311,
+            0.203,
+            0.541,
+            0.363
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 31.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "holding a wooden spoon and stirring a pot"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 9,
+      "start": 32.43,
+      "end": 35.27,
+      "asr": "给她做最健康卫生的三餐",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 34.0,
+          "items": [
+            {
+              "text": "给她做最健康卫生的三餐",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.892,
+          "bbox": [
+            0.452,
+            0.172,
+            0.725,
+            0.386
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 34.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 10,
+      "start": 35.27,
+      "end": 36.75,
+      "asr": "今天食材新鲜吗",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_2",
+      "voice_cluster": "speaker_2",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 36.0,
+          "items": [
+            {
+              "text": "今天食材新鲜吗",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_2",
+          "similarity": 0.845,
+          "bbox": [
+            0.41,
+            0.227,
+            0.666,
+            0.431
+          ]
+        }
+      ],
+      "face_id": "face_2",
+      "frame_time": 36.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "sitting at a table, looking down at a food container"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 11,
+      "start": 36.75,
+      "end": 37.93,
+      "asr": "都是早上四点",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 37.5,
+          "items": [
+            {
+              "text": "都是早上四点",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.881,
+          "bbox": [
+            0.334,
+            0.26,
+            0.681,
+            0.533
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 37.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "looking at camera"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 12,
+      "start": 37.93,
+      "end": 39.79,
+      "asr": "从菜市场买最新鲜的食材",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 39.0,
+          "items": [
+            {
+              "text": "从菜市场买最新鲜的食材",
+              "score": 0.994
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.899,
+          "bbox": [
+            0.333,
+            0.277,
+            0.678,
+            0.546
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 39.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "smiling",
+        "action": "standing"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 13,
+      "start": 39.79,
+      "end": 40.03,
+      "asr": "菜",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 40.0,
+          "items": [
+            {
+              "text": "菜擦洗了几遍",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_2",
+          "similarity": 0.82,
+          "bbox": [
+            0.301,
+            0.208,
+            0.623,
+            0.462
+          ]
+        }
+      ],
+      "face_id": "face_2",
+      "frame_time": 40.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "holding a tablet and looking slightly to the side"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 14,
+      "start": 40.03,
+      "end": 40.75,
+      "asr": "洗了几遍",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_2",
+      "voice_cluster": "speaker_2",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 40.5,
+          "items": [
+            {
+              "text": "菜擦洗了几遍",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_2",
+          "similarity": 0.858,
+          "bbox": [
+            0.31,
+            0.213,
+            0.63,
+            0.457
+          ]
+        }
+      ],
+      "face_id": "face_2",
+      "frame_time": 40.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "holding tablet and looking sideways"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 15,
+      "start": 40.75,
+      "end": 41.29,
+      "asr": "三遍",
+      "asr_logprob": -0.145,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 41.0,
+          "items": [
+            {
+              "text": "三遍",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.882,
+          "bbox": [
+            0.342,
+            0.28,
+            0.695,
+            0.547
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 41.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "surprised",
+        "action": "speaking"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 16,
+      "start": 41.29,
+      "end": 43.55,
+      "asr": "还用果蔬腥鲜剂浸泡了十五分钟",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 42.5,
+          "items": [
+            {
+              "text": "浸泡了十五分钟",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.915,
+          "bbox": [
+            0.366,
+            0.279,
+            0.707,
+            0.539
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 42.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "speaking"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 17,
+      "start": 43.55,
+      "end": 45.37,
+      "asr": "行了 你走吧",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_2",
+      "voice_cluster": "speaker_2",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 44.5,
+          "items": []
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_2",
+          "similarity": 0.828,
+          "bbox": [
+            0.374,
+            0.182,
+            0.661,
+            0.419
+          ]
+        }
+      ],
+      "face_id": null,
+      "frame_time": 44.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "surprised",
+        "action": "looking up while holding a tablet"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 18,
+      "start": 45.37,
+      "end": 47.31,
+      "asr": "你一个行政部的小职员",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_2",
+      "voice_cluster": "speaker_2",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 46.5,
+          "items": [
+            {
+              "text": "你一个行政部的小职员",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.902,
+          "bbox": [
+            0.377,
+            0.19,
+            0.674,
+            0.417
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 46.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 19,
+      "start": 47.31,
+      "end": 48.55,
+      "asr": "跟我这带带酒",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_2",
+      "voice_cluster": "speaker_2",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 48.0,
+          "items": [
+            {
+              "text": "跟我这待太久",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.922,
+          "bbox": [
+            0.398,
+            0.185,
+            0.706,
+            0.422
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 48.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 20,
+      "start": 48.91,
+      "end": 50.69,
+      "asr": "会引起别人不必要的传送",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_2",
+      "voice_cluster": "speaker_2",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 50.0,
+          "items": [
+            {
+              "text": "会引起别人不必要的揣测",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_2",
+          "similarity": 0.865,
+          "bbox": [
+            0.372,
+            0.194,
+            0.636,
+            0.391
+          ]
+        }
+      ],
+      "face_id": null,
+      "frame_time": 50.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "neutral",
+        "action": "sitting at a table, holding a container, looking upward and to the side"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 21,
+      "start": 54.5,
+      "end": 56.9,
+      "asr": "好 那你趁热吃",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 55.5,
+          "items": []
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.843,
+          "bbox": [
+            0.374,
+            0.205,
+            0.664,
+            0.437
+          ]
+        }
+      ],
+      "face_id": null,
+      "frame_time": 55.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "sad",
+        "action": "looking down"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 22,
+      "start": 57.52,
+      "end": 58.74,
+      "asr": "凉了对胃不好",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 58.0,
+          "items": [
+            {
+              "text": "凉了对胃不好",
+              "score": 0.992
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.922,
+          "bbox": [
+            0.408,
+            0.196,
+            0.689,
+            0.426
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 58.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing with eyes closed"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 23,
+      "start": 62.61,
+      "end": 64.73,
+      "asr": "严谄 你又去给瑶瑶送饭了",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 63.5,
+          "items": [
+            {
+              "text": "你又去给瑶瑶送饭了",
+              "score": 0.997
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.79,
+          "bbox": [
+            0.444,
+            0.242,
+            0.636,
+            0.386
+          ]
+        }
+      ],
+      "face_id": null,
+      "frame_time": 63.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "neutral",
+        "action": "standing and facing another person"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 24,
+      "start": 64.73,
+      "end": 65.95,
+      "asr": "真是辛苦你了",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 65.5,
+          "items": [
+            {
+              "text": "真是辛苦你了",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_11",
+          "similarity": null,
+          "bbox": [
+            0.47,
+            0.2,
+            0.723,
+            0.397
+          ]
+        }
+      ],
+      "face_id": "face_11",
+      "frame_time": 65.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "appreciative",
+        "action": "speaking"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 25,
+      "start": 65.95,
+      "end": 66.85,
+      "asr": "照顾妻子",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 66.5,
+          "items": [
+            {
+              "text": "照顾妻子",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.88,
+          "bbox": [
+            0.422,
+            0.204,
+            0.666,
+            0.396
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 66.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "serious",
+        "action": "standing"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 26,
+      "start": 67.23,
+      "end": 68.81,
+      "asr": "只是我作为丈夫的责任",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 68.0,
+          "items": [
+            {
+              "text": "只是我作为丈夫的责任",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.832,
+          "bbox": [
+            0.394,
+            0.201,
+            0.641,
+            0.395
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 68.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "serious",
+        "action": "standing"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 27,
+      "start": 69.67,
+      "end": 70.87,
+      "asr": "当年要不是你",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 70.5,
+          "items": [
+            {
+              "text": "当年要不是你",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_11",
+          "similarity": 0.946,
+          "bbox": [
+            0.393,
+            0.186,
+            0.64,
+            0.387
+          ]
+        }
+      ],
+      "face_id": "face_11",
+      "frame_time": 70.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "serious",
+        "action": "speaking"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 28,
+      "start": 70.87,
+      "end": 73.03,
+      "asr": "与我们下市商业联姻",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 72.0,
+          "items": [
+            {
+              "text": "与我们夏氏商业联姻",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_11",
+          "similarity": 0.933,
+          "bbox": [
+            0.412,
+            0.186,
+            0.666,
+            0.392
+          ]
+        }
+      ],
+      "face_id": "face_11",
+      "frame_time": 72.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "speaking"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 29,
+      "start": 73.03,
+      "end": 74.31,
+      "asr": "我们下市集团",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 73.5,
+          "items": [
+            {
+              "text": "我们夏氏集团",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.876,
+          "bbox": [
+            0.372,
+            0.207,
+            0.624,
+            0.397
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 73.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "serious",
+        "action": "standing"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 30,
+      "start": 74.31,
+      "end": 75.93,
+      "asr": "早在三年前就破产了",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 75.0,
+          "items": [
+            {
+              "text": "早在三年前就破产了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.856,
+          "bbox": [
+            0.361,
+            0.205,
+            0.61,
+            0.403
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 75.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "sad",
+        "action": "standing with eyes closed"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 31,
+      "start": 75.93,
+      "end": 77.75,
+      "asr": "你谈谈陆市集团继承人",
+      "asr_logprob": -0.162,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 77.0,
+          "items": [
+            {
+              "text": "你堂堂陆氏集团继承人",
+              "score": 0.992
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_11",
+          "similarity": 0.937,
+          "bbox": [
+            0.37,
+            0.192,
+            0.614,
+            0.394
+          ]
+        }
+      ],
+      "face_id": "face_11",
+      "frame_time": 77.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "serious",
+        "action": "speaking"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 32,
+      "start": 77.75,
+      "end": 78.97,
+      "asr": "甘愿隐姻埋民",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 78.5,
+          "items": [
+            {
+              "text": "甘愿隐姓埋名",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.88,
+          "bbox": [
+            0.341,
+            0.191,
+            0.62,
+            0.404
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 78.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 33,
+      "start": 78.97,
+      "end": 80.55,
+      "asr": "来我们公司做一个小职员",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 80.0,
+          "items": [
+            {
+              "text": "来我们公司做一个小职员",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.9,
+          "bbox": [
+            0.33,
+            0.191,
+            0.607,
+            0.407
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 80.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 34,
+      "start": 81.01,
+      "end": 82.81,
+      "asr": "一次次帮公司填窟窿",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 82.0,
+          "items": [
+            {
+              "text": "一次次帮公司填窟窿",
+              "score": 0.996
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.71,
+          "bbox": [
+            0.721,
+            0.205,
+            0.817,
+            0.282
+          ]
+        },
+        {
+          "face_id": "face_12",
+          "similarity": null,
+          "bbox": [
+            0.254,
+            0.242,
+            0.334,
+            0.317
+          ]
+        }
+      ],
+      "face_id": null,
+      "frame_time": 82.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "",
+        "action": ""
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 35,
+      "start": 82.81,
+      "end": 83.77,
+      "asr": "我隐瞒身份",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 83.5,
+          "items": [
+            {
+              "text": "我隐瞒身份",
+              "score": 0.995
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.889,
+          "bbox": [
+            0.369,
+            0.162,
+            0.702,
+            0.438
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 83.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "speaking"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 36,
+      "start": 83.77,
+      "end": 85.71,
+      "asr": "一是不想让公司上下知道",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 84.5,
+          "items": [
+            {
+              "text": "一是不想让公司上下知道",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_11",
+          "similarity": 0.938,
+          "bbox": [
+            0.375,
+            0.165,
+            0.715,
+            0.463
+          ]
+        }
+      ],
+      "face_id": "face_11",
+      "frame_time": 84.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "serious",
+        "action": "speaking"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 37,
+      "start": 85.71,
+      "end": 87.39,
+      "asr": "下市靠陆市撑腰",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 86.5,
+          "items": [
+            {
+              "text": "夏氏靠陆氏撑腰",
+              "score": 0.982
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.873,
+          "bbox": [
+            0.339,
+            0.178,
+            0.666,
+            0.429
+          ]
+        }
+      ],
+      "face_id": null,
+      "frame_time": 86.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "neutral",
+        "action": "standing"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 38,
+      "start": 87.39,
+      "end": 88.71,
+      "asr": "免得人心浮动",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 88.0,
+          "items": [
+            {
+              "text": "免得人心浮动",
+              "score": 0.998
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_11",
+          "similarity": 0.93,
+          "bbox": [
+            0.418,
+            0.155,
+            0.767,
+            0.439
+          ]
+        }
+      ],
+      "face_id": "face_11",
+      "frame_time": 88.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "serious",
+        "action": "speaking"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 39,
+      "start": 88.71,
+      "end": 90.89,
+      "asr": "二 也是对民谣的一种考验吧",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 90.0,
+          "items": [
+            {
+              "text": "也是对明瑶的一种考验吧",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.905,
+          "bbox": [
+            0.352,
+            0.166,
+            0.694,
+            0.428
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 90.0,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing, looking at camera"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 40,
+      "start": 90.89,
+      "end": 92.05,
+      "asr": "民谣他不懂事",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 91.5,
+          "items": [
+            {
+              "text": "明瑶她不懂事",
+              "score": 0.968
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_11",
+          "similarity": 0.88,
+          "bbox": [
+            0.444,
+            0.16,
+            0.796,
+            0.447
+          ]
+        }
+      ],
+      "face_id": "face_11",
+      "frame_time": 91.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "disgusted",
+        "action": "speaking"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 41,
+      "start": 92.87,
+      "end": 93.89,
+      "asr": "我知道你的好",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 93.5,
+          "items": [
+            {
+              "text": "不知道你的好",
+              "score": 0.999
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.884,
+          "bbox": [
+            0.349,
+            0.172,
+            0.675,
+            0.435
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 93.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "standing, looking slightly to the side"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 42,
+      "start": 93.89,
+      "end": 95.33,
+      "asr": "我作为当爸的",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 94.5,
+          "items": [
+            {
+              "text": "我作为当爸的",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_11",
+          "similarity": 0.958,
+          "bbox": [
+            0.415,
+            0.169,
+            0.719,
+            0.423
+          ]
+        }
+      ],
+      "face_id": "face_11",
+      "frame_time": 94.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "serious",
+        "action": "speaking and gesturing with hand on chest"
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 43,
+      "start": 96.03,
+      "end": 97.33,
+      "asr": "真的很感激你啊",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_3",
+      "voice_cluster": "speaker_3",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 96.5,
+          "items": [
+            {
+              "text": "真的很感激你啊",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [],
+      "face_id": null,
+      "frame_time": 96.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "unclear",
+        "emotion": "",
+        "action": "A hand with a ring rests on another person's shoulder."
+      },
+      "speaker_face_id": null,
+      "character_id": "unknown_character",
+      "speaker_label": "Nhân vật chưa xác định",
+      "character_label": "Nhân vật chưa xác định",
+      "character_confidence": "low"
+    },
+    {
+      "id": 44,
+      "start": 97.33,
+      "end": 97.67,
+      "asr": "不用",
+      "asr_logprob": -0.158,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "aligned",
+      "ocr": [
+        {
+          "time": 97.5,
+          "items": [
+            {
+              "text": "不用",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.859,
+          "bbox": [
+            0.282,
+            0.252,
+            0.564,
+            0.458
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 97.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "looking at someone"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 45,
+      "start": 100.96,
+      "end": 102.32,
+      "asr": "我车钥匙拉到餐厅了",
+      "asr_logprob": -0.452,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 101.5,
+          "items": [
+            {
+              "text": "我车钥匙落在餐厅了",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.892,
+          "bbox": [
+            0.294,
+            0.186,
+            0.567,
+            0.388
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 101.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "surprised",
+        "action": "talking"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    },
+    {
+      "id": 46,
+      "start": 102.94,
+      "end": 103.8,
+      "asr": "我回去拿一下",
+      "asr_logprob": -0.452,
+      "speaker_id": "speaker_1",
+      "voice_cluster": "speaker_1",
+      "speaker_confidence": "low",
+      "ocr": [
+        {
+          "time": 103.5,
+          "items": [
+            {
+              "text": "我回去拿一下",
+              "score": 1.0
+            }
+          ]
+        }
+      ],
+      "face_candidates": [
+        {
+          "face_id": "face_1",
+          "similarity": 0.856,
+          "bbox": [
+            0.32,
+            0.245,
+            0.601,
+            0.463
+          ]
+        }
+      ],
+      "face_id": "face_1",
+      "frame_time": 103.5,
+      "qwen_screen_text": [],
+      "scene": {
+        "speaker_visibility": "speaking",
+        "emotion": "neutral",
+        "action": "speaking"
+      },
+      "speaker_face_id": "face_1",
+      "character_id": "face_1",
+      "speaker_label": "陆炎辰 / 陆氏集团董事长",
+      "character_label": "陆炎辰 / 陆氏集团董事长",
+      "character_confidence": "high"
+    }
+  ],
+  "vision_model": "Qwen/Qwen3-VL-4B-Instruct",
+  "face_model": "YuNet/SFace",
+  "face_tracks": {
+    "face_1": {
+      "times": [
+        0.0,
+        2.0,
+        2.5,
+        6.5,
+        8.5,
+        20.0,
+        24.0,
+        26.0,
+        26.5,
+        29.5,
+        30.0,
+        31.5,
+        34.0,
+        37.5,
+        38.0,
+        39.0,
+        41.0,
+        42.0,
+        42.5,
+        46.0,
+        46.5,
+        48.0,
+        55.5,
+        56.0,
+        58.0,
+        62.0,
+        63.5,
+        64.0,
+        66.0,
+        66.5,
+        68.0,
+        73.5,
+        74.0,
+        75.0,
+        78.0,
+        78.5,
+        80.0,
+        82.0,
+        83.5,
+        86.0,
+        86.5,
+        90.0,
+        93.5,
+        97.5,
+        98.0,
+        101.5,
+        102.0,
+        103.5,
+        108.0,
+        110.0,
+        112.0,
+        118.0
+      ]
+    },
+    "face_2": {
+      "times": [
+        4.0,
+        4.5,
+        6.0,
+        8.0,
+        10.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0,
+        22.0,
+        36.0,
+        40.0,
+        40.5,
+        44.0,
+        44.5,
+        50.0,
+        114.0,
+        116.0,
+        120.0,
+        122.0
+      ]
+    },
+    "face_3": {
+      "times": [
+        20.0
+      ]
+    },
+    "face_4": {
+      "times": [
+        52.0
+      ]
+    },
+    "face_5": {
+      "times": [
+        52.0
+      ]
+    },
+    "face_6": {
+      "times": [
+        52.0,
+        54.0
+      ]
+    },
+    "face_7": {
+      "times": [
+        52.0
+      ]
+    },
+    "face_8": {
+      "times": [
+        54.0
+      ]
+    },
+    "face_9": {
+      "times": [
+        54.0
+      ]
+    },
+    "face_10": {
+      "times": [
+        54.0
+      ]
+    },
+    "face_11": {
+      "times": [
+        65.5,
+        70.0,
+        70.5,
+        72.0,
+        76.0,
+        77.0,
+        84.0,
+        84.5,
+        88.0,
+        91.5,
+        92.0,
+        94.0,
+        94.5,
+        104.0
+      ]
+    },
+    "face_12": {
+      "times": [
+        82.0
+      ]
+    },
+    "face_13": {
+      "times": [
+        114.0,
+        120.0,
+        122.0
+      ]
+    }
+  },
+  "scene_text": [
+    {
+      "time": 0.0,
+      "kind": "location",
+      "text": "夏氏用餐区"
+    },
+    {
+      "time": 2.0,
+      "kind": "character",
+      "text": "陆炎辰",
+      "face_id": "face_1"
+    },
+    {
+      "time": 2.0,
+      "kind": "character",
+      "text": "陆氏集团董事长",
+      "face_id": "face_1"
+    },
+    {
+      "time": 2.5,
+      "kind": "character",
+      "text": "陆炎辰",
+      "face_id": "face_1"
+    },
+    {
+      "time": 2.5,
+      "kind": "character",
+      "text": "陆氏集团董事长",
+      "face_id": "face_1"
+    },
+    {
+      "time": 4.0,
+      "kind": "character",
+      "text": "夏明瑶",
+      "face_id": "face_2"
+    },
+    {
+      "time": 4.0,
+      "kind": "character",
+      "text": "夏氏集团总裁",
+      "face_id": "face_2"
+    },
+    {
+      "time": 4.5,
+      "kind": "character",
+      "text": "夏明瑶",
+      "face_id": "face_2"
+    },
+    {
+      "time": 4.5,
+      "kind": "character",
+      "text": "夏氏集团总裁",
+      "face_id": "face_2"
+    }
+  ],
+  "visual_frames": 95,
+  "visual_sampling": "dialogue midpoints and frames every two seconds",
+  "visual_parse_errors": [],
+  "speaker_character_map": {
+    "speaker_1": {
+      "character_id": "face_1",
+      "confidence": "high",
+      "observations": 15,
+      "candidates": {
+        "face_2": 2,
+        "face_1": 11,
+        "face_11": 2
+      }
+    },
+    "speaker_2": {
+      "character_id": "unknown_character",
+      "confidence": "low",
+      "observations": 2,
+      "candidates": {
+        "face_2": 1,
+        "face_1": 1
+      }
+    },
+    "speaker_3": {
+      "character_id": "unknown_character",
+      "confidence": "low",
+      "observations": 7,
+      "candidates": {
+        "face_11": 2,
+        "face_1": 5
+      }
+    }
+  },
+  "character_map": {
+    "face_1": {
+      "segment_ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        15,
+        16,
+        21,
+        22,
+        25,
+        26,
+        35,
+        36,
+        37,
+        38,
+        39,
+        44,
+        45,
+        46
+      ],
+      "count": 27,
+      "times": [
+        0.0,
+        2.0,
+        2.5,
+        6.5,
+        8.5,
+        20.0,
+        24.0,
+        26.0,
+        26.5,
+        29.5,
+        30.0,
+        31.5,
+        34.0,
+        37.5,
+        38.0,
+        39.0,
+        41.0,
+        42.0,
+        42.5,
+        46.0,
+        46.5,
+        48.0,
+        55.5,
+        56.0,
+        58.0,
+        62.0,
+        63.5,
+        64.0,
+        66.0,
+        66.5,
+        68.0,
+        73.5,
+        74.0,
+        75.0,
+        78.0,
+        78.5,
+        80.0,
+        82.0,
+        83.5,
+        86.0,
+        86.5,
+        90.0,
+        93.5,
+        97.5,
+        98.0,
+        101.5,
+        102.0,
+        103.5,
+        108.0,
+        110.0,
+        112.0,
+        118.0
+      ],
+      "screen_labels": [
+        "陆炎辰",
+        "陆氏集团董事长"
+      ],
+      "display_name": "陆炎辰 / 陆氏集团董事长"
+    },
+    "face_2": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        4.0,
+        4.5,
+        6.0,
+        8.0,
+        10.0,
+        12.0,
+        14.0,
+        16.0,
+        18.0,
+        22.0,
+        36.0,
+        40.0,
+        40.5,
+        44.0,
+        44.5,
+        50.0,
+        114.0,
+        116.0,
+        120.0,
+        122.0
+      ],
+      "screen_labels": [
+        "夏明瑶",
+        "夏氏集团总裁"
+      ]
+    },
+    "face_3": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        20.0
+      ],
+      "screen_labels": []
+    },
+    "face_4": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        52.0
+      ],
+      "screen_labels": []
+    },
+    "face_5": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        52.0
+      ],
+      "screen_labels": []
+    },
+    "face_6": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        52.0,
+        54.0
+      ],
+      "screen_labels": []
+    },
+    "face_7": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        52.0
+      ],
+      "screen_labels": []
+    },
+    "face_8": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        54.0
+      ],
+      "screen_labels": []
+    },
+    "face_9": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        54.0
+      ],
+      "screen_labels": []
+    },
+    "face_10": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        54.0
+      ],
+      "screen_labels": []
+    },
+    "face_11": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        65.5,
+        70.0,
+        70.5,
+        72.0,
+        76.0,
+        77.0,
+        84.0,
+        84.5,
+        88.0,
+        91.5,
+        92.0,
+        94.0,
+        94.5,
+        104.0
+      ],
+      "screen_labels": []
+    },
+    "face_12": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        82.0
+      ],
+      "screen_labels": []
+    },
+    "face_13": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        114.0,
+        120.0,
+        122.0
+      ],
+      "screen_labels": []
+    },
+    "unknown_character": {
+      "segment_ids": [
+        10,
+        14,
+        17,
+        18,
+        19,
+        20,
+        23,
+        24,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        40,
+        41,
+        42,
+        43
+      ],
+      "count": 20,
+      "display_name": "Nhân vật chưa xác định"
+    }
+  },
+  "review_assets": {
+    "perception_review.srt": {
+      "id": 871037090,
+      "name": "perception_review.srt",
+      "size": 9620,
+      "digest": "sha256:b358e39dce68b83cf8bd1aee9437effbb8626938852b2c029f8e5e12d7404143",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/perception_review.srt"
+    },
+    "perception_review.vtt": {
+      "id": 871037135,
+      "name": "perception_review.vtt",
+      "size": 9632,
+      "digest": "sha256:4ce49dcf47998cd7c376d5360c08ba2b46e14a69980f167549c996d3ae469379",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/perception_review.vtt"
+    },
+    "perception_text.srt": {
+      "id": 871037168,
+      "name": "perception_text.srt",
+      "size": 541,
+      "digest": "sha256:c0466ce3c8c42b3e0fc88fce53e4b1645f7c02eb8cd2f55a539abc61686e05b1",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/perception_text.srt"
+    },
+    "character_map.json": {
+      "id": 871037201,
+      "name": "character_map.json",
+      "size": 3294,
+      "digest": "sha256:38ec8a9c1e31e7b62d19b963ee4e0d38951251bf2c98e5d4378c28ebe31d17d3",
+      "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/character_map.json"
+    }
+  },
+  "schema": 1,
+  "job_id": "drive-perception-speaker-lock-20261212",
+  "source": {
+    "id": 871001839,
+    "name": "source.mp4",
+    "size": 19191273,
+    "digest": "sha256:ca75f919322cc9bda13c4142ac24b216f2ce0c45a13e4ca24e13b5e9bc0b828d",
+    "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/source.mp4"
+  },
+  "background": {
+    "id": 871036904,
+    "name": "no_vocals.wav",
+    "size": 21620804,
+    "digest": "sha256:917f5641718d69dcad87c31bc009ef17de0c6facc75f51a44ef75386bc7cc7ae",
+    "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-speaker-lock-20261212/no_vocals.wav"
+  }
+}
