@@ -39,6 +39,10 @@ PROFILES = {
         "description": "chưa đủ dấu hiệu hình ảnh để đặt tên nhân vật",
     },
 }
+MIN_FACE_OBSERVATIONS = 2
+MIN_FACE_SHARE = 0.7
+MIN_FACE_MARGIN = 2
+MIN_FACE_DOMINANCE = 3
 
 
 def _text(row):
@@ -74,8 +78,9 @@ def identify_character(row):
 
 
 def annotate_characters(doc):
-    """Publish visible character tracks and evidence for each acoustic association."""
+    """Lock character names to pyannote speakers when repeated visual evidence agrees."""
     from collections import defaultdict
+
     aliases = defaultdict(list)
     for item in doc.get("scene_text", []):
         face = item.get("face_id")
@@ -83,20 +88,41 @@ def annotate_characters(doc):
             aliases[face].append(item["text"])
     mapping = {face: dict(segment_ids=[], count=0, times=track["times"], screen_labels=aliases[face])
                for face, track in doc.get("face_tracks", {}).items()}
+
     votes = defaultdict(lambda: defaultdict(set))
     for row in doc["segments"]:
-        if row.get("face_id") and row.get("speaker_confidence") == "aligned":
-            votes[row["speaker_id"]][row["face_id"]].add(row["frame_time"])
-    for row in doc["segments"]:
+        speaker = row.get("speaker_id") or row.get("voice_cluster")
         face = row.get("face_id")
-        confidence = "medium" if face else "low"
-        if not face and row.get("speaker_confidence") == "aligned":
-            links = votes.get(row["speaker_id"], {})
-            if len(links) == 1:
-                candidate, times = next(iter(links.items()))
-                if len(times) >= 2 and sum(candidate in other for other in votes.values()) == 1:
-                    face, confidence = candidate, "medium"
-        if face:
+        if speaker and face and row.get("speaker_confidence") == "aligned":
+            votes[speaker][face].add(row.get("frame_time", row["start"]))
+
+    speaker_faces = {}
+    for speaker, candidates in votes.items():
+        ranked = sorted(candidates.items(), key=lambda item: len(item[1]), reverse=True)
+        face, times = ranked[0]
+        runner_up = len(ranked[1][1]) if len(ranked) > 1 else 0
+        count = len(times)
+        total = sum(len(candidate_times) for candidate_times in candidates.values())
+        ratio = count / total
+        locked = (count >= MIN_FACE_OBSERVATIONS and ratio >= MIN_FACE_SHARE
+                  and count - runner_up >= MIN_FACE_MARGIN
+                  and count >= runner_up * MIN_FACE_DOMINANCE)
+        speaker_faces[speaker] = {
+            "character_id": face if locked else "unknown_character",
+            "confidence": "high" if locked else "low",
+            "observations": total,
+            "candidates": {candidate: len(candidate_times)
+                           for candidate, candidate_times in candidates.items()},
+        }
+    doc["speaker_character_map"] = speaker_faces
+
+    for row in doc["segments"]:
+        speaker = row.get("speaker_id") or row.get("voice_cluster")
+        locked = speaker_faces.get(speaker, {})
+        face = locked.get("character_id")
+        confidence = locked.get("confidence", "low")
+        row["speaker_face_id"] = face if face and face != "unknown_character" else None
+        if row["speaker_face_id"]:
             label = " / ".join(aliases[face]) or ("Nhân vật " + face.removeprefix("face_"))
             key = face
         elif doc.get("face_model"):

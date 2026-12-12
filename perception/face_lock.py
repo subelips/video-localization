@@ -5,18 +5,20 @@ import numpy as np
 
 
 def match_frame(vectors, tracks, threshold):
-    """Each existing identity can occur at most once in a sampled frame."""
+    """Match detections to existing identities with a one-to-one global assignment."""
     vectors = [v / max(float(np.linalg.norm(v)), 1e-8) for v in vectors]
-    pairs = sorted(((float(vector @ track["center"]), i, j)
-                    for i, vector in enumerate(vectors) for j, track in enumerate(tracks)),
-                   reverse=True)
-    assigned, used = {}, set()
-    for score, i, j in pairs:
-        if score < threshold:
-            break
-        if i not in assigned and j not in used:
-            assigned[i] = (j, score)
-            used.add(j)
+    assigned = {}
+    if vectors and tracks:
+        from scipy.optimize import linear_sum_assignment
+
+        similarities = np.asarray(vectors) @ np.asarray([track["center"] for track in tracks]).T
+        assignment_scores = np.where(similarities >= threshold, similarities, -2.0)
+        detections, identities = linear_sum_assignment(-assignment_scores)
+        assigned = {
+            int(detection): (int(identity), float(similarities[detection, identity]))
+            for detection, identity in zip(detections, identities, strict=True)
+            if similarities[detection, identity] >= threshold
+        }
     result = []
     for i, vector in enumerate(vectors):
         if i in assigned:

@@ -314,6 +314,51 @@ def test_perception_review_labels_and_subtitle_artifacts(tmp_path):
     assert "OCR: 你好" in srt and "WEBVTT" in vtt
 
 
+def test_character_identity_is_locked_to_repeated_pyannote_speaker_evidence():
+    rows = [
+        {"id": 0, "start": 1, "speaker_id": "speaker_1", "speaker_confidence": "aligned",
+         "face_id": "face_1", "frame_time": 1},
+        {"id": 1, "start": 2, "speaker_id": "speaker_1", "speaker_confidence": "aligned",
+         "face_id": "face_1", "frame_time": 2},
+        {"id": 2, "start": 3, "speaker_id": "speaker_1", "speaker_confidence": "aligned",
+         "face_id": "face_1", "frame_time": 3},
+        {"id": 3, "start": 4, "speaker_id": "speaker_1", "speaker_confidence": "aligned",
+         "face_id": "face_2", "frame_time": 4},
+        {"id": 4, "start": 5, "speaker_id": "speaker_1", "speaker_confidence": "low",
+         "face_id": "face_2", "frame_time": 5},
+        {"id": 5, "start": 6, "speaker_id": "speaker_2", "speaker_confidence": "aligned",
+         "face_id": "face_3", "frame_time": 6},
+        {"id": 6, "start": 7, "speaker_id": "speaker_2", "speaker_confidence": "aligned",
+         "face_id": "face_4", "frame_time": 7},
+    ]
+    rows.extend(
+        {"id": 7 + index, "start": 8 + index, "speaker_id": "speaker_3",
+         "speaker_confidence": "aligned", "face_id": "face_5", "frame_time": 8 + index}
+        for index in range(5)
+    )
+    rows.extend(
+        {"id": 12 + index, "start": 13 + index, "speaker_id": "speaker_3",
+         "speaker_confidence": "aligned", "face_id": "face_6", "frame_time": 13 + index}
+        for index in range(2)
+    )
+    doc = {
+        "face_model": "YuNet/SFace",
+        "segments": rows,
+        "face_tracks": {f"face_{index}": {"times": []} for index in range(1, 7)},
+        "scene_text": [{"kind": "character", "text": "阿辰", "face_id": "face_1"}],
+    }
+
+    annotate_characters(doc)
+
+    assert doc["speaker_character_map"]["speaker_1"]["character_id"] == "face_1"
+    assert [row["character_id"] for row in rows[:5]] == ["face_1"] * 5
+    assert [row["speaker_face_id"] for row in rows[:5]] == ["face_1"] * 5
+    assert doc["speaker_character_map"]["speaker_2"]["character_id"] == "unknown_character"
+    assert [row["character_id"] for row in rows[5:7]] == ["unknown_character"] * 2
+    assert doc["speaker_character_map"]["speaker_3"]["character_id"] == "unknown_character"
+    assert [row["character_id"] for row in rows[7:]] == ["unknown_character"] * 7
+
+
 def test_pyannote_split_and_multiface_reentry():
     from perception.diarization import split_rows
     from perception.face_lock import match_frame
@@ -327,6 +372,15 @@ def test_pyannote_split_and_multiface_reentry():
     a, b = np.eye(2)
     assert [i for i, _ in match_frame([a, b], tracks, .45)] == [0, 1]
     assert [i for i, _ in match_frame([b, a], tracks, .45)] == [1, 0]
+
+    angle = np.deg2rad
+    track_a = np.array([1.0, 0.0])
+    track_b = np.array([np.cos(angle(65)), np.sin(angle(65))])
+    first = np.array([np.cos(angle(26.565)), np.sin(angle(26.565))])
+    second = np.array([np.cos(angle(-31.788)), np.sin(angle(-31.788))])
+    tracks = [{"sum": vector.copy(), "center": vector.copy(), "times": []}
+              for vector in (track_a, track_b)]
+    assert [i for i, _ in match_frame([first, second], tracks, .45)] == [1, 0]
 
 
 def test_pyannote_worker_overrides_notebook_matplotlib_backend(tmp_path, monkeypatch):
