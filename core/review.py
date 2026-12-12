@@ -92,13 +92,23 @@ def annotate_characters(doc):
     votes = defaultdict(lambda: defaultdict(set))
     for row in doc["segments"]:
         speaker = row.get("speaker_id") or row.get("voice_cluster")
+        if speaker:
+            votes[speaker]
         face = row.get("face_id")
-        if speaker and face and row.get("speaker_confidence") == "aligned":
+        if "active_speaker" not in doc and speaker and face and row.get("speaker_confidence") == "aligned":
             votes[speaker][face].add(row.get("frame_time", row["start"]))
+    for observation in doc.get("active_speaker", {}).get("observations", []):
+        speaker, face = observation["speaker_id"], observation["face_id"]
+        if face and speaker in votes:
+            votes[speaker][face].add(observation["time"])
 
     speaker_faces = {}
     for speaker, candidates in votes.items():
         ranked = sorted(candidates.items(), key=lambda item: len(item[1]), reverse=True)
+        if not ranked:
+            speaker_faces[speaker] = dict(character_id="unknown_character", confidence="low",
+                                          observations=0, candidates={})
+            continue
         face, times = ranked[0]
         runner_up = len(ranked[1][1]) if len(ranked) > 1 else 0
         count = len(times)
@@ -165,6 +175,9 @@ def review_text(row):
     )))
     lines = [f"[{label} | {row.get('speaker_id', row.get('voice_cluster', 'voice_unknown'))} | {confidence}]",
              f"ASR: {row.get('asr', '').strip()}"]
+    if "face_candidates" in row:
+        visible = ", ".join(f["face_id"] for f in row["face_candidates"]) or "không thấy mặt"
+        lines.append(f"Mặt trong hình: {visible} · Mặt khớp tiếng: {row.get('face_id') or 'chưa xác nhận'}")
     ocr = _ocr_text(row)
     if row.get("speaker_confidence") == "low":
         lines.append("Kiểm tra giọng tại ranh giới lượt nói")

@@ -428,6 +428,27 @@ def test_perception_filters_qwen_subtitles_but_keeps_scene_text():
     ocr = [{"items": [{"text": "你就该吃狗的"}, {"text": "我的妻子对餐饮要求苛刻到极致"}]}]
 
     assert remove_dialogue_subtitles(items, ocr) == items[2:]
+    silent = [{"kind": "narration", "text": "风暴逼近了"}, {"kind": "narration", "text": "网微剧备字（2026）第412924号"}]
+    assert remove_dialogue_subtitles(silent, [{"items": silent}], near_speech=False) == silent[:1]
+
+
+def test_active_speaker_evidence_excludes_overlaps_and_listener_cutaways():
+    from perception.active_speaker import speech_windows
+
+    turns = [dict(start=.1, end=2.9, speaker_id="speaker_a"), dict(start=1.3, end=1.8, speaker_id="speaker_b")]
+    paths = {f"{i:06}.jpg": [dict(face_id="listener")] for i in range(1, 6)}
+    windows = speech_windows(paths, turns)
+    assert [path for _, _, path, _ in windows] == [f"{i:06}.jpg" for i in (1, 2, 4, 5)]
+    assert all(start / 25 >= 1.8 or end / 25 <= 1.3 for start, end, _, _ in windows)
+    rows = [dict(id=i, start=i, speaker_id="speaker_a", face_id="listener",
+                 frame_time=i, speaker_confidence="aligned") for i in range(4)]
+    doc = dict(segments=rows, face_model="YuNet/SFace", active_speaker={"observations": [
+        dict(time=stamp, speaker_id="speaker_a", face_id=face) for stamp, face in
+        [(1, "speaker_face"), (2, "speaker_face"), (3, None)]
+    ]})
+    annotate_characters(doc)
+    assert doc["speaker_character_map"]["speaker_a"]["candidates"] == {"speaker_face": 2}
+    assert all(r["character_id"] == "speaker_face" for r in rows)
 
 
 def test_perception_kernel_accepts_safe_performance_settings(tmp_path, monkeypatch):

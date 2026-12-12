@@ -23,6 +23,9 @@ def render(task, dest, *, config=None, submission=0):
     else:
         files = [ROOT / "requirements.txt", ROOT / "tools/install_task.py",
                  *sorted((ROOT / "core").glob("*.py")), *sorted(folder.glob("*.py")), folder / "requirements.txt"]
+        if task == "perception":
+            files.extend(sorted((folder / "light_asd").glob("*.py")))
+            files.append(folder / "light_asd/LICENSE")
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             for file in files:

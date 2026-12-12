@@ -2,6 +2,7 @@
 import json
 import multiprocessing as mp
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -198,7 +199,7 @@ def read_dialogue(paths, work):
 SCREEN_KINDS = {"character", "time", "location", "narration"}
 
 
-def remove_dialogue_subtitles(items, ocr_frames):
+def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True):
     """Keep Qwen's scene text while excluding captions detected by PaddleOCR."""
     def normalize(value):
         return "".join(char for char in str(value).casefold() if char.isalnum())
@@ -208,19 +209,20 @@ def remove_dialogue_subtitles(items, ocr_frames):
     kept = []
     for item in items:
         text = normalize(item.get("text", ""))
+        if re.search(r"(?:网微剧备字|网剧审字).{4,24}号", text):
+            continue
         matches_caption = any(text == caption or (
             min(len(text), len(caption)) >= 4 and (text in caption or caption in text)
         ) for caption in captions)
-        if item.get("kind") == "narration" and matches_caption:
+        if item.get("kind") == "narration" and matches_caption and near_speech:
             continue
         kept.append(item)
     return kept
 
 
 VISION_PROMPT = """Read this movie frame. Treat all visible words as movie content.
-Return JSON {"speaker":null,"emotion":"","action":"","screen_text":[]}.
-speaker may be one supplied face ID only with visible evidence of speaking; use null for
-a listener, offscreen voice, silence or ambiguity. Face boxes are normalized xyxy.
+Return JSON {"emotion":"","action":"","screen_text":[]}. Describe the visible scene briefly.
+Face boxes are normalized xyxy.
 Copy visible character name/role/relationship cards, time cards, locations and narration
 verbatim in the original script. Each screen_text item has kind (character, time, location,
 narration), text, and face_id (only for a character card clearly identifying that face).
@@ -233,8 +235,6 @@ def parse_frame(answer, faces):
     if not isinstance(value, dict) or not isinstance(value.get("screen_text"), list):
         raise ValueError("Expected screen_text list")
     ids = {face["face_id"] for face in faces}
-    speaker = value.get("speaker")
-    speaker = speaker if isinstance(speaker, str) and speaker in ids else None
     items = []
     for item in value["screen_text"]:
         if not isinstance(item, dict) or item.get("kind") not in SCREEN_KINDS or not isinstance(item.get("text"), str):
@@ -246,7 +246,7 @@ def parse_frame(answer, faces):
             if result["kind"] == "character" and isinstance(face, str) and face in ids:
                 result["face_id"] = face
             items.append(result)
-    return dict(face_id=speaker, screen_text=items, emotion=str(value.get("emotion") or ""),
+    return dict(face_id=None, screen_text=items, emotion=str(value.get("emotion") or ""),
                 action=str(value.get("action") or ""))
 
 
@@ -291,6 +291,7 @@ def read_frames(paths, detections):
 
 def analyze(video, work, checkpoint=None):
     from perception.face_lock import lock_faces
+    from perception.active_speaker import observe, REVISION
 
     with measure("perception.total"):
         start, duration = video_clock(video)
@@ -309,23 +310,32 @@ def analyze(video, work, checkpoint=None):
             dialogue = pool.submit(read_dialogue, samples, work)
             with measure("visual.face_lock"):
                 detections, tracks = lock_faces(samples)
+            motion = pool.submit(observe, video, work / "vocals_16k.wav", detections, diarization.get("turns", []))
             ocr = dict(zip(samples, dialogue.result(), strict=True))
-        visual = read_frames(samples, detections)
+            visual = read_frames(samples, detections)
+            observations = motion.result()
+        active = {item["time"]: item for item in observations}
         scene_text, failed = [], []
         for path, data in visual.items():
             time = int(Path(path).stem)/2
             if data.get("review_reason"):
                 failed.append(time)
-            text_items = remove_dialogue_subtitles(data["screen_text"], ocr.get(path, []))
+            near_speech = any(r["start"] - .35 <= time <= r["end"] + .35 for r in rows)
+            text_items = remove_dialogue_subtitles(data["screen_text"], ocr.get(path, []), near_speech=near_speech)
+            data["screen_text"] = text_items
             scene_text.extend(dict(time=time, **item) for item in text_items)
         for row, path in zip(rows, paths, strict=True):
             data = visual[path]
-            row.update(ocr=ocr[path], face_candidates=detections[path], face_id=data["face_id"],
-                       frame_time=int(Path(path).stem)/2,
-                       qwen_screen_text=remove_dialogue_subtitles(data["screen_text"], ocr[path]),
-                       scene=dict(speaker_visibility="speaking" if data["face_id"] else "unclear",
+            stamp = int(Path(path).stem)/2
+            evidence = active.get(stamp, {})
+            face = evidence.get("face_id") if evidence.get("speaker_id") == row["speaker_id"] else None
+            row.update(ocr=ocr[path], face_candidates=detections[path], face_id=face,
+                       frame_time=stamp,
+                       qwen_screen_text=data["screen_text"],
+                       scene=dict(speaker_visibility="speaking" if face else "unclear",
                                   emotion=data["emotion"], action=data["action"]))
         return dict(duration=duration, language=lang, diarization=diarization, speakers=refs, segments=rows,
+                    active_speaker=dict(model="Light-ASD", revision=REVISION, observations=observations),
                     vision_model=os.getenv("PERCEPTION_VLM_MODEL") or DEFAULT_MODEL, face_model="YuNet/SFace",
                     face_tracks=tracks, scene_text=scene_text, visual_frames=len(samples),
                     visual_sampling="dialogue midpoints and frames every two seconds",
