@@ -182,7 +182,7 @@
   },
   "drive-perception-av-sync-20261212": {
     "job_id": "drive-perception-av-sync-20261212",
-    "status": "SUBMITTED",
+    "status": "RUNNING",
     "task": "perception",
     "source": {
       "id": 871501210,
@@ -192,11 +192,12 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-av-sync-20261212/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T19:35:59.608312+00:00",
+    "updated_at": "2026-12-12T19:36:02.807169+00:00",
     "attempt": "4205f3c06b0a47d3b3fcd66b360b8610",
     "error": null,
     "kernel": "maithanhtu/dub-perception-4205f3c06b0a/1",
     "pending_event": null,
-    "input_dataset": "maithanhtu/dub-input-4205f3c06b0a47d3b3fcd66b360b8610"
+    "input_dataset": "maithanhtu/dub-input-4205f3c06b0a47d3b3fcd66b360b8610",
+    "worker": "7da4e46960c548018fe585d71532310b"
   }
 }
