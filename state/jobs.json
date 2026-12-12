@@ -124,11 +124,12 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-face-review/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T16:25:21.944410+00:00",
+    "updated_at": "2026-12-12T16:25:23.077095+00:00",
     "attempt": "56144e3eb5b442ee80aa92a7a5ddc045",
     "error": null,
     "kernel": "maithanhtu/dub-perception-56144e3eb5b4/1",
     "pending_event": null,
-    "input_dataset": "maithanhtu/dub-input-56144e3eb5b442ee80aa92a7a5ddc045"
+    "input_dataset": "maithanhtu/dub-input-56144e3eb5b442ee80aa92a7a5ddc045",
+    "replacing_queued": true
   }
 }
