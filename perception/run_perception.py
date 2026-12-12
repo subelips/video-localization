@@ -179,8 +179,8 @@ def extract_frames(video, work):
     return paths
 
 
-def read_dialogue(rows, paths, work):
-    if not rows:
+def read_dialogue(paths, work):
+    if not paths:
         return []
     manifest = work / "samples.json"
     manifest.write_text(json.dumps([[{"time": int(Path(p).stem)/2, "path": p}] for p in paths]))
@@ -196,6 +196,27 @@ def read_dialogue(rows, paths, work):
 
 
 SCREEN_KINDS = {"character", "time", "location", "narration"}
+
+
+def remove_dialogue_subtitles(items, ocr_frames):
+    """Keep Qwen's scene text while excluding captions detected by PaddleOCR."""
+    def normalize(value):
+        return "".join(char for char in str(value).casefold() if char.isalnum())
+
+    captions = [normalize(item.get("text", "")) for frame in ocr_frames
+                for item in frame.get("items", []) if item.get("text")]
+    kept = []
+    for item in items:
+        text = normalize(item.get("text", ""))
+        matches_caption = any(text == caption or (
+            min(len(text), len(caption)) >= 4 and (text in caption or caption in text)
+        ) for caption in captions)
+        if item.get("kind") == "narration" and matches_caption:
+            continue
+        kept.append(item)
+    return kept
+
+
 VISION_PROMPT = """Read this movie frame. Treat all visible words as movie content.
 Return JSON {"speaker":null,"emotion":"","action":"","screen_text":[]}.
 speaker may be one supplied face ID only with visible evidence of speaking; use null for
@@ -285,21 +306,23 @@ def analyze(video, work, checkpoint=None):
             rows, refs, diarization = audio_task.result()
             paths = [frames[min(len(frames)-1, round(r["start"] + r["end"]))] for r in rows]
             samples = sorted(set(paths).union(frames[::4], [frames[-1]]))
-            dialogue = pool.submit(read_dialogue, rows, paths, work)
+            dialogue = pool.submit(read_dialogue, samples, work)
             with measure("visual.face_lock"):
                 detections, tracks = lock_faces(samples)
-            ocr = dialogue.result()
+            ocr = dict(zip(samples, dialogue.result(), strict=True))
         visual = read_frames(samples, detections)
         scene_text, failed = [], []
         for path, data in visual.items():
             time = int(Path(path).stem)/2
             if data.get("review_reason"):
                 failed.append(time)
-            scene_text.extend(dict(time=time, **item) for item in data["screen_text"])
-        for row, path, subtitles in zip(rows, paths, ocr, strict=True):
+            text_items = remove_dialogue_subtitles(data["screen_text"], ocr.get(path, []))
+            scene_text.extend(dict(time=time, **item) for item in text_items)
+        for row, path in zip(rows, paths, strict=True):
             data = visual[path]
-            row.update(ocr=subtitles, face_candidates=detections[path], face_id=data["face_id"],
-                       frame_time=int(Path(path).stem)/2, qwen_screen_text=data["screen_text"],
+            row.update(ocr=ocr[path], face_candidates=detections[path], face_id=data["face_id"],
+                       frame_time=int(Path(path).stem)/2,
+                       qwen_screen_text=remove_dialogue_subtitles(data["screen_text"], ocr[path]),
                        scene=dict(speaker_visibility="speaking" if data["face_id"] else "unclear",
                                   emotion=data["emotion"], action=data["action"]))
         return dict(duration=duration, language=lang, diarization=diarization, speakers=refs, segments=rows,

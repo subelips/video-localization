@@ -361,6 +361,21 @@ def test_frame_text_outside_dialogue(tmp_path, monkeypatch):
     assert "00:00:02,000 --> 00:00:02,300\n[time] 翌日" in (tmp_path / "perception_text.srt").read_text()
 
 
+def test_perception_filters_qwen_subtitles_but_keeps_scene_text():
+    from perception.run_perception import remove_dialogue_subtitles
+
+    items = [
+        {"kind": "narration", "text": "你就该吃狗的"},
+        {"kind": "narration", "text": "我的妻子对餐饮要求"},
+        {"kind": "character", "text": "夏明瑶"},
+        {"kind": "location", "text": "夏氏用餐区"},
+        {"kind": "time", "text": "翌日"},
+    ]
+    ocr = [{"items": [{"text": "你就该吃狗的"}, {"text": "我的妻子对餐饮要求苛刻到极致"}]}]
+
+    assert remove_dialogue_subtitles(items, ocr) == items[2:]
+
+
 def test_perception_kernel_accepts_safe_performance_settings(tmp_path, monkeypatch):
     monkeypatch.setenv("KAGGLE_USERNAME", "tester")
     rendered = tmp_path / "kernel"
