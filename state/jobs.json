@@ -136,7 +136,7 @@
   },
   "drive-perception-captions-clean": {
     "job_id": "drive-perception-captions-clean",
-    "status": "QUEUED",
+    "status": "SUBMITTED",
     "task": "perception",
     "source": {
       "id": 870895409,
@@ -146,6 +146,10 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-captions-clean/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-12T16:39:30.182913+00:00"
+    "updated_at": "2026-12-12T16:39:48.944357+00:00",
+    "attempt": "5390156dc5dd416f979dc7a51cd8fc87",
+    "error": null,
+    "kernel": null,
+    "pending_event": null
   }
 }
