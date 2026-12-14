@@ -14,8 +14,12 @@ def log_tail(api, version):
     log = kernel_log_text(api.kernels_logs(version))
     if not log:
         return ""
-    timings = dict.fromkeys(line for line in log.splitlines() if line.startswith("TIMING "))
-    return "\n".join([*timings, kernel_failure(log), log[-8000:]])
+    diagnostics = dict.fromkeys(
+        line for line in log.splitlines()
+        if line.startswith(("TIMING ", "Kaggle runtime probe ", "Reusing Kaggle's Python",
+                            "Kaggle's Python/PyTorch does not match"))
+    )
+    return "\n".join([*diagnostics, kernel_failure(log), log[-8000:]])
 
 
 class SnapshotComplete(Exception):

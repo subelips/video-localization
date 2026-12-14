@@ -99,6 +99,15 @@ def test_perception_reuses_only_a_compatible_two_gpu_kaggle_torch():
     assert not install_task.can_reuse_perception_torch({**installed, "cuda_available": False})
 
 
+def test_kernel_inspector_keeps_runtime_probe_before_truncated_log_tail():
+    from tools.inspect_kernel import log_tail
+
+    log = "Kaggle runtime probe Python=3.11 torch=2.8.0\n" + "x" * 9000
+    api = SimpleNamespace(kernels_logs=lambda _version: log)
+
+    assert "Kaggle runtime probe Python=3.11 torch=2.8.0" in log_tail(api, "owner/kernel/1")
+
+
 def test_install_uses_host_pip_when_runtime_has_no_pip(monkeypatch):
     calls = []
 
