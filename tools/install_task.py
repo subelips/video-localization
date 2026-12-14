@@ -32,7 +32,7 @@ def torch_runtime_info(python):
     result = subprocess.run(
         [str(python), "-c", "import json,sys,torch; "
          "from importlib.metadata import version; "
-         "import wrapt; import torchvision; "
+         "import torchvision; "
          "from transformers.models.auto.processing_auto import AutoProcessor; "
          "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration; "
          "print(json.dumps({'python':list(sys.version_info[:2]), 'torch':torch.__version__, "
