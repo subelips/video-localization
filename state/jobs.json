@@ -281,10 +281,10 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-runtime-probe-20261214/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-14T03:27:41.058839+00:00",
+    "updated_at": "2026-12-14T03:27:43.893394+00:00",
     "attempt": "9a4962d9d0a5484d87aa55173b52172d",
     "error": null,
-    "kernel": null,
+    "kernel": "maithanhtu/dub-perception-9a4962d9d0a5/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-9a4962d9d0a5484d87aa55173b52172d"
   }
