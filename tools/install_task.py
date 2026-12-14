@@ -60,14 +60,26 @@ def has_two_gpu_torch(python):
 
 
 def can_reuse_perception_torch(info):
+    if not info or not info["cuda_available"] or info["devices"] < 2:
+        return False
+    python_version = tuple(info["python"])
+    if python_version < (3, 11) or python_version >= (3, 14):
+        return False
+    try:
+        torch_major, torch_minor = map(int, info["torch"].split("+", 1)[0].split(".")[:2])
+        vision_major, vision_minor = map(
+            int, info["torchvision"].split("+", 1)[0].split(".")[:2]
+        )
+        audio_major, audio_minor = map(
+            int, info["torchaudio"].split("+", 1)[0].split(".")[:2]
+        )
+    except (TypeError, ValueError):
+        return False
     return bool(
-        info
-        and info["python"] == [3, 11]
-        and info["torch"].split("+", 1)[0] == "2.8.0"
-        and info["torchvision"].split("+", 1)[0] == "0.23.0"
-        and info["torchaudio"].split("+", 1)[0] == "2.8.0"
-        and info["cuda_available"]
-        and info["devices"] >= 2
+        torch_major == audio_major == 2
+        and vision_major == 0
+        and vision_minor == torch_minor + 15
+        and audio_minor == torch_minor
     )
 
 
@@ -149,7 +161,9 @@ def prepare_perception(target):
                             "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration"],
                            check=True)
         def setup_ocr():
-            run("venv", "--python", python, paddle)
+            # Paddle's cached GPU wheel is built for CPython 3.11 even when
+            # the shared inference runtime reuses Kaggle's newer Python.
+            run("venv", "--managed-python", "--python", "3.11", paddle)
             # The official cu126 wheel declares the matching NVIDIA shared libraries.
             wheel = PADDLE_WHEEL
             if os.getenv("PADDLE_WHEEL_DATASET"):

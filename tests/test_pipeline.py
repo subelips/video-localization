@@ -93,10 +93,25 @@ def test_perception_reuses_only_a_compatible_two_gpu_kaggle_torch():
     }
 
     assert install_task.can_reuse_perception_torch(installed)
-    assert not install_task.can_reuse_perception_torch({**installed, "python": [3, 12]})
+    assert install_task.can_reuse_perception_torch({**installed, "python": [3, 12]})
+    assert not install_task.can_reuse_perception_torch({**installed, "python": [3, 10]})
     assert not install_task.can_reuse_perception_torch({**installed, "torch": "2.7.1"})
     assert not install_task.can_reuse_perception_torch({**installed, "devices": 1})
     assert not install_task.can_reuse_perception_torch({**installed, "cuda_available": False})
+    kaggle_current = {
+        **installed,
+        "python": [3, 13],
+        "torch": "2.11.0+cu130",
+        "torchvision": "0.26.0+cu130",
+        "torchaudio": "2.11.0+cu130",
+    }
+    assert install_task.can_reuse_perception_torch(kaggle_current)
+    assert not install_task.can_reuse_perception_torch(
+        {**kaggle_current, "torchvision": "0.25.0+cu130"}
+    )
+    assert not install_task.can_reuse_perception_torch(
+        {**kaggle_current, "python": [3, 14]}
+    )
 
 
 def test_kernel_inspector_keeps_runtime_probe_before_truncated_log_tail():
