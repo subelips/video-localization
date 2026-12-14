@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PADDLE_CACHE = "dub-paddle-cu126-cp311-322"
 PADDLE_WHEEL = ("https://paddle-whl.cdn.bcebos.com/stable/cu126/paddlepaddle-gpu/"
                 "paddlepaddle_gpu-3.2.2-cp311-cp311-linux_x86_64.whl")
+PERCEPTION_TORCH_PACKAGES = ("torch==2.8.0", "torchvision==0.23.0", "torchaudio==2.8.0")
 
 
 def create_runtime(target):
@@ -26,21 +27,48 @@ def create_runtime(target):
           flush=True)
 
 
-def has_two_gpu_torch(python):
+def torch_runtime_info(python):
     started = time.perf_counter()
     result = subprocess.run(
-        [str(python), "-c", "import torch; assert torch.cuda.is_available(); "
-         "assert torch.cuda.device_count() == 2; print(torch.__version__, torch.version.cuda)"],
+        [str(python), "-c", "import json,sys,torch; "
+         "from importlib.metadata import version; "
+         "print(json.dumps({'python':list(sys.version_info[:2]), 'torch':torch.__version__, "
+         "'torchvision':version('torchvision'), 'torchaudio':version('torchaudio'), "
+         "'cuda':torch.version.cuda, 'cuda_available':torch.cuda.is_available(), "
+         "'devices':torch.cuda.device_count()}))"],
         capture_output=True, text=True,
     )
     print(f"TIMING bootstrap.system_torch_probe seconds={time.perf_counter() - started:.3f}",
           flush=True)
     if result.returncode:
-        print("Kaggle's preinstalled PyTorch cannot use exactly two CUDA devices; installing CUDA PyTorch.",
+        return None
+    try:
+        return json.loads(result.stdout.strip().splitlines()[-1])
+    except (IndexError, json.JSONDecodeError):
+        return None
+
+
+def has_two_gpu_torch(python):
+    info = torch_runtime_info(python)
+    if not info or not info["cuda_available"] or info["devices"] < 2:
+        print("Kaggle's preinstalled PyTorch cannot use two CUDA devices; installing CUDA PyTorch.",
               flush=True)
         return False
-    print(f"Using Kaggle's preinstalled CUDA PyTorch {result.stdout.strip()}", flush=True)
+    print(f"Using Kaggle's preinstalled CUDA PyTorch {info['torch']} (CUDA {info['cuda']})",
+          flush=True)
     return True
+
+
+def can_reuse_perception_torch(info):
+    return bool(
+        info
+        and info["python"] == [3, 11]
+        and info["torch"].split("+", 1)[0] == "2.8.0"
+        and info["torchvision"].split("+", 1)[0] == "0.23.0"
+        and info["torchaudio"].split("+", 1)[0] == "2.8.0"
+        and info["cuda_available"]
+        and info["devices"] >= 2
+    )
 
 
 def install(python, *packages):
@@ -58,6 +86,24 @@ def prepare_perception(target):
     # Binary wheels for NumPy 1.x and both CUDA stacks are available on CPython 3.11.
     # Keep the two resolvers and dynamic linkers independent.
     started = time.perf_counter()
+    system_torch = torch_runtime_info(sys.executable)
+    reuse_system_torch = can_reuse_perception_torch(system_torch)
+    if system_torch:
+        print("Kaggle runtime probe "
+              f"Python={'.'.join(map(str, system_torch['python']))} "
+              f"torch={system_torch['torch']} torchvision={system_torch['torchvision']} "
+              f"torchaudio={system_torch['torchaudio']} CUDA={system_torch['cuda']} "
+              f"available={system_torch['cuda_available']} devices={system_torch['devices']}",
+              flush=True)
+    else:
+        print("Kaggle runtime probe could not import PyTorch and its audio/vision packages",
+              flush=True)
+    if reuse_system_torch:
+        print(f"Reusing Kaggle's Python 3.11 and CUDA PyTorch {system_torch['torch']} "
+              f"on {system_torch['devices']} GPUs", flush=True)
+    else:
+        print("Kaggle's Python/PyTorch does not match the perception runtime; "
+              "using the isolated Python 3.11 runtime", flush=True)
     with tempfile.TemporaryDirectory(prefix="dub-uv-") as temp:
         uv = shutil.which("uv")
         if not uv:
@@ -67,7 +113,10 @@ def prepare_perception(target):
         paddle = ROOT / ".paddle"
         def run(*args):
             subprocess.run([uv, *map(str, args)], env=env, check=True)
-        run("venv", "--managed-python", "--python", "3.11", target)
+        if reuse_system_torch:
+            run("venv", "--python", sys.executable, "--system-site-packages", target)
+        else:
+            run("venv", "--managed-python", "--python", "3.11", target)
         python = target / "bin/python"
 
         def prefetch_models():
@@ -93,8 +142,8 @@ def prepare_perception(target):
                 print("Model prefetch incomplete. The inference libraries will resume downloads.", flush=True)
 
         def setup_task():
-            run("pip", "install", "--python", python, "torch==2.8.0", "torchvision==0.23.0",
-                "torchaudio==2.8.0", "-r", ROOT / "requirements.txt",
+            torch_packages = () if reuse_system_torch else PERCEPTION_TORCH_PACKAGES
+            run("pip", "install", "--python", python, *torch_packages, "-r", ROOT / "requirements.txt",
                 "-r", ROOT / "perception/requirements.txt")
             subprocess.run([python, "-c", "from transformers.models.auto.processing_auto import AutoProcessor; "
                             "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration"],

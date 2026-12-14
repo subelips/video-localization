@@ -82,6 +82,23 @@ def test_runtime_creation_does_not_depend_on_ensurepip(tmp_path, monkeypatch):
     assert options == {"with_pip": False, "system_site_packages": True}
 
 
+def test_perception_reuses_only_a_compatible_two_gpu_kaggle_torch():
+    installed = {
+        "python": [3, 11],
+        "torch": "2.8.0+cu128",
+        "torchvision": "0.23.0+cu128",
+        "torchaudio": "2.8.0+cu128",
+        "cuda_available": True,
+        "devices": 2,
+    }
+
+    assert install_task.can_reuse_perception_torch(installed)
+    assert not install_task.can_reuse_perception_torch({**installed, "python": [3, 12]})
+    assert not install_task.can_reuse_perception_torch({**installed, "torch": "2.7.1"})
+    assert not install_task.can_reuse_perception_torch({**installed, "devices": 1})
+    assert not install_task.can_reuse_perception_torch({**installed, "cuda_available": False})
+
+
 def test_install_uses_host_pip_when_runtime_has_no_pip(monkeypatch):
     calls = []
 
