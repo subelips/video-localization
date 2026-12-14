@@ -32,15 +32,21 @@ def torch_runtime_info(python):
     result = subprocess.run(
         [str(python), "-c", "import json,sys,torch; "
          "from importlib.metadata import version; "
+         "import wrapt; import torchvision; "
+         "from transformers.models.auto.processing_auto import AutoProcessor; "
+         "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration; "
          "print(json.dumps({'python':list(sys.version_info[:2]), 'torch':torch.__version__, "
          "'torchvision':version('torchvision'), 'torchaudio':version('torchaudio'), "
          "'cuda':torch.version.cuda, 'cuda_available':torch.cuda.is_available(), "
-         "'devices':torch.cuda.device_count()}))"],
+         "'devices':torch.cuda.device_count(), 'compatible':True}))"],
         capture_output=True, text=True,
     )
     print(f"TIMING bootstrap.system_torch_probe seconds={time.perf_counter() - started:.3f}",
           flush=True)
     if result.returncode:
+        print("Kaggle PyTorch compatibility probe failed. "
+              f"{result.stderr.strip().splitlines()[-1] if result.stderr.strip() else 'unknown error'}",
+              flush=True)
         return None
     try:
         return json.loads(result.stdout.strip().splitlines()[-1])
@@ -60,7 +66,7 @@ def has_two_gpu_torch(python):
 
 
 def can_reuse_perception_torch(info):
-    if not info or not info["cuda_available"] or info["devices"] < 2:
+    if not info or not info.get("compatible") or not info["cuda_available"] or info["devices"] < 2:
         return False
     python_version = tuple(info["python"])
     if python_version < (3, 11) or python_version >= (3, 14):
@@ -111,7 +117,8 @@ def prepare_perception(target):
         print("Kaggle runtime probe could not import PyTorch and its audio/vision packages",
               flush=True)
     if reuse_system_torch:
-        print(f"Reusing Kaggle's Python 3.11 and CUDA PyTorch {system_torch['torch']} "
+        print(f"Reusing Kaggle's Python {'.'.join(map(str, system_torch['python']))} "
+              f"and CUDA PyTorch {system_torch['torch']} "
               f"on {system_torch['devices']} GPUs", flush=True)
     else:
         print("Kaggle's Python/PyTorch does not match the perception runtime; "

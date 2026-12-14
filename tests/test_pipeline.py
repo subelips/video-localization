@@ -90,6 +90,7 @@ def test_perception_reuses_only_a_compatible_two_gpu_kaggle_torch():
         "torchaudio": "2.8.0+cu128",
         "cuda_available": True,
         "devices": 2,
+        "compatible": True,
     }
 
     assert install_task.can_reuse_perception_torch(installed)
@@ -98,6 +99,7 @@ def test_perception_reuses_only_a_compatible_two_gpu_kaggle_torch():
     assert not install_task.can_reuse_perception_torch({**installed, "torch": "2.7.1"})
     assert not install_task.can_reuse_perception_torch({**installed, "devices": 1})
     assert not install_task.can_reuse_perception_torch({**installed, "cuda_available": False})
+    assert not install_task.can_reuse_perception_torch({**installed, "compatible": False})
     kaggle_current = {
         **installed,
         "python": [3, 13],
