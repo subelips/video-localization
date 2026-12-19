@@ -81,6 +81,7 @@ jobs:
           FACE_SIMILARITY: ${{ vars.FACE_SIMILARITY }}
           OCR_LANG: ${{ vars.OCR_LANG }}
           PERCEPTION_ASR_MODEL: ${{ vars.PERCEPTION_ASR_MODEL }}
+          PERCEPTION_RUNTIME_CACHE: ${{ vars.PERCEPTION_RUNTIME_CACHE }}
           USE_PADDLE_CACHE: ${{ vars.USE_PADDLE_CACHE }}
           PADDLE_OCR_BATCH: ${{ vars.PADDLE_OCR_BATCH }}
 

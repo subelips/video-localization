@@ -17,7 +17,7 @@ def log_tail(api, version):
     diagnostics = dict.fromkeys(
         line for line in log.splitlines()
         if line.startswith(("TIMING ", "Kaggle runtime probe ", "Reusing Kaggle's Python",
-                            "Perception runtime ready", "Inherited runtime failed",
+                            "Perception runtime ready", "Paddle runtime ready", "Cached perception failed", "Cached Paddle failed", "Inherited runtime failed",
                             "Kaggle's Python/PyTorch does not match"))
     )
     return "\n".join([*diagnostics, kernel_failure(log), log[-8000:]])

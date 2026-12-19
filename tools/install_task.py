@@ -1,5 +1,6 @@
 """Install in the current task's Python, keeping Paddle's CUDA libraries separate."""
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -16,6 +17,26 @@ PADDLE_CACHE = "dub-paddle-cu126-cp311-322"
 PADDLE_WHEEL = ("https://paddle-whl.cdn.bcebos.com/stable/cu126/paddlepaddle-gpu/"
                 "paddlepaddle_gpu-3.2.2-cp311-cp311-linux_x86_64.whl")
 PERCEPTION_TORCH_PACKAGES = ("torch==2.8.0", "torchvision==0.23.0", "torchaudio==2.8.0")
+
+PADDLE_PACKAGES = (PADDLE_WHEEL, "wrapt", "paddleocr==3.3.2", "paddlex[ocr-core]==3.3.12", "numpy>=1.26,<2")
+
+
+def runtime_cache_slug():
+    spec = [*PERCEPTION_TORCH_PACKAGES, *PADDLE_PACKAGES,
+            (ROOT / "requirements.txt").read_text(), (ROOT / "perception/requirements.txt").read_text()]
+    key = hashlib.sha256(json.dumps(spec).encode()).hexdigest()[:12]
+    return "dub-cp311-sites-" + key
+
+
+def restore_site(name, python, cache):
+    if not cache:
+        return False
+    # Extract only into a fresh venv. If validation fails the caller clears it.
+    site = subprocess.check_output(
+        [python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True
+    ).strip()
+    subprocess.run(["tar", "--no-same-owner", "-C", site, "--zstd", "-xf", cache / f"{name}.bin"], check=True)
+    return True
 
 
 def create_runtime(target):
@@ -93,7 +114,14 @@ def prepare_perception(target):
     # Binary wheels for NumPy 1.x and both CUDA stacks are available on CPython 3.11.
     # Keep the two resolvers and dynamic linkers independent.
     started = time.perf_counter()
-    system_torch = torch_runtime_info(sys.executable, perception=True)
+    cache = None
+    cache_id = os.getenv("PERCEPTION_RUNTIME_DATASET", "")
+    if cache_id and cache_id.split("/")[-1] == runtime_cache_slug() and shutil.which("zstd"):
+        mounted = Path("/kaggle/input").glob("**/" + runtime_cache_slug() + "/perception.bin")
+        archive = next(mounted, None)
+        if archive and (archive.parent / "paddle.bin").is_file():
+            cache = archive.parent
+    system_torch = None if cache else torch_runtime_info(sys.executable, perception=True)
     reuse_system_torch = can_reuse_perception_torch(system_torch)
     if system_torch:
         print("Kaggle runtime probe "
@@ -102,14 +130,14 @@ def prepare_perception(target):
               f"torchaudio={system_torch['torchaudio']} CUDA={system_torch['cuda']} "
               f"available={system_torch['cuda_available']} devices={system_torch['devices']}",
               flush=True)
-    else:
+    elif not cache:
         print("Kaggle runtime probe could not import PyTorch and its audio/vision packages",
               flush=True)
     if reuse_system_torch:
         print(f"Reusing Kaggle's Python {'.'.join(map(str, system_torch['python']))} "
               f"and CUDA PyTorch {system_torch['torch']} "
               f"on {system_torch['devices']} GPUs", flush=True)
-    else:
+    elif not cache:
         print("Kaggle's Python/PyTorch does not match the perception runtime; "
               "using the isolated Python 3.11 runtime", flush=True)
     with tempfile.TemporaryDirectory(prefix="dub-uv-") as temp:
@@ -166,6 +194,15 @@ def prepare_perception(target):
                 except subprocess.CalledProcessError:
                     print("Inherited runtime failed validation, rebuilding with Python 3.11", flush=True)
             run("venv", *(("--clear",) if reuse_system_torch else ()), "--managed-python", "--python", "3.11", target)
+            if cache:
+                try:
+                    restore_site("perception", python, cache)
+                    subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
+                    print("Perception runtime ready from cached site-packages", flush=True)
+                    return
+                except (OSError, subprocess.CalledProcessError):
+                    print("Cached perception failed validation, installing isolated runtime", flush=True)
+                    run("venv", "--clear", "--managed-python", "--python", "3.11", target)
             run("pip", "install", "--python", python, *PERCEPTION_TORCH_PACKAGES, *requirements)
             subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
             print("Perception runtime ready using isolated Python 3.11", flush=True)
@@ -174,16 +211,25 @@ def prepare_perception(target):
             # Paddle's cached GPU wheel is built for CPython 3.11 even when
             # the shared inference runtime reuses Kaggle's newer Python.
             run("venv", "--managed-python", "--python", "3.11", paddle)
+            paddle_python = paddle / "bin/python"
+            check = [paddle_python, "-c", "import paddle; from paddleocr import PaddleOCR; "
+                     "paddle.set_device('gpu:1'); print(paddle.ones([1]).numpy())"]
+            if cache:
+                try:
+                    restore_site("paddle", paddle_python, cache)
+                    subprocess.run(check, check=True)
+                    print("Paddle runtime ready from cached site-packages", flush=True)
+                    return
+                except (OSError, subprocess.CalledProcessError):
+                    print("Cached Paddle failed validation, installing isolated runtime", flush=True)
+                    run("venv", "--clear", "--managed-python", "--python", "3.11", paddle)
             # The official cu126 wheel declares the matching NVIDIA shared libraries.
             wheel = PADDLE_WHEEL
             if os.getenv("PADDLE_WHEEL_DATASET"):
                 mounts = Path("/kaggle/input").glob("**/" + PADDLE_CACHE + "/" + wheel.rsplit("/", 1)[-1])
                 wheel = next(mounts, PADDLE_WHEEL)
-            run("pip", "install", "--python", paddle / "bin/python", wheel, "wrapt",
-                "paddleocr==3.3.2", "paddlex[ocr-core]==3.3.12", "numpy>=1.26,<2")
-            subprocess.run([paddle / "bin/python", "-c",
-                            "import paddle; from paddleocr import PaddleOCR; "
-                            "paddle.set_device('gpu:1'); print(paddle.ones([1]).numpy())"], check=True)
+            run("pip", "install", "--python", paddle_python, wheel, *PADDLE_PACKAGES[1:])
+            subprocess.run(check, check=True)
         with ThreadPoolExecutor(max_workers=3) as pool:
             prefetch = pool.submit(prefetch_models)
             task = pool.submit(setup_task)
