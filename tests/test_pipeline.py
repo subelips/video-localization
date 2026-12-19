@@ -90,7 +90,7 @@ def test_perception_reuses_only_a_compatible_two_gpu_kaggle_torch():
         "torchaudio": "2.8.0+cu128",
         "cuda_available": True,
         "devices": 2,
-        "compatible": True,
+        "cuda": "12.8",
     }
 
     assert install_task.can_reuse_perception_torch(installed)
@@ -99,7 +99,7 @@ def test_perception_reuses_only_a_compatible_two_gpu_kaggle_torch():
     assert not install_task.can_reuse_perception_torch({**installed, "torch": "2.7.1"})
     assert not install_task.can_reuse_perception_torch({**installed, "devices": 1})
     assert not install_task.can_reuse_perception_torch({**installed, "cuda_available": False})
-    assert not install_task.can_reuse_perception_torch({**installed, "compatible": False})
+    assert not install_task.can_reuse_perception_torch({**installed, "cuda": "13.0"})
     kaggle_current = {
         **installed,
         "python": [3, 13],
@@ -107,13 +107,36 @@ def test_perception_reuses_only_a_compatible_two_gpu_kaggle_torch():
         "torchvision": "0.26.0+cu130",
         "torchaudio": "2.11.0+cu130",
     }
-    assert install_task.can_reuse_perception_torch(kaggle_current)
+    assert not install_task.can_reuse_perception_torch(kaggle_current)
     assert not install_task.can_reuse_perception_torch(
         {**kaggle_current, "torchvision": "0.25.0+cu130"}
     )
     assert not install_task.can_reuse_perception_torch(
         {**kaggle_current, "python": [3, 14]}
     )
+
+
+@pytest.mark.parametrize("reuse,broken,isolated", [(False, False, True), (True, True, True), (True, False, False)])
+def test_perception_installer_falls_back_after_gpu_import_failure(tmp_path, monkeypatch, reuse, broken, isolated):
+    import subprocess
+    calls = []
+    info = dict(torch="2.8.0", torchvision="0.23.0", torchaudio="2.8.0",
+                python=[3, 11], cuda="12.8", cuda_available=True, devices=2)
+    monkeypatch.setattr(install_task, "torch_runtime_info", lambda *a, **k: info if reuse else None)
+    monkeypatch.setattr(install_task.shutil, "which", lambda _: "uv")
+    monkeypatch.setattr(install_task, "install", lambda *a: None)
+    monkeypatch.setenv("PADDLE_PYTHON", "/provided/python")
+    def run(args, **kwargs):
+        calls.append(args)
+        if broken and "torchvision.ops.nms" in str(args[-1]):
+            if sum("torchvision.ops.nms" in str(c[-1]) for c in calls) == 1:
+                raise subprocess.CalledProcessError(1, args)
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(install_task.subprocess, "run", run)
+    install_task.prepare_perception(tmp_path / "runtime")
+    assert any("--managed-python" in c for c in calls) == isolated
+    assert any("--clear" in c for c in calls) == (reuse and broken)
+    assert any("--system-site-packages" in c for c in calls) == reuse
 
 
 def test_kernel_inspector_keeps_runtime_probe_before_truncated_log_tail():

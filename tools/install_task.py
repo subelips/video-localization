@@ -27,18 +27,18 @@ def create_runtime(target):
           flush=True)
 
 
-def torch_runtime_info(python):
+def torch_runtime_info(python, *, perception=False):
     started = time.perf_counter()
+    package_probe = (
+        "{name:version(name) for name in ('torchvision','torchaudio')}" if perception else "{}"
+    )
     result = subprocess.run(
         [str(python), "-c", "import json,sys,torch; "
          "from importlib.metadata import version; "
-         "import torchvision; "
-         "from transformers.models.auto.processing_auto import AutoProcessor; "
-         "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration; "
          "print(json.dumps({'python':list(sys.version_info[:2]), 'torch':torch.__version__, "
-         "'torchvision':version('torchvision'), 'torchaudio':version('torchaudio'), "
+         f"**{package_probe}, "
          "'cuda':torch.version.cuda, 'cuda_available':torch.cuda.is_available(), "
-         "'devices':torch.cuda.device_count(), 'compatible':True}))"],
+         "'devices':torch.cuda.device_count()}))"],
         capture_output=True, text=True,
     )
     print(f"TIMING bootstrap.system_torch_probe seconds={time.perf_counter() - started:.3f}",
@@ -66,26 +66,15 @@ def has_two_gpu_torch(python):
 
 
 def can_reuse_perception_torch(info):
-    if not info or not info.get("compatible") or not info["cuda_available"] or info["devices"] < 2:
+    # pyannote.audio 4.0.3 pins torch and torchaudio to 2.8.0. A newer
+    # system torch would be shadowed during install while torchvision kept its old ABI.
+    if not info or not info["cuda_available"] or info["devices"] != 2:
         return False
-    python_version = tuple(info["python"])
-    if python_version < (3, 11) or python_version >= (3, 14):
-        return False
-    try:
-        torch_major, torch_minor = map(int, info["torch"].split("+", 1)[0].split(".")[:2])
-        vision_major, vision_minor = map(
-            int, info["torchvision"].split("+", 1)[0].split(".")[:2]
-        )
-        audio_major, audio_minor = map(
-            int, info["torchaudio"].split("+", 1)[0].split(".")[:2]
-        )
-    except (TypeError, ValueError):
-        return False
-    return bool(
-        torch_major == audio_major == 2
-        and vision_major == 0
-        and vision_minor == torch_minor + 15
-        and audio_minor == torch_minor
+    return (
+        (3, 11) <= tuple(info["python"]) <= (3, 13)
+        and (info["cuda"] or "").startswith("12.")
+        and all(info[name].partition("+")[0] == version for name, version in
+                (spec.split("==") for spec in PERCEPTION_TORCH_PACKAGES))
     )
 
 
@@ -104,7 +93,7 @@ def prepare_perception(target):
     # Binary wheels for NumPy 1.x and both CUDA stacks are available on CPython 3.11.
     # Keep the two resolvers and dynamic linkers independent.
     started = time.perf_counter()
-    system_torch = torch_runtime_info(sys.executable)
+    system_torch = torch_runtime_info(sys.executable, perception=True)
     reuse_system_torch = can_reuse_perception_torch(system_torch)
     if system_torch:
         print("Kaggle runtime probe "
@@ -132,10 +121,6 @@ def prepare_perception(target):
         paddle = ROOT / ".paddle"
         def run(*args):
             subprocess.run([uv, *map(str, args)], env=env, check=True)
-        if reuse_system_torch:
-            run("venv", "--python", sys.executable, "--system-site-packages", target)
-        else:
-            run("venv", "--managed-python", "--python", "3.11", target)
         python = target / "bin/python"
 
         def prefetch_models():
@@ -154,19 +139,37 @@ def prepare_perception(target):
                       "for model, patterns in json.loads(sys.argv[1]):\n"
                       "    snapshot_download(model, allow_patterns=patterns)\n")
             try:
-                subprocess.run([uv, "run", "--isolated", "--no-project", "--python", str(python),
+                subprocess.run([uv, "run", "--isolated", "--no-project", "--python", sys.executable,
                                 "--with", "huggingface-hub==0.34.6", "python", "-c",
                                 script, json.dumps(downloads)], check=True, timeout=160, env=env)
             except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
                 print("Model prefetch incomplete. The inference libraries will resume downloads.", flush=True)
 
         def setup_task():
-            torch_packages = () if reuse_system_torch else PERCEPTION_TORCH_PACKAGES
-            run("pip", "install", "--python", python, *torch_packages, "-r", ROOT / "requirements.txt",
-                "-r", ROOT / "perception/requirements.txt")
-            subprocess.run([python, "-c", "from transformers.models.auto.processing_auto import AutoProcessor; "
-                            "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration"],
-                           check=True)
+            requirements = ("-r", ROOT / "requirements.txt", "-r", ROOT / "perception/requirements.txt")
+            smoke_test = (
+                "import torch, torchaudio, torchvision; "
+                "from pyannote.audio import Pipeline; "
+                "from transformers.models.auto.processing_auto import AutoProcessor; "
+                "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration; "
+                "assert torch.cuda.device_count() == 2; "
+                "torchvision.ops.nms(torch.zeros((1,4),device='cuda:1'),torch.ones(1,device='cuda:1'),0.5)"
+            )
+            if reuse_system_torch:
+                run("venv", "--python", sys.executable, "--system-site-packages", target)
+                try:
+                    # pip sees the inherited packages when resolving the pinned trio.
+                    install(python, *PERCEPTION_TORCH_PACKAGES, *requirements)
+                    subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
+                    print("Perception runtime ready using Kaggle PyTorch", flush=True)
+                    return
+                except subprocess.CalledProcessError:
+                    print("Inherited runtime failed validation, rebuilding with Python 3.11", flush=True)
+            run("venv", *(("--clear",) if reuse_system_torch else ()), "--managed-python", "--python", "3.11", target)
+            run("pip", "install", "--python", python, *PERCEPTION_TORCH_PACKAGES, *requirements)
+            subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
+            print("Perception runtime ready using isolated Python 3.11", flush=True)
+
         def setup_ocr():
             # Paddle's cached GPU wheel is built for CPython 3.11 even when
             # the shared inference runtime reuses Kaggle's newer Python.
