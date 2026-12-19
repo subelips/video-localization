@@ -291,7 +291,7 @@
   },
   "drive-perception-runtime-probe-v2-20261214": {
     "job_id": "drive-perception-runtime-probe-v2-20261214",
-    "status": "RUNNING",
+    "status": "PERCEPTION_COMPLETED",
     "task": "perception",
     "source": {
       "id": 877647584,
@@ -301,13 +301,14 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-runtime-probe-v2-20261214/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-19T03:24:45.696300+00:00",
+    "updated_at": "2026-12-19T03:33:35.758207+00:00",
     "attempt": "f1be67640f5745afa626e1c1a087031b",
     "error": null,
     "kernel": "maithanhtu/dub-perception-f1be67640f57/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-f1be67640f5745afa626e1c1a087031b",
     "replacing_queued": false,
-    "worker": "90991cf313c541ec92810db735d6d191"
+    "worker": "90991cf313c541ec92810db735d6d191",
+    "raw_script": "state/drive-perception-runtime-probe-v2-20261214/perception.json"
   }
 }
