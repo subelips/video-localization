@@ -313,7 +313,7 @@
   },
   "drive-perception-cache-check": {
     "job_id": "drive-perception-cache-check",
-    "status": "RUNNING",
+    "status": "PERCEPTION_COMPLETED",
     "task": "perception",
     "source": {
       "id": 904260098,
@@ -323,13 +323,14 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-cache-check/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-19T03:48:15.284210+00:00",
+    "updated_at": "2026-12-19T03:57:18.049694+00:00",
     "attempt": "53ae9f3f9b1e42f2b2b641b682f5c6b8",
     "error": null,
     "kernel": "maithanhtu/dub-perception-53ae9f3f9b1e/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-53ae9f3f9b1e42f2b2b641b682f5c6b8",
     "replacing_queued": false,
-    "worker": "5c3f3c852ac54e2f92ce63edac436587"
+    "worker": "5c3f3c852ac54e2f92ce63edac436587",
+    "raw_script": "state/drive-perception-cache-check/perception.json"
   }
 }
