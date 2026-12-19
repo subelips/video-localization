@@ -139,6 +139,18 @@ def test_perception_installer_falls_back_after_gpu_import_failure(tmp_path, monk
     assert any("--system-site-packages" in c for c in calls) == reuse
 
 
+def test_perception_cache_metadata_and_runtime_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("KAGGLE_USERNAME", "tester")
+    slug = install_task.runtime_cache_slug()
+    settings = {"JOB_ID": "episode", "PIPELINE_ATTEMPT": "abc", "DUB_INPUT_DATASET": "tester/video",
+                "PERCEPTION_RUNTIME_DATASET": "tester/" + slug}
+    render("perception", tmp_path, config=settings)
+    meta = json.loads((tmp_path / "kernel-metadata.json").read_text())
+    assert meta["dataset_sources"] == ["tester/video", "tester/" + slug]
+    monkeypatch.setattr(install_task, "PERCEPTION_TORCH_PACKAGES", ("torch==2.9.0",))
+    assert install_task.runtime_cache_slug() != slug
+
+
 def test_kernel_inspector_keeps_runtime_probe_before_truncated_log_tail():
     from tools.inspect_kernel import log_tail
 

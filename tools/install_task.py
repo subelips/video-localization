@@ -28,15 +28,12 @@ def runtime_cache_slug():
     return "dub-cp311-sites-" + key
 
 
-def restore_site(name, python, cache):
-    if not cache:
-        return False
+def restore_site(name, python, cache, env):
     # Extract only into a fresh venv. If validation fails the caller clears it.
     site = subprocess.check_output(
         [python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True
     ).strip()
-    subprocess.run(["tar", "--no-same-owner", "-C", site, "--zstd", "-xf", cache / f"{name}.bin"], check=True)
-    return True
+    subprocess.run(["tar", "--no-same-owner", "-C", site, "--zstd", "-xf", cache / f"{name}.bin"], check=True, env=env)
 
 
 def create_runtime(target):
@@ -116,7 +113,7 @@ def prepare_perception(target):
     started = time.perf_counter()
     cache = None
     cache_id = os.getenv("PERCEPTION_RUNTIME_DATASET", "")
-    if cache_id and cache_id.split("/")[-1] == runtime_cache_slug() and shutil.which("zstd"):
+    if cache_id and cache_id.split("/")[-1] == runtime_cache_slug():
         mounted = Path("/kaggle/input").glob("**/" + runtime_cache_slug() + "/perception.bin")
         archive = next(mounted, None)
         if archive and (archive.parent / "paddle.bin").is_file():
@@ -146,6 +143,12 @@ def prepare_perception(target):
             install(sys.executable, "--target", temp, "uv==0.13.13")
             uv = str(Path(temp) / "bin/uv")
         env = {**os.environ, "UV_NATIVE_TLS": "true"}
+        if cache and not shutil.which("zstd"):
+            try:
+                install(sys.executable, "--target", Path(temp) / "zstd", "zstd-bin==1.5.5")
+                env["PATH"] = str(Path(temp) / "zstd/bin") + os.pathsep + env["PATH"]
+            except subprocess.CalledProcessError:
+                cache = None
         paddle = ROOT / ".paddle"
         def run(*args):
             subprocess.run([uv, *map(str, args)], env=env, check=True)
@@ -196,7 +199,7 @@ def prepare_perception(target):
             run("venv", *(("--clear",) if reuse_system_torch else ()), "--managed-python", "--python", "3.11", target)
             if cache:
                 try:
-                    restore_site("perception", python, cache)
+                    restore_site("perception", python, cache, env)
                     subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
                     print("Perception runtime ready from cached site-packages", flush=True)
                     return
@@ -216,7 +219,7 @@ def prepare_perception(target):
                      "paddle.set_device('gpu:1'); print(paddle.ones([1]).numpy())"]
             if cache:
                 try:
-                    restore_site("paddle", paddle_python, cache)
+                    restore_site("paddle", paddle_python, cache, env)
                     subprocess.run(check, check=True)
                     print("Paddle runtime ready from cached site-packages", flush=True)
                     return
