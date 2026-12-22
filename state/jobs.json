@@ -249,7 +249,7 @@
   },
   "drive-perception-torchreuse-v2-20261214": {
     "job_id": "drive-perception-torchreuse-v2-20261214",
-    "status": "PERCEPTION_COMPLETED",
+    "status": "FAILED",
     "task": "perception",
     "source": {
       "id": 877576412,
@@ -261,12 +261,13 @@
     "stop_after_perception": true,
     "updated_at": "2026-12-22T22:45:51.267153+00:00",
     "attempt": "ba04ad934d38452a848505ce5abf7fe2",
-    "error": null,
+    "error": "round-5 benchmark rerun",
     "kernel": "maithanhtu/dub-perception-ba04ad934d38/1",
     "pending_event": null,
     "raw_script": "state/drive-perception-torchreuse-v2-20261214/perception.json",
     "input_dataset": "maithanhtu/dub-input-ba04ad934d38452a848505ce5abf7fe2",
-    "worker": "c091ca6f434e4e308d6c3a08eb790f74"
+    "worker": "c091ca6f434e4e308d6c3a08eb790f74",
+    "replacing_queued": false
   },
   "drive-perception-runtime-probe-20261214": {
     "job_id": "drive-perception-runtime-probe-20261214",
