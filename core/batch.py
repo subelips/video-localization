@@ -26,7 +26,12 @@ def run_batch(task, inputs, output, job, attempt):
         raise ValueError("Input dataset does not belong to this attempt")
     require_gpus()
     output.mkdir(exist_ok=True, parents=True)
-    with tempfile.TemporaryDirectory(prefix="dub-work-") as tmp:
+    work_dir = (
+        "/dev/shm"
+        if task == "perception" and Path("/dev/shm").is_dir() and shutil.disk_usage("/dev/shm").free >= 4 * 1024**3
+        else None
+    )
+    with tempfile.TemporaryDirectory(prefix="dub-work-", dir=work_dir) as tmp:
         work = Path(tmp)
         if task == "perception":
             from perception.run_perception import analyze

@@ -1,6 +1,8 @@
 import json
 import os
 import re
+import shutil
+import tempfile
 from pathlib import Path
 
 from .runtime import clear_gpu
@@ -13,40 +15,60 @@ class Qwen:
         from transformers.models.auto.processing_auto import AutoProcessor
         os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1")
         local_dir = None
+        shm_dir = None
         if isinstance(model_id, str) and "/" in model_id and not Path(model_id).exists():
             try:
                 from huggingface_hub import snapshot_download
-                local_dir = snapshot_download(
-                    model_id,
-                    allow_patterns=["*.safetensors", "*.json", "*.txt", "*.jinja", "*.model"],
-                    max_workers=8,
-                )
+                if Path("/dev/shm").is_dir() and shutil.disk_usage("/dev/shm").free >= 11 * 1024**3:
+                    shm_dir = tempfile.mkdtemp(prefix="dub-qwen-", dir="/dev/shm")
+                    try:
+                        local_dir = snapshot_download(
+                            model_id,
+                            local_dir=shm_dir,
+                            allow_patterns=["*.safetensors", "*.json", "*.txt", "*.jinja", "*.model"],
+                            max_workers=8,
+                        )
+                    except Exception:
+                        shutil.rmtree(shm_dir, ignore_errors=True)
+                        shm_dir = None
+                if not local_dir:
+                    local_dir = snapshot_download(
+                        model_id,
+                        allow_patterns=["*.safetensors", "*.json", "*.txt", "*.jinja", "*.model"],
+                        max_workers=8,
+                    )
             except Exception:
-                pass
+                if shm_dir:
+                    shutil.rmtree(shm_dir, ignore_errors=True)
+                    shm_dir = None
         placement = {"device_map": "balanced", "max_memory": {0: "13GiB", 1: "13GiB"}} if split else {
             "device_map": {"": 1}
         }
         try:
-            if local_dir:
-                try:
-                    self.processor = AutoProcessor.from_pretrained(local_dir, local_files_only=True)
-                    self.model = AutoModelForImageTextToText.from_pretrained(
-                        local_dir, dtype=torch.float16, attn_implementation="sdpa",
-                        local_files_only=True, **placement
-                    ).eval()
-                except (ValueError, OSError, KeyError):
+            try:
+                if local_dir:
+                    try:
+                        self.processor = AutoProcessor.from_pretrained(local_dir, local_files_only=True)
+                        self.model = AutoModelForImageTextToText.from_pretrained(
+                            local_dir, dtype=torch.float16, attn_implementation="sdpa",
+                            local_files_only=True, **placement
+                        ).eval()
+                    except (ValueError, OSError, KeyError):
+                        self.processor = AutoProcessor.from_pretrained(model_id)
+                        self.model = AutoModelForImageTextToText.from_pretrained(
+                            model_id, dtype=torch.float16, attn_implementation="sdpa", **placement
+                        ).eval()
+                else:
                     self.processor = AutoProcessor.from_pretrained(model_id)
                     self.model = AutoModelForImageTextToText.from_pretrained(
                         model_id, dtype=torch.float16, attn_implementation="sdpa", **placement
                     ).eval()
-            else:
-                self.processor = AutoProcessor.from_pretrained(model_id)
-                self.model = AutoModelForImageTextToText.from_pretrained(
-                    model_id, dtype=torch.float16, attn_implementation="sdpa", **placement
-                ).eval()
-        except (ValueError, OSError, KeyError) as exc:
-            raise RuntimeError(f"Cannot load {model_id}. Verify model access and Transformers support. "
-                               "Set PERCEPTION_VLM_MODEL explicitly for a compatible perception checkpoint.") from exc
+            except (ValueError, OSError, KeyError) as exc:
+                raise RuntimeError(f"Cannot load {model_id}. Verify model access and Transformers support. "
+                                   "Set PERCEPTION_VLM_MODEL explicitly for a compatible perception checkpoint.") from exc
+        finally:
+            if shm_dir:
+                shutil.rmtree(shm_dir, ignore_errors=True)
         if split and not {0, 1}.issubset({p.device.index for p in self.model.parameters() if p.is_cuda}):
             raise RuntimeError("The Qwen model did not shard across both GPUs")
 

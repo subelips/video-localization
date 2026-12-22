@@ -1046,3 +1046,28 @@ def test_ask_vision_card_mode_uses_672px_and_160_tokens(tmp_path):
     assert seen["tokens"] == 160
     assert max(seen["image_size"]) == 672
 
+
+def test_prepare_perception_skips_noexec_shm(tmp_path, monkeypatch):
+    slug = install_task.runtime_cache_slug()
+    cache_dir = tmp_path / slug
+    cache_dir.mkdir()
+    (cache_dir / "perception.bin").write_bytes(b"p" * 1024)
+    (cache_dir / "paddle.bin").write_bytes(b"d" * 1024)
+
+    orig_glob = Path.glob
+    monkeypatch.setattr(
+        Path,
+        "glob",
+        lambda self, pattern: iter([cache_dir / "perception.bin"]) if str(self) == "/kaggle/input" else orig_glob(self, pattern),
+    )
+    monkeypatch.setenv("PERCEPTION_RUNTIME_DATASET", "tester/" + slug)
+    monkeypatch.setenv("PADDLE_PYTHON", "/usr/bin/python3")
+    monkeypatch.setattr(install_task.shutil, "which", lambda name: "/usr/bin/" + name)
+    monkeypatch.setattr(install_task.shutil, "disk_usage", lambda p: SimpleNamespace(free=14 * 1024**3))
+    monkeypatch.setattr(install_task.os, "statvfs", lambda p: SimpleNamespace(f_flag=getattr(install_task.os, "ST_NOEXEC", 8)))
+    monkeypatch.setattr(install_task, "restore_site", lambda *a: None)
+    monkeypatch.setattr(install_task.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0))
+    install_task.prepare_perception(tmp_path / "runtime")
+    assert install_task._SHM_PLAN == set()
+
+

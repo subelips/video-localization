@@ -153,16 +153,18 @@ def prepare_perception(target):
         _SHM_PLAN.clear()
         if cache and Path("/dev/shm").is_dir():
             free = shutil.disk_usage("/dev/shm").free
-            print(f"TIMING bootstrap.shm_probe free_mib={free // (1024 * 1024)}", flush=True)
-            headroom = 2 * 1024**3
-            used = 0
-            for name in ("paddle", "perception"):
-                bin_path = cache / f"{name}.bin"
-                if bin_path.is_file():
-                    need = int(bin_path.stat().st_size * 2.5)
-                    if free - used >= need + headroom:
-                        _SHM_PLAN.add(name)
-                        used += need
+            noexec = bool(os.statvfs("/dev/shm").f_flag & getattr(os, "ST_NOEXEC", 0))
+            print(f"TIMING bootstrap.shm_probe free_mib={free // (1024 * 1024)} noexec={noexec}", flush=True)
+            if not noexec:
+                headroom = 2 * 1024**3
+                used = 0
+                for name in ("paddle", "perception"):
+                    bin_path = cache / f"{name}.bin"
+                    if bin_path.is_file():
+                        need = int(bin_path.stat().st_size * 2.5)
+                        if free - used >= need + headroom:
+                            _SHM_PLAN.add(name)
+                            used += need
     system_torch = None if cache else torch_runtime_info(sys.executable, perception=True)
     reuse_system_torch = can_reuse_perception_torch(system_torch)
     if system_torch:
@@ -262,7 +264,7 @@ def prepare_perception(target):
                     try:
                         restore_site("perception", python, cache, env)
                         fast_check = (
-                            "import importlib.util, pathlib; "
+                            "import importlib.util, numpy, pathlib; "
                             "s = importlib.util.find_spec('torch'); "
                             "assert s and any((pathlib.Path(s.origin).parent / 'lib').glob('libtorch_cuda*.so*')); "
                             "assert all(importlib.util.find_spec(m) for m in ("
@@ -298,7 +300,7 @@ def prepare_perception(target):
                     try:
                         restore_site("paddle", paddle_python, cache, env)
                         fast_check = (
-                            "import importlib.util, pathlib; "
+                            "import importlib.util, numpy, pathlib; "
                             "s = importlib.util.find_spec('paddle'); "
                             "assert s and any(p.stat().st_size > 10_000_000 for p in pathlib.Path(s.origin).parent.rglob('libpaddle*.so*')); "
                             "assert importlib.util.find_spec('paddleocr')"
