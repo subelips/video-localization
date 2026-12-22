@@ -267,11 +267,29 @@ def launch(jobs, task, manual):
     row = jobs.get()
     if manual and row["task"] == task and row["status"] in ("RUNNING", "SUBMITTED") and row.get("kernel"):
         return wait_kernel(jobs, kaggle_api(task), row["kernel"], task, row["attempt"])
+    released = manual and row.get("status") == "FAILED" and "Operator confirmed" in str(row.get("error") or "")
+    stale_kernel = row.get("kernel")
+    stale_attempt = row.get("attempt")
+    stale_submission = row.get("submission", 0)
+    stale_dataset = row.get("input_dataset")
     attempt = jobs.reserve(task, retry=manual)
     if not attempt:
         return
     try:
         api = kaggle_api(task)
+        if released:
+            candidates = [stale_kernel.rsplit("/", 1)[0]] if stale_kernel else []
+            if stale_attempt:
+                candidates.append(
+                    f"{os.environ['KAGGLE_USERNAME']}/dub-{task}-{stale_attempt[:12]}-r{stale_submission + 1}"
+                )
+            for slug in dict.fromkeys(candidates):
+                try:
+                    api.kernels_delete(slug, no_confirm=True)
+                except Exception:
+                    pass
+            if stale_dataset:
+                cleanup_input(api, stale_dataset)
         with tempfile.TemporaryDirectory(prefix="dub-input-") as tmp:
             dataset = prepare_inputs(api, jobs, task, attempt, Path(tmp))
         version = submit_notebook(jobs, api, task, attempt, dataset)
