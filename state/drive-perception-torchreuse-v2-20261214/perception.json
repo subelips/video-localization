@@ -12,19 +12,29 @@
         "speaker_id": "speaker_1"
       },
       {
-        "start": 2.782,
-        "end": 5.33,
+        "start": 2.798,
+        "end": 5.347,
         "speaker_id": "speaker_1"
       },
       {
-        "start": 5.718,
-        "end": 7.692,
+        "start": 5.701,
+        "end": 7.675,
         "speaker_id": "speaker_1"
       },
       {
         "start": 8.536,
-        "end": 9.211,
+        "end": 9.194,
         "speaker_id": "speaker_1"
+      },
+      {
+        "start": 14.678,
+        "end": 15.05,
+        "speaker_id": "speaker_1"
+      },
+      {
+        "start": 15.05,
+        "end": 15.083,
+        "speaker_id": "speaker_2"
       },
       {
         "start": 21.867,
@@ -33,7 +43,7 @@
       },
       {
         "start": 23.977,
-        "end": 24.955,
+        "end": 24.938,
         "speaker_id": "speaker_1"
       },
       {
@@ -83,12 +93,12 @@
       },
       {
         "start": 54.993,
-        "end": 55.347,
+        "end": 55.398,
         "speaker_id": "speaker_1"
       },
       {
-        "start": 56.242,
-        "end": 57.119,
+        "start": 56.225,
+        "end": 57.085,
         "speaker_id": "speaker_1"
       },
       {
@@ -97,7 +107,7 @@
         "speaker_id": "speaker_1"
       },
       {
-        "start": 62.84,
+        "start": 62.823,
         "end": 64.814,
         "speaker_id": "speaker_3"
       },
@@ -108,11 +118,11 @@
       },
       {
         "start": 66.097,
-        "end": 67.025,
+        "end": 67.042,
         "speaker_id": "speaker_1"
       },
       {
-        "start": 67.345,
+        "start": 67.362,
         "end": 68.847,
         "speaker_id": "speaker_1"
       },
@@ -138,7 +148,7 @@
       },
       {
         "start": 92.928,
-        "end": 94.042,
+        "end": 94.025,
         "speaker_id": "speaker_3"
       },
       {
@@ -169,7 +179,7 @@
       {
         "start": 108.976,
         "end": 109.027,
-        "speaker_id": "speaker_1"
+        "speaker_id": "speaker_2"
       }
     ]
   },
@@ -183,10 +193,10 @@
       "padded": false,
       "overlapping_speech": false,
       "asset": {
-        "id": 924360018,
+        "id": 924428084,
         "name": "ref_speaker_1.wav",
         "size": 256044,
-        "digest": "sha256:5cf2e09a6b92225ad610fd067ee030ef5a9fe710bbaa2d74696ef478cf2b1209",
+        "digest": "sha256:6c51f986c082fc7398e915b104d95eab087a13a4eff754e4e5573d78eb128ace",
         "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/ref_speaker_1.wav"
       }
     },
@@ -201,10 +211,10 @@
       "padded": false,
       "overlapping_speech": false,
       "asset": {
-        "id": 924360128,
+        "id": 924428218,
         "name": "ref_speaker_2.wav",
         "size": 97784,
-        "digest": "sha256:c705111c0c1c32d37a8b8bf178591dff0d6b139bed583106f9adca58dcb79ccc",
+        "digest": "sha256:d7868a22303e90fe1908381f83a8c53b0e29cb5f1793e2a14fcc0846f0b5eb58",
         "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/ref_speaker_2.wav"
       }
     },
@@ -217,10 +227,10 @@
       "padded": false,
       "overlapping_speech": false,
       "asset": {
-        "id": 924360255,
+        "id": 924428324,
         "name": "ref_speaker_3.wav",
         "size": 256044,
-        "digest": "sha256:30cecfadb5d914a633b1746c20ac897dee8095748e3b2cfb21d9359c51de32ba",
+        "digest": "sha256:246b393429db85644e5c74d22bf147cabeddb07b3eafbc194b6c9ecf014a7434",
         "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/ref_speaker_3.wav"
       }
     }
@@ -283,8 +293,8 @@
       ],
       "scene": {
         "speaker_visibility": "unclear",
-        "emotion": "sad",
-        "action": "looking down"
+        "emotion": "satisfied",
+        "action": "standing with eyes closed"
       },
       "speaker_face_id": "face_1",
       "character_id": "face_1",
@@ -313,10 +323,10 @@
               "text": "你就该吃狗的",
               "score": 0.999,
               "box": [
-                0.297,
+                0.304,
                 0.644,
-                0.7,
-                0.686
+                0.696,
+                0.685
               ]
             }
           ]
@@ -368,11 +378,11 @@
           "items": [
             {
               "text": "该你吃了",
-              "score": 0.998,
+              "score": 0.999,
               "box": [
-                0.361,
-                0.641,
-                0.631,
+                0.363,
+                0.64,
+                0.627,
                 0.686
               ]
             }
@@ -435,10 +445,10 @@
               "text": "吃",
               "score": 1.0,
               "box": [
-                0.458,
-                0.642,
-                0.539,
-                0.686
+                0.459,
+                0.64,
+                0.541,
+                0.685
               ]
             }
           ]
@@ -491,10 +501,10 @@
               "text": "这是今天的午餐",
               "score": 0.999,
               "box": [
-                0.264,
-                0.642,
-                0.733,
-                0.686
+                0.267,
+                0.643,
+                0.731,
+                0.683
               ]
             }
           ]
@@ -547,9 +557,9 @@
               "text": "结婚三年",
               "score": 1.0,
               "box": [
-                0.361,
-                0.642,
-                0.636,
+                0.36,
+                0.64,
+                0.637,
                 0.686
               ]
             }
@@ -602,11 +612,11 @@
           "items": [
             {
               "text": "我的妻子对餐饮要求",
-              "score": 0.998,
+              "score": 0.997,
               "box": [
-                0.194,
-                0.639,
-                0.803,
+                0.2,
+                0.64,
+                0.8,
                 0.686
               ]
             }
@@ -668,12 +678,12 @@
           "items": [
             {
               "text": "不碰垃圾食品",
-              "score": 0.999,
+              "score": 0.998,
               "box": [
-                0.297,
-                0.642,
-                0.7,
-                0.686
+                0.301,
+                0.643,
+                0.696,
+                0.683
               ]
             }
           ]
@@ -733,12 +743,12 @@
           "items": [
             {
               "text": "所以我每天四点起",
-              "score": 0.996,
+              "score": 0.998,
               "box": [
-                0.231,
-                0.639,
-                0.764,
-                0.686
+                0.235,
+                0.643,
+                0.763,
+                0.683
               ]
             }
           ]
@@ -789,11 +799,11 @@
           "items": [
             {
               "text": "给她做最健康卫生的三餐",
-              "score": 0.996,
+              "score": 0.997,
               "box": [
-                0.136,
-                0.645,
-                0.861,
+                0.133,
+                0.64,
+                0.862,
                 0.683
               ]
             }
@@ -849,7 +859,7 @@
               "box": [
                 0.267,
                 0.642,
-                0.731,
+                0.726,
                 0.686
               ]
             }
@@ -901,11 +911,11 @@
           "items": [
             {
               "text": "都是早上四点",
-              "score": 0.997,
+              "score": 0.996,
               "box": [
-                0.294,
+                0.296,
                 0.642,
-                0.7,
+                0.699,
                 0.686
               ]
             }
@@ -961,8 +971,8 @@
               "box": [
                 0.136,
                 0.642,
-                0.861,
-                0.684
+                0.862,
+                0.685
               ]
             }
           ]
@@ -1020,12 +1030,12 @@
           "items": [
             {
               "text": "菜擦洗了几遍",
-              "score": 0.998,
+              "score": 1.0,
               "box": [
-                0.289,
-                0.636,
-                0.706,
-                0.688
+                0.299,
+                0.64,
+                0.701,
+                0.685
               ]
             }
           ]
@@ -1078,9 +1088,9 @@
               "text": "三遍",
               "score": 1.0,
               "box": [
-                0.431,
-                0.641,
-                0.575,
+                0.427,
+                0.639,
+                0.568,
                 0.686
               ]
             }
@@ -1117,28 +1127,53 @@
       "id": 15,
       "start": 41.29,
       "end": 43.55,
-      "asr": "还用果树津洁剂剂浸泡了十五分钟",
+      "asr": "还用果蔬清洁剂浸泡了十五分钟",
       "asr_logprob": -0.179,
       "speaker_id": "speaker_1",
       "voice_cluster": "speaker_1",
       "speaker_confidence": "aligned",
-      "hardsub": [
-        "还用果蔬清洁剂"
+      "asr_raw": "还用果树津洁剂剂浸泡了十五分钟",
+      "ocr_corrections": [
+        {
+          "from": "树",
+          "to": "蔬"
+        },
+        {
+          "from": "津",
+          "to": "清"
+        },
+        {
+          "from": "剂",
+          "to": ""
+        }
       ],
-      "hardsub_support": 0.333,
+      "hardsub": [
+        "还用果蔬清洁剂",
+        "浸泡了十五分钟"
+      ],
+      "hardsub_support": 0.8,
       "ocr": [
         {
           "time": 42.5,
           "items": [
             {
-              "text": "还用果蔬清洁剂",
-              "score": 0.999,
+              "text": "浸泡了十五分钟",
+              "score": 1.0,
               "box": [
                 0.264,
-                0.642,
-                0.736,
+                0.639,
+                0.733,
                 0.686
               ]
+            }
+          ]
+        },
+        {
+          "time": 42.5,
+          "items": [
+            {
+              "text": "还用果蔬清洁剂",
+              "score": 1.0
             }
           ]
         }
@@ -1179,13 +1214,18 @@
       "voice_cluster": "speaker_2",
       "speaker_confidence": "low",
       "hardsub": [
+        "行了",
         "你走吧"
       ],
-      "hardsub_support": 0.6,
+      "hardsub_support": 1.0,
       "ocr": [
         {
           "time": 44.5,
           "items": [
+            {
+              "text": "行了",
+              "score": 1.0
+            },
             {
               "text": "你走吧",
               "score": 1.0
@@ -1238,12 +1278,12 @@
           "items": [
             {
               "text": "你一个行政部的小职员",
-              "score": 0.997,
+              "score": 0.996,
               "box": [
-                0.164,
+                0.165,
                 0.642,
-                0.831,
-                0.684
+                0.827,
+                0.685
               ]
             }
           ]
@@ -1301,12 +1341,12 @@
           "items": [
             {
               "text": "跟我这待太久",
-              "score": 0.995,
+              "score": 0.994,
               "box": [
-                0.297,
-                0.642,
-                0.703,
-                0.686
+                0.301,
+                0.643,
+                0.696,
+                0.683
               ]
             }
           ]
@@ -1368,10 +1408,10 @@
           "items": [
             {
               "text": "会引起别人不必要的揣测",
-              "score": 0.997,
+              "score": 0.999,
               "box": [
                 0.136,
-                0.644,
+                0.643,
                 0.864,
                 0.686
               ]
@@ -1425,19 +1465,8 @@
           "items": [
             {
               "text": "好",
-              "score": 1.0,
-              "box": [
-                0.456,
-                0.642,
-                0.536,
-                0.686
-              ]
-            }
-          ]
-        },
-        {
-          "time": 55.5,
-          "items": [
+              "score": 1.0
+            },
             {
               "text": "那你趁热吃",
               "score": 1.0
@@ -1490,11 +1519,11 @@
           "items": [
             {
               "text": "凉了对胃不好",
-              "score": 0.991,
+              "score": 0.994,
               "box": [
-                0.294,
+                0.296,
                 0.642,
-                0.7,
+                0.699,
                 0.686
               ]
             }
@@ -1558,12 +1587,12 @@
           "items": [
             {
               "text": "你又去给瑶瑶送饭了",
-              "score": 0.997,
+              "score": 0.996,
               "box": [
                 0.2,
                 0.642,
-                0.792,
-                0.684
+                0.79,
+                0.685
               ]
             }
           ]
@@ -1598,10 +1627,10 @@
         "emotion": "angry",
         "action": "standing in office"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -1623,12 +1652,12 @@
           "items": [
             {
               "text": "真是辛苦你了",
-              "score": 0.995,
+              "score": 0.991,
               "box": [
-                0.297,
-                0.642,
-                0.694,
-                0.684
+                0.301,
+                0.643,
+                0.689,
+                0.683
               ]
             }
           ]
@@ -1636,7 +1665,7 @@
       ],
       "face_candidates": [
         {
-          "face_id": "face_11",
+          "face_id": "face_12",
           "similarity": 0.93,
           "bbox": [
             0.464,
@@ -1646,7 +1675,7 @@
           ]
         }
       ],
-      "face_id": "face_11",
+      "face_id": "face_12",
       "frame_time": 65.5,
       "qwen_screen_text": [],
       "scene": {
@@ -1654,10 +1683,10 @@
         "emotion": "sympathy",
         "action": "speaking to someone"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -1679,12 +1708,12 @@
           "items": [
             {
               "text": "照顾妻子",
-              "score": 0.998,
+              "score": 0.999,
               "box": [
-                0.364,
-                0.642,
-                0.636,
-                0.686
+                0.363,
+                0.639,
+                0.637,
+                0.688
               ]
             }
           ]
@@ -1737,10 +1766,10 @@
               "text": "只是我作为丈夫的责任",
               "score": 0.998,
               "box": [
-                0.164,
-                0.642,
-                0.831,
-                0.684
+                0.173,
+                0.643,
+                0.83,
+                0.682
               ]
             }
           ]
@@ -1793,10 +1822,10 @@
               "text": "当年要不是你",
               "score": 1.0,
               "box": [
-                0.297,
-                0.642,
-                0.703,
-                0.684
+                0.301,
+                0.64,
+                0.699,
+                0.685
               ]
             }
           ]
@@ -1804,7 +1833,7 @@
       ],
       "face_candidates": [
         {
-          "face_id": "face_11",
+          "face_id": "face_12",
           "similarity": 0.926,
           "bbox": [
             0.404,
@@ -1814,7 +1843,7 @@
           ]
         }
       ],
-      "face_id": "face_11",
+      "face_id": "face_12",
       "frame_time": 70.5,
       "qwen_screen_text": [],
       "scene": {
@@ -1822,10 +1851,10 @@
         "emotion": "regret",
         "action": "speaking with regret"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -1860,10 +1889,10 @@
               "text": "与我们夏氏商业联姻",
               "score": 0.999,
               "box": [
-                0.2,
+                0.202,
                 0.642,
-                0.797,
-                0.684
+                0.798,
+                0.685
               ]
             }
           ]
@@ -1871,7 +1900,7 @@
       ],
       "face_candidates": [
         {
-          "face_id": "face_11",
+          "face_id": "face_12",
           "similarity": 0.872,
           "bbox": [
             0.42,
@@ -1881,7 +1910,7 @@
           ]
         }
       ],
-      "face_id": "face_11",
+      "face_id": "face_12",
       "frame_time": 72.0,
       "qwen_screen_text": [],
       "scene": {
@@ -1889,10 +1918,10 @@
         "emotion": "regret",
         "action": "speaking with regret"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -1925,12 +1954,12 @@
           "items": [
             {
               "text": "我们夏氏集团",
-              "score": 0.997,
+              "score": 0.998,
               "box": [
-                0.294,
-                0.642,
-                0.7,
-                0.686
+                0.301,
+                0.643,
+                0.696,
+                0.683
               ]
             }
           ]
@@ -1956,10 +1985,10 @@
         "emotion": "serious",
         "action": "standing in office"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -1981,12 +2010,12 @@
           "items": [
             {
               "text": "早在三年前就破产了",
-              "score": 0.998,
+              "score": 0.996,
               "box": [
                 0.2,
-                0.645,
-                0.789,
-                0.683
+                0.64,
+                0.795,
+                0.686
               ]
             }
           ]
@@ -2012,10 +2041,10 @@
         "emotion": "serious",
         "action": "standing in office"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2052,12 +2081,12 @@
           "items": [
             {
               "text": "你堂堂陆氏集团继承人",
-              "score": 0.993,
+              "score": 0.995,
               "box": [
-                0.164,
+                0.165,
                 0.642,
-                0.828,
-                0.684
+                0.825,
+                0.685
               ]
             }
           ]
@@ -2065,7 +2094,7 @@
       ],
       "face_candidates": [
         {
-          "face_id": "face_11",
+          "face_id": "face_12",
           "similarity": 0.921,
           "bbox": [
             0.367,
@@ -2075,7 +2104,7 @@
           ]
         }
       ],
-      "face_id": "face_11",
+      "face_id": "face_12",
       "frame_time": 77.0,
       "qwen_screen_text": [],
       "scene": {
@@ -2083,10 +2112,10 @@
         "emotion": "surprised",
         "action": "speaking emphatically"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2108,12 +2137,12 @@
           "items": [
             {
               "text": "甘愿隐姓埋名",
-              "score": 0.997,
+              "score": 0.998,
               "box": [
-                0.297,
-                0.642,
-                0.697,
-                0.686
+                0.299,
+                0.64,
+                0.694,
+                0.685
               ]
             }
           ]
@@ -2139,10 +2168,10 @@
         "emotion": "serious",
         "action": "standing still"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2164,12 +2193,12 @@
           "items": [
             {
               "text": "来我们公司做一个小职员",
-              "score": 0.997,
+              "score": 0.998,
               "box": [
-                0.133,
+                0.136,
                 0.642,
-                0.861,
-                0.684
+                0.862,
+                0.685
               ]
             }
           ]
@@ -2195,10 +2224,10 @@
         "emotion": "serious",
         "action": "standing still"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2220,12 +2249,12 @@
           "items": [
             {
               "text": "一次次帮公司填窟窿",
-              "score": 0.974,
+              "score": 0.997,
               "box": [
-                0.203,
-                0.642,
+                0.202,
+                0.643,
                 0.8,
-                0.684
+                0.686
               ]
             }
           ]
@@ -2243,7 +2272,7 @@
           ]
         },
         {
-          "face_id": "face_12",
+          "face_id": "face_13",
           "similarity": null,
           "bbox": [
             0.259,
@@ -2261,10 +2290,10 @@
         "emotion": "serious",
         "action": "standing facing each other"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2286,11 +2315,11 @@
           "items": [
             {
               "text": "我隐瞒身份",
-              "score": 0.995,
+              "score": 0.994,
               "box": [
                 0.331,
                 0.642,
-                0.667,
+                0.669,
                 0.686
               ]
             }
@@ -2342,12 +2371,12 @@
           "items": [
             {
               "text": "一是不想让公司上下知道",
-              "score": 0.997,
+              "score": 0.999,
               "box": [
                 0.133,
-                0.642,
-                0.864,
-                0.684
+                0.639,
+                0.862,
+                0.685
               ]
             }
           ]
@@ -2355,7 +2384,7 @@
       ],
       "face_candidates": [
         {
-          "face_id": "face_11",
+          "face_id": "face_12",
           "similarity": 0.893,
           "bbox": [
             0.36,
@@ -2417,10 +2446,10 @@
           "items": [
             {
               "text": "夏氏靠陆氏撑腰",
-              "score": 0.997,
+              "score": 0.998,
               "box": [
                 0.264,
-                0.642,
+                0.639,
                 0.733,
                 0.686
               ]
@@ -2473,12 +2502,12 @@
           "items": [
             {
               "text": "免得人心浮动",
-              "score": 0.998,
+              "score": 0.999,
               "box": [
-                0.294,
-                0.642,
-                0.7,
-                0.684
+                0.299,
+                0.64,
+                0.701,
+                0.685
               ]
             }
           ]
@@ -2486,7 +2515,7 @@
       ],
       "face_candidates": [
         {
-          "face_id": "face_11",
+          "face_id": "face_12",
           "similarity": 0.902,
           "bbox": [
             0.415,
@@ -2542,9 +2571,9 @@
               "text": "也是对明瑶的一种考验吧",
               "score": 0.998,
               "box": [
-                0.139,
-                0.645,
-                0.861,
+                0.138,
+                0.644,
+                0.864,
                 0.683
               ]
             }
@@ -2611,12 +2640,12 @@
           "items": [
             {
               "text": "明瑶她不懂事",
-              "score": 0.993,
+              "score": 0.997,
               "box": [
                 0.294,
-                0.642,
-                0.7,
-                0.684
+                0.639,
+                0.699,
+                0.686
               ]
             }
           ]
@@ -2624,7 +2653,7 @@
       ],
       "face_candidates": [
         {
-          "face_id": "face_11",
+          "face_id": "face_12",
           "similarity": 0.839,
           "bbox": [
             0.444,
@@ -2642,10 +2671,10 @@
         "emotion": "disgusted",
         "action": "speak with raised eyebrow"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2676,9 +2705,9 @@
               "text": "不知道你的好",
               "score": 0.998,
               "box": [
-                0.297,
-                0.644,
-                0.7,
+                0.299,
+                0.642,
+                0.699,
                 0.686
               ]
             }
@@ -2705,10 +2734,10 @@
         "emotion": "neutral",
         "action": "standing still"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2730,12 +2759,12 @@
           "items": [
             {
               "text": "我作为当爸的",
-              "score": 0.999,
+              "score": 0.998,
               "box": [
-                0.297,
-                0.642,
-                0.7,
-                0.686
+                0.301,
+                0.643,
+                0.696,
+                0.683
               ]
             }
           ]
@@ -2743,7 +2772,7 @@
       ],
       "face_candidates": [
         {
-          "face_id": "face_11",
+          "face_id": "face_12",
           "similarity": 0.932,
           "bbox": [
             0.404,
@@ -2753,7 +2782,7 @@
           ]
         }
       ],
-      "face_id": "face_11",
+      "face_id": "face_12",
       "frame_time": 94.5,
       "qwen_screen_text": [],
       "scene": {
@@ -2761,10 +2790,10 @@
         "emotion": "serious",
         "action": "speaking with hand on chest"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2786,12 +2815,12 @@
           "items": [
             {
               "text": "真的很感激你啊",
-              "score": 0.998,
+              "score": 0.999,
               "box": [
                 0.264,
-                0.642,
-                0.733,
-                0.684
+                0.639,
+                0.731,
+                0.686
               ]
             }
           ]
@@ -2806,10 +2835,10 @@
         "emotion": "grateful",
         "action": "hand on shoulder"
       },
-      "speaker_face_id": "face_11",
-      "character_id": "face_11",
-      "speaker_label": "夏坤山",
-      "character_label": "夏坤山",
+      "speaker_face_id": "face_12",
+      "character_id": "face_12",
+      "speaker_label": "夏坤山 / 夏明瑶父亲",
+      "character_label": "夏坤山 / 夏明瑶父亲",
       "character_confidence": "high"
     },
     {
@@ -2831,11 +2860,11 @@
           "items": [
             {
               "text": "不用",
-              "score": 0.999,
+              "score": 1.0,
               "box": [
-                0.422,
-                0.641,
-                0.575,
+                0.42,
+                0.637,
+                0.573,
                 0.689
               ]
             }
@@ -2898,12 +2927,12 @@
           "items": [
             {
               "text": "我车钥匙落在餐厅了",
-              "score": 0.996,
+              "score": 0.999,
               "box": [
                 0.2,
                 0.642,
-                0.792,
-                0.684
+                0.79,
+                0.685
               ]
             }
           ]
@@ -2956,9 +2985,9 @@
               "text": "我回去拿一下",
               "score": 0.999,
               "box": [
-                0.297,
+                0.299,
                 0.642,
-                0.703,
+                0.701,
                 0.686
               ]
             }
@@ -3001,7 +3030,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_1": 0.772
+          "face_1": 0.762
         }
       },
       {
@@ -3015,7 +3044,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_2": 0.0543
+          "face_2": 0.0534
         }
       },
       {
@@ -3023,7 +3052,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_2": 0.0634
+          "face_2": 0.0628
         }
       },
       {
@@ -3031,7 +3060,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_2": 0.0073
+          "face_2": 0.0074
         }
       },
       {
@@ -3065,7 +3094,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_4": 0.3711
+          "face_4": 0.3069
         }
       },
       {
@@ -3073,7 +3102,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_1": 0.0156
+          "face_1": 0.0167
         }
       },
       {
@@ -3081,7 +3110,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_1": 0.004
+          "face_1": 0.0039
         }
       },
       {
@@ -3089,7 +3118,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_1": 0.013
+          "face_1": 0.0122
         }
       },
       {
@@ -3105,7 +3134,7 @@
         "speaker_id": "speaker_2",
         "face_id": null,
         "scores": {
-          "face_2": 0.6933
+          "face_2": 0.6778
         }
       },
       {
@@ -3113,7 +3142,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.8992
+          "face_1": 0.898
         }
       },
       {
@@ -3121,7 +3150,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.886
+          "face_1": 0.8768
         }
       },
       {
@@ -3129,7 +3158,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_1": 0.7995
+          "face_1": 0.7994
         }
       },
       {
@@ -3137,7 +3166,7 @@
         "speaker_id": "speaker_2",
         "face_id": null,
         "scores": {
-          "face_2": 0.7665
+          "face_2": 0.7667
         }
       },
       {
@@ -3145,7 +3174,7 @@
         "speaker_id": "speaker_2",
         "face_id": "face_2",
         "scores": {
-          "face_2": 0.9349
+          "face_2": 0.9319
         }
       },
       {
@@ -3153,7 +3182,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.8695
+          "face_1": 0.8631
         }
       },
       {
@@ -3161,7 +3190,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.9646
+          "face_1": 0.964
         }
       },
       {
@@ -3169,7 +3198,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.9136
+          "face_1": 0.9153
         }
       },
       {
@@ -3177,7 +3206,7 @@
         "speaker_id": "speaker_2",
         "face_id": null,
         "scores": {
-          "face_2": 0.3778
+          "face_2": 0.3745
         }
       },
       {
@@ -3185,7 +3214,7 @@
         "speaker_id": "speaker_2",
         "face_id": null,
         "scores": {
-          "face_1": 0.0049
+          "face_1": 0.0048
         }
       },
       {
@@ -3209,7 +3238,7 @@
         "speaker_id": "speaker_2",
         "face_id": "face_2",
         "scores": {
-          "face_2": 0.9703
+          "face_2": 0.9727
         }
       },
       {
@@ -3217,7 +3246,7 @@
         "speaker_id": "speaker_2",
         "face_id": "face_2",
         "scores": {
-          "face_2": 0.903
+          "face_2": 0.9111
         }
       },
       {
@@ -3225,15 +3254,15 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.8466
+          "face_1": 0.8579
         }
       },
       {
         "time": 63.0,
         "speaker_id": "speaker_3",
-        "face_id": "face_11",
+        "face_id": "face_12",
         "scores": {
-          "face_11": 0.8139
+          "face_12": 0.8147
         }
       },
       {
@@ -3241,7 +3270,7 @@
         "speaker_id": "speaker_3",
         "face_id": null,
         "scores": {
-          "face_1": 0.0199
+          "face_1": 0.02
         }
       },
       {
@@ -3249,15 +3278,15 @@
         "speaker_id": "speaker_3",
         "face_id": null,
         "scores": {
-          "face_1": 0.0072
+          "face_1": 0.0071
         }
       },
       {
         "time": 65.5,
         "speaker_id": "speaker_3",
-        "face_id": "face_11",
+        "face_id": "face_12",
         "scores": {
-          "face_11": 0.8717
+          "face_12": 0.8688
         }
       },
       {
@@ -3265,7 +3294,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_1": 0.7296
+          "face_1": 0.7257
         }
       },
       {
@@ -3273,31 +3302,31 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_1": 0.5235
+          "face_1": 0.5292
         }
       },
       {
         "time": 70.0,
         "speaker_id": "speaker_3",
-        "face_id": "face_11",
+        "face_id": "face_12",
         "scores": {
-          "face_11": 0.9432
+          "face_12": 0.9455
         }
       },
       {
         "time": 70.5,
         "speaker_id": "speaker_3",
-        "face_id": "face_11",
+        "face_id": "face_12",
         "scores": {
-          "face_11": 0.924
+          "face_12": 0.9233
         }
       },
       {
         "time": 72.0,
         "speaker_id": "speaker_3",
-        "face_id": "face_11",
+        "face_id": "face_12",
         "scores": {
-          "face_11": 0.9202
+          "face_12": 0.9178
         }
       },
       {
@@ -3305,7 +3334,7 @@
         "speaker_id": "speaker_3",
         "face_id": null,
         "scores": {
-          "face_1": 0.0054
+          "face_1": 0.0053
         }
       },
       {
@@ -3313,7 +3342,7 @@
         "speaker_id": "speaker_3",
         "face_id": null,
         "scores": {
-          "face_1": 0.0044
+          "face_1": 0.0045
         }
       },
       {
@@ -3333,9 +3362,9 @@
       {
         "time": 77.0,
         "speaker_id": "speaker_3",
-        "face_id": "face_11",
+        "face_id": "face_12",
         "scores": {
-          "face_11": 0.9664
+          "face_12": 0.9667
         }
       },
       {
@@ -3343,7 +3372,7 @@
         "speaker_id": "speaker_3",
         "face_id": null,
         "scores": {
-          "face_1": 0.0083
+          "face_1": 0.0081
         }
       },
       {
@@ -3367,8 +3396,8 @@
         "speaker_id": "speaker_3",
         "face_id": null,
         "scores": {
-          "face_1": 0.0044,
-          "face_12": 0.7802
+          "face_1": 0.0043,
+          "face_13": 0.7863
         }
       },
       {
@@ -3376,7 +3405,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.9095
+          "face_1": 0.9109
         }
       },
       {
@@ -3384,7 +3413,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_11": 0.0463
+          "face_12": 0.0518
         }
       },
       {
@@ -3392,7 +3421,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_11": 0.0093
+          "face_12": 0.0095
         }
       },
       {
@@ -3400,7 +3429,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_1": 0.7378
+          "face_1": 0.7337
         }
       },
       {
@@ -3408,7 +3437,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.8517
+          "face_1": 0.8492
         }
       },
       {
@@ -3416,7 +3445,7 @@
         "speaker_id": "speaker_1",
         "face_id": null,
         "scores": {
-          "face_11": 0.0058
+          "face_12": 0.0058
         }
       },
       {
@@ -3424,7 +3453,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.9383
+          "face_1": 0.9331
         }
       },
       {
@@ -3438,7 +3467,7 @@
         "speaker_id": "speaker_3",
         "face_id": null,
         "scores": {
-          "face_11": 0.7379
+          "face_12": 0.7336
         }
       },
       {
@@ -3458,9 +3487,9 @@
       {
         "time": 94.5,
         "speaker_id": "speaker_3",
-        "face_id": "face_11",
+        "face_id": "face_12",
         "scores": {
-          "face_11": 0.8576
+          "face_12": 0.8595
         }
       },
       {
@@ -3468,7 +3497,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.8201
+          "face_1": 0.8184
         }
       },
       {
@@ -3482,7 +3511,7 @@
         "speaker_id": "speaker_1",
         "face_id": "face_1",
         "scores": {
-          "face_1": 0.8822
+          "face_1": 0.8957
         }
       }
     ]
@@ -3570,6 +3599,7 @@
         44.5,
         49.5,
         50.0,
+        108.5,
         116.0,
         120.0,
         122.0
@@ -3619,6 +3649,11 @@
     },
     "face_11": {
       "times": [
+        61.0
+      ]
+    },
+    "face_12": {
+      "times": [
         62.5,
         63.0,
         65.5,
@@ -3637,17 +3672,22 @@
         104.0
       ]
     },
-    "face_12": {
+    "face_13": {
       "times": [
         82.0
       ]
     },
-    "face_13": {
+    "face_14": {
+      "times": [
+        108.5
+      ]
+    },
+    "face_15": {
       "times": [
         114.0
       ]
     },
-    "face_14": {
+    "face_16": {
       "times": [
         120.0,
         122.0
@@ -3691,8 +3731,8 @@
     },
     {
       "time": 20.5,
-      "end_time": 22.0,
-      "kind": "time",
+      "end_time": 21.0,
+      "kind": "narration",
       "text": "二十分钟前"
     },
     {
@@ -3700,10 +3740,17 @@
       "end_time": 63.5,
       "kind": "character",
       "text": "夏坤山",
-      "face_id": "face_11"
+      "face_id": "face_12"
+    },
+    {
+      "time": 62.5,
+      "end_time": 63.5,
+      "kind": "character",
+      "text": "夏明瑶父亲",
+      "face_id": "face_12"
     }
   ],
-  "visual_frames": 46,
+  "visual_frames": 47,
   "visual_sampling": "dialogue midpoints, upper-card frames, and frames every two seconds",
   "visual_parse_errors": [],
   "speaker_character_map": {
@@ -3724,11 +3771,11 @@
       }
     },
     "speaker_3": {
-      "character_id": "face_11",
+      "character_id": "face_12",
       "confidence": "high",
       "observations": 7,
       "candidates": {
-        "face_11": 7
+        "face_12": 7
       }
     }
   },
@@ -3856,6 +3903,7 @@
         44.5,
         49.5,
         50.0,
+        108.5,
         116.0,
         120.0,
         122.0
@@ -3933,6 +3981,14 @@
       "screen_labels": []
     },
     "face_11": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        61.0
+      ],
+      "screen_labels": []
+    },
+    "face_12": {
       "segment_ids": [
         22,
         23,
@@ -3969,11 +4025,12 @@
         104.0
       ],
       "screen_labels": [
-        "夏坤山"
+        "夏坤山",
+        "夏明瑶父亲"
       ],
-      "display_name": "夏坤山"
+      "display_name": "夏坤山 / 夏明瑶父亲"
     },
-    "face_12": {
+    "face_13": {
       "segment_ids": [],
       "count": 0,
       "times": [
@@ -3981,7 +4038,15 @@
       ],
       "screen_labels": []
     },
-    "face_13": {
+    "face_14": {
+      "segment_ids": [],
+      "count": 0,
+      "times": [
+        108.5
+      ],
+      "screen_labels": []
+    },
+    "face_15": {
       "segment_ids": [],
       "count": 0,
       "times": [
@@ -3989,7 +4054,7 @@
       ],
       "screen_labels": []
     },
-    "face_14": {
+    "face_16": {
       "segment_ids": [],
       "count": 0,
       "times": [
@@ -4001,31 +4066,31 @@
   },
   "review_assets": {
     "perception_review.srt": {
-      "id": 924360353,
+      "id": 924428461,
       "name": "perception_review.srt",
-      "size": 12476,
-      "digest": "sha256:214c16846b4921bcb02fcd0c0c7b3f8bfcaccb6aa337a233306bcec872b9c7ce",
+      "size": 12834,
+      "digest": "sha256:d83dd4ee6eefa193b3c5e218fb81de10a1bf95da3965b4ba487edd33e07f343c",
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/perception_review.srt"
     },
     "perception_review.vtt": {
-      "id": 924360425,
+      "id": 924428558,
       "name": "perception_review.vtt",
-      "size": 12483,
-      "digest": "sha256:2eb40d9b4df983059867f93a32043ab734604cfc20610cfd322b87ba10576d9a",
+      "size": 12841,
+      "digest": "sha256:13dfcc39d9cc84f5b60072f9988a5a060672bc07c0bec7ff7290b755da88762f",
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/perception_review.vtt"
     },
     "perception_text.srt": {
-      "id": 924360532,
+      "id": 924428645,
       "name": "perception_text.srt",
-      "size": 412,
-      "digest": "sha256:f484c9c293d328ee6d582504d6cc6c1d5982c452d178515829cc2940d27cbbf7",
+      "size": 478,
+      "digest": "sha256:b8012761a1d6dc5286f1c6d1be00fc928137f57066eba1428576bad5e69e0e3f",
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/perception_text.srt"
     },
     "character_map.json": {
-      "id": 924360648,
+      "id": 924428712,
       "name": "character_map.json",
-      "size": 3471,
-      "digest": "sha256:ebf69d86be376a7b69bcf002027292bc349c7e33ed3e0cb638662fb7a2956a19",
+      "size": 3760,
+      "digest": "sha256:38abae41dfd8d1a9aaf11337c9011aae906d2f5a96a59ae03ec84e6c2a2c1759",
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/character_map.json"
     }
   },
@@ -4039,10 +4104,10 @@
     "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/source.mp4"
   },
   "background": {
-    "id": 924359839,
+    "id": 924427892,
     "name": "no_vocals.wav",
     "size": 21620804,
-    "digest": "sha256:9f8101d93d0e8c620373f13606d03bc7d0c6e6d4ffcfe912cd111da1ca2d9a53",
+    "digest": "sha256:81f309c777d78184eff9824113c594d5fb120d1faaeaa453bdacecb6c79f14e9",
     "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/no_vocals.wav"
   }
 }
