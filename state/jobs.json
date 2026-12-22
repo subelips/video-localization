@@ -259,10 +259,10 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-22T21:40:00.209212+00:00",
+    "updated_at": "2026-12-22T21:41:51.286737+00:00",
     "attempt": "8ff5922fc9334d8e9115a91aeceac07b",
     "error": null,
-    "kernel": null,
+    "kernel": "maithanhtu/dub-perception-8ff5922fc933/1",
     "pending_event": null,
     "raw_script": "state/drive-perception-torchreuse-v2-20261214/perception.json",
     "input_dataset": "maithanhtu/dub-input-8ff5922fc9334d8e9115a91aeceac07b"
