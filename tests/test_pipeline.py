@@ -841,3 +841,42 @@ def test_perception_cache_hit_skips_prefetch_and_keeps_slug(tmp_path, monkeypatc
     assert not any("huggingface-hub" in " ".join(cmd) for cmd in commands)
     assert sum(cmd[:4] == ["/usr/bin/uv", "python", "install", "3.11"] for cmd in commands) == 1
 
+
+def test_submit_retries_429_and_replace_recovers_deleted_kernel(monkeypatch):
+    from requests.exceptions import HTTPError
+
+    jobs = Jobs(MemoryHub(), "retry-429-test")
+    jobs.create({"id": 9}, stop_after_perception=True)
+    attempt = jobs.reserve("perception")
+    base = "owner/dub-perception-" + attempt[:12]
+    row = jobs.patch(
+        attempt,
+        ["SUBMITTED"],
+        kernel=base + "/1",
+        input_dataset="owner/input",
+        replacing_queued=True,
+    )
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+
+    sleeps, pushes = [], []
+    def fake_push(*args, **kwargs):
+        pushes.append(1)
+        if len(pushes) == 1:
+            resp = SimpleNamespace(status_code=429, headers={"Retry-After": "2"})
+            raise HTTPError("429 Too Many Requests", response=resp)
+        return SimpleNamespace(error=None, version_number=1)
+
+    def missing_status(version):
+        raise ValueError(f"Cannot access kernel {version}: kernels.get 403")
+
+    api = SimpleNamespace(kernels_status=missing_status, kernels_push=fake_push)
+    monkeypatch.setattr(orchestrate.time, "sleep", sleeps.append)
+
+    new = orchestrate.replace_queued(jobs, api, "perception", attempt, row)
+    assert new == f"{base}-r1/1"
+    assert len(pushes) == 2
+    assert sleeps == [15]
+    assert jobs.get()["replacing_queued"] is False
+    assert jobs.get()["submission"] == 1
+
+

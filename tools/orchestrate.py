@@ -87,6 +87,30 @@ def route(jobs, event):
     return None
 
 
+def _missing_kernel(exc):
+    if isinstance(exc, HTTPError) and exc.response is not None and exc.response.status_code == 404:
+        return True
+    return isinstance(exc, ValueError) and "Cannot access kernel" in str(exc) and "kernels.get" in str(exc)
+
+
+def _retry_kaggle(action, label):
+    for retry in range(5):
+        try:
+            return action()
+        except HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else None
+            if status not in (429, 500, 502, 503, 504) or retry == 4:
+                raise
+            header = exc.response.headers.get("Retry-After") if exc.response.headers else None
+            try:
+                retry_after = int(header) if header else 0
+            except ValueError:
+                retry_after = 0
+            delay = max(retry_after, min(60, 15 * (2 ** retry)))
+            print(f"Kaggle {label} returned HTTP {status}; retrying in {delay}s", flush=True)
+            time.sleep(delay)
+
+
 def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
     config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt, "DUB_INPUT_DATASET": dataset}
     if task == "perception":
@@ -105,7 +129,7 @@ def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
         config.update({k: os.environ[k] for k in settings if os.getenv(k)})
     with tempfile.TemporaryDirectory() as tmp:
         slug = render(task, Path(tmp), config=config, submission=submission)
-        result = api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000")
+        result = _retry_kaggle(lambda: api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000"), "push")
         if not result or result.error or not result.version_number:
             raise RuntimeError(f"Kaggle submit failed: {getattr(result, 'error', '')}")
     return f"{slug}/{result.version_number}"
@@ -129,11 +153,7 @@ def replace_queued(jobs, api, task, attempt, row):
         try:
             api.kernels_status(next_version)
         except (HTTPError, ValueError) as exc:
-            missing = isinstance(exc, HTTPError) and exc.response.status_code == 404
-            # Kaggle's SDK maps a private, not-yet-created kernel to this 403 ValueError.
-            missing |= isinstance(exc, ValueError) and "Cannot access kernel" in str(exc) \
-                and "kernels.get" in str(exc)
-            if not missing:
+            if not _missing_kernel(exc):
                 raise
         else:
             jobs.patch(attempt, ["SUBMITTED"], kernel=next_version, submission=revision+1, replacing_queued=False)
@@ -143,9 +163,9 @@ def replace_queued(jobs, api, task, attempt, row):
         if api.kernels_status(row["kernel"]).status.name != "QUEUED":
             jobs.patch(attempt, ["SUBMITTED"], replacing_queued=False)
             return row["kernel"]
-        api.kernels_delete(slug, no_confirm=True)
-    except HTTPError as exc:
-        if exc.response.status_code != 404:
+        _retry_kaggle(lambda: api.kernels_delete(slug, no_confirm=True), f"delete {slug}")
+    except (HTTPError, ValueError) as exc:
+        if not _missing_kernel(exc):
             raise
     new = submit_notebook(jobs, api, task, attempt, row["input_dataset"], revision + 1)
     jobs.patch(attempt, ["SUBMITTED"], kernel=new, submission=revision+1, replacing_queued=False)
