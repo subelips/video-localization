@@ -939,15 +939,17 @@ def test_remove_dialogue_subtitles_drops_lower_subtitle_character_leak():
 
     items = [
         {"kind": "character", "text": "夏坤山", "face_id": "face_11"},
+        {"kind": "character", "text": "夏明瑶父亲", "face_id": "face_11"},
         {"kind": "character", "text": "炎辰", "face_id": "face_11"},
     ]
     ocr_frames = [
         {"items": [
             {"text": "夏坤山", "score": 0.99, "box": [0.1, 0.25, 0.3, 0.32]},
+            {"text": "夏明瑶父亲", "score": 0.99, "box": [0.26, 0.41, 0.31, 0.61]},
             {"text": "炎辰", "score": 0.99, "box": [0.4, 0.64, 0.6, 0.68]},
         ]}
     ]
-    assert remove_dialogue_subtitles(items, ocr_frames, near_speech=True) == [items[0]]
+    assert remove_dialogue_subtitles(items, ocr_frames, near_speech=True) == items[:2]
 
 
 def test_ask_vision_scene_only_returns_emotion_and_action(tmp_path):
@@ -1033,7 +1035,7 @@ def test_license_and_remove_dialogue_subtitles_filter_metadata():
     assert remove_dialogue_subtitles(english_leak, [], near_speech=False, lang="zh") == [english_leak[1]]
 
 
-def test_ask_vision_card_mode_uses_768px_and_180_tokens(tmp_path):
+def test_ask_vision_card_mode_uses_672px_and_160_tokens(tmp_path):
     from PIL import Image
     from perception import run_perception
 
@@ -1050,8 +1052,8 @@ def test_ask_vision_card_mode_uses_768px_and_180_tokens(tmp_path):
     fake_model = SimpleNamespace(ask_batch=ask_batch)
     run_perception._ask_vision([img], {img: []}, fake_model, scene_only=False)
     assert seen["system"] == run_perception.VISION_PROMPT
-    assert seen["tokens"] == 180
-    assert max(seen["image_size"]) == 768
+    assert seen["tokens"] == 160
+    assert max(seen["image_size"]) == 672
 
 
 def test_prepare_perception_skips_noexec_shm(tmp_path, monkeypatch):

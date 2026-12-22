@@ -33,11 +33,14 @@ def match_frame(vectors, tracks, threshold):
     return result
 
 
-def lock_faces(samples):
-    from pathlib import Path
+def extract_features(samples, existing=None):
     import cv2
     from huggingface_hub import hf_hub_download
 
+    out = dict(existing) if existing else {}
+    missing = [path for path in sorted(samples) if path not in out]
+    if not missing:
+        return out
     detector_path = hf_hub_download("opencv/face_detection_yunet", "face_detection_yunet_2023mar.onnx",
                                     revision="3cc26e7f1014a5ee5d74a42acee58bafc9d0a310")
     encoder_path = hf_hub_download("opencv/face_recognition_sface", "face_recognition_sface_2021dec.onnx",
@@ -45,17 +48,27 @@ def lock_faces(samples):
     cv2.setNumThreads(2)
     detector = cv2.FaceDetectorYN.create(detector_path, "", (320, 320), 0.85)
     encoder = cv2.FaceRecognizerSF.create(encoder_path, "")
-    threshold = float(os.getenv("FACE_SIMILARITY") or 0.45)
-    if not 0 < threshold < 1:
-        raise ValueError("FACE_SIMILARITY must be between zero and one")
-    tracks, seen = [], {}
-    for path in sorted(samples):
+    for path in missing:
         frame = cv2.imread(str(path))
         height, width = frame.shape[:2]
         detector.setInputSize((width, height))
         _, detected = detector.detect(frame)
         faces = [] if detected is None else detected
         vectors = [encoder.feature(encoder.alignCrop(frame, face)).flatten() for face in faces]
+        out[path] = (width, height, faces, vectors)
+    return out
+
+
+def lock_faces(samples, precomputed=None):
+    from pathlib import Path
+
+    threshold = float(os.getenv("FACE_SIMILARITY") or 0.45)
+    if not 0 < threshold < 1:
+        raise ValueError("FACE_SIMILARITY must be between zero and one")
+    features = extract_features(samples, precomputed)
+    tracks, seen = [], {}
+    for path in sorted(samples):
+        width, height, faces, vectors = features[path]
         candidates = []
         stamp = int(Path(path).stem) / 2
         for face, (idx, score) in zip(faces, match_frame(vectors, tracks, threshold), strict=True):
@@ -66,3 +79,6 @@ def lock_faces(samples):
                                         round((x+w)/width, 3), round((y+h)/height, 3)]})
         seen[path] = candidates
     return seen, {f"face_{i+1}": {"times": track["times"]} for i, track in enumerate(tracks)}
+
+
+_DEFAULT_LOCK_FACES = lock_faces

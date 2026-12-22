@@ -248,14 +248,19 @@ def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts
     is_cjk_lang = str(lang or "").lower().startswith(("zh", "ja", "ko"))
     captions = [normalize(item.get("text", "")) for frame in ocr_frames
                 for item in frame.get("items", []) if item.get("text")]
+    def _is_dialogue_box(box):
+        x1, y1, x2, y2 = box
+        w, h = max(0.001, x2 - x1), max(0.0, y2 - y1)
+        return y1 >= 0.53 and (y1 + y2) / 2 >= 0.56 and h <= 1.5 * w
+
     lower_captions = [
         norm for frame in ocr_frames for item in frame.get("items", [])
-        if item.get("text") and item.get("box") and (item["box"][1] + item["box"][3]) / 2 >= 0.50
+        if item.get("text") and item.get("box") and _is_dialogue_box(item["box"])
         and (norm := normalize(item["text"]))
     ]
     upper_captions = [
         norm for frame in ocr_frames for item in frame.get("items", [])
-        if item.get("text") and item.get("box") and (item["box"][1] + item["box"][3]) / 2 < 0.50
+        if item.get("text") and item.get("box") and not _is_dialogue_box(item["box"])
         and (norm := normalize(item["text"]))
     ]
     kept = []
@@ -356,7 +361,7 @@ def _ask_vision(paths, detections, model, *, scene_only=False):
         size, tokens, system = (384, 384), 36, SCENE_PROMPT
     else:
         batch = min(8, int(os.getenv("PERCEPTION_VLM_BATCH") or 8))
-        size, tokens, system = (768, 768), 180, VISION_PROMPT
+        size, tokens, system = (672, 672), 160, VISION_PROMPT
     if batch < 1:
         raise ValueError("PERCEPTION_VLM_BATCH must be positive")
     results = {}
@@ -418,7 +423,7 @@ def _is_prop_board(upper_texts, is_cjk_lang):
 
 
 def analyze(video, work, checkpoint=None):
-    from perception.face_lock import lock_faces
+    from perception import face_lock
     from perception.active_speaker import observe, REVISION
     from perception.hardsub import LICENSE, _cjk, refine, subtitle_events
 
@@ -428,6 +433,7 @@ def analyze(video, work, checkpoint=None):
         with measure("media.audio_extraction"):
             extract_audio(video, audio, start, duration)
         ctx = mp.get_context("spawn")
+        pre_faces = None
         with ProcessPoolExecutor(2, mp_context=ctx) as pool, ThreadPoolExecutor(2) as loader:
             # GPU 1 loads Qwen and pre-warms PaddleOCR while CPU extracts frames and GPU 0 runs ASR/audio.
             vision = loader.submit(load_vision)
@@ -449,8 +455,15 @@ def analyze(video, work, checkpoint=None):
                     rows, lang = asr_future.result()
                     audio_task = pool.submit(audio_branch, rows, audio, work, checkpoint)
                     frames = manifest_task.result()
-                    raw_ocr = _finish_dialogue_worker(ocr_proc, ocr_out, ocr_started)
                     rows, refs, diarization = audio_task.result()
+                    if face_lock.lock_faces is face_lock._DEFAULT_LOCK_FACES:
+                        pre_samples = set(frames[::4]).union(
+                            [frames[-1]],
+                            (frames[min(len(frames) - 1, round(r["start"] + r["end"]))] for r in rows),
+                        )
+                        with measure("visual.face_precompute"):
+                            pre_faces = face_lock.extract_features(pre_samples)
+                    raw_ocr = _finish_dialogue_worker(ocr_proc, ocr_out, ocr_started)
                 finally:
                     if ocr_proc.poll() is None:
                         ocr_proc.kill()
@@ -540,7 +553,10 @@ def analyze(video, work, checkpoint=None):
             card_paths = sorted(set(card_paths))
             samples = sorted(set(paths).union(frames[::4], card_paths, [frames[-1]]))
             with measure("visual.face_lock"):
-                detections, tracks = lock_faces(samples)
+                if pre_faces is not None and face_lock.lock_faces is face_lock._DEFAULT_LOCK_FACES:
+                    detections, tracks = face_lock.lock_faces(samples, precomputed=pre_faces)
+                else:
+                    detections, tracks = face_lock.lock_faces(samples)
             non_card_dialogue = sorted({p for p in paths if p not in all_card_set})
             scene_only_paths, scene_reuse = [], {}
             prev_tick, prev_faces, prev_path = -99, None, None

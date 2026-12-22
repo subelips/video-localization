@@ -264,7 +264,7 @@ def prepare_perception(target):
                     try:
                         restore_site("perception", python, cache, env)
                         fast_check = (
-                            "import importlib.util, numpy, pathlib; "
+                            "import importlib.util, pathlib; "
                             "s = importlib.util.find_spec('torch'); "
                             "assert s and any((pathlib.Path(s.origin).parent / 'lib').glob('libtorch_cuda*.so*')); "
                             "assert all(importlib.util.find_spec(m) for m in ("
@@ -300,7 +300,7 @@ def prepare_perception(target):
                     try:
                         restore_site("paddle", paddle_python, cache, env)
                         fast_check = (
-                            "import importlib.util, numpy, pathlib; "
+                            "import importlib.util, pathlib; "
                             "s = importlib.util.find_spec('paddle'); "
                             "assert s and any(p.stat().st_size > 10_000_000 for p in pathlib.Path(s.origin).parent.rglob('libpaddle*.so*')); "
                             "assert importlib.util.find_spec('paddleocr')"
