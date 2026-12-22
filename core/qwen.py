@@ -1,5 +1,7 @@
 import json
+import os
 import re
+from pathlib import Path
 
 from .runtime import clear_gpu
 
@@ -9,6 +11,17 @@ class Qwen:
         import torch
         from transformers.models.auto.modeling_auto import AutoModelForImageTextToText
         from transformers.models.auto.processing_auto import AutoProcessor
+        os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1")
+        if isinstance(model_id, str) and "/" in model_id and not Path(model_id).exists():
+            try:
+                from huggingface_hub import snapshot_download
+                snapshot_download(
+                    model_id,
+                    allow_patterns=["*.safetensors", "*.json", "*.txt", "*.jinja", "*.model"],
+                    max_workers=8,
+                )
+            except Exception:
+                pass
         try:
             self.processor = AutoProcessor.from_pretrained(model_id)
             placement = {"device_map": "balanced", "max_memory": {0: "13GiB", 1: "13GiB"}} if split else {

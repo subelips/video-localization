@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 import venv
 from pathlib import Path
@@ -20,6 +21,9 @@ PERCEPTION_TORCH_PACKAGES = ("torch==2.8.0", "torchvision==0.23.0", "torchaudio=
 
 PADDLE_PACKAGES = (PADDLE_WHEEL, "wrapt", "paddleocr==3.3.2", "paddlex[ocr-core]==3.3.12", "numpy>=1.26,<2")
 
+_SHM_LOCK = threading.Lock()
+_SHM_PLAN = set()
+
 
 def runtime_cache_slug():
     spec = [*PERCEPTION_TORCH_PACKAGES, *PADDLE_PACKAGES,
@@ -31,13 +35,34 @@ def runtime_cache_slug():
 def restore_site(name, python, cache, env):
     # Extract only into a fresh venv. If validation fails the caller clears it.
     started = time.perf_counter()
-    site = subprocess.check_output(
+    site = Path(subprocess.check_output(
         [python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True
-    ).strip()
+    ).strip())
     zstd_flag = ["-I", "zstd -d -T0"] if shutil.which("zstd", path=env.get("PATH")) else ["--zstd"]
-    subprocess.run(["tar", "--no-same-owner", "-C", site, *zstd_flag, "-xf", cache / f"{name}.bin"],
-                   check=True, env=env)
-    print(f"TIMING bootstrap.restore_{name} seconds={time.perf_counter() - started:.3f}", flush=True)
+    archive = cache / f"{name}.bin"
+    with _SHM_LOCK:
+        use_shm = name in _SHM_PLAN
+    if use_shm and Path("/dev/shm").is_dir() and not site.is_symlink():
+        shm_dir = Path(tempfile.mkdtemp(prefix=f"dub-site-{name}-", dir="/dev/shm"))
+        try:
+            shutil.rmtree(site)
+            site.symlink_to(shm_dir)
+            subprocess.run(
+                ["tar", "--no-same-owner", "--no-same-permissions", "-C", str(shm_dir), *zstd_flag, "-xf", str(archive)],
+                check=True, env=env,
+            )
+            print(f"TIMING bootstrap.restore_{name} seconds={time.perf_counter() - started:.3f} backend=shm",
+                  flush=True)
+            return
+        except (OSError, subprocess.CalledProcessError):
+            site.unlink(missing_ok=True)
+            shutil.rmtree(shm_dir, ignore_errors=True)
+            site.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        ["tar", "--no-same-owner", "--no-same-permissions", "-C", str(site), *zstd_flag, "-xf", str(archive)],
+        check=True, env=env,
+    )
+    print(f"TIMING bootstrap.restore_{name} seconds={time.perf_counter() - started:.3f} backend=disk", flush=True)
 
 
 def create_runtime(target):
@@ -125,6 +150,19 @@ def prepare_perception(target):
         archive = next(mounted, None)
         if archive and (archive.parent / "paddle.bin").is_file():
             cache = archive.parent
+    with _SHM_LOCK:
+        _SHM_PLAN.clear()
+        if cache and Path("/dev/shm").is_dir():
+            free = shutil.disk_usage("/dev/shm").free
+            headroom = 3 * 1024**3
+            used = 0
+            for name in ("paddle", "perception"):
+                bin_path = cache / f"{name}.bin"
+                if bin_path.is_file():
+                    need = int(bin_path.stat().st_size * 3.5)
+                    if free - used >= need + headroom:
+                        _SHM_PLAN.add(name)
+                        used += need
     system_torch = None if cache else torch_runtime_info(sys.executable, perception=True)
     reuse_system_torch = can_reuse_perception_torch(system_torch)
     if system_torch:
@@ -223,11 +261,21 @@ def prepare_perception(target):
                 if cache:
                     try:
                         restore_site("perception", python, cache, env)
-                        subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
+                        fast_check = (
+                            "import importlib.util as u; "
+                            "assert all(u.find_spec(m) for m in ("
+                            "'torch','torchaudio','torchvision','transformers',"
+                            "'pyannote.audio','faster_whisper','ctranslate2','demucs'))"
+                        )
+                        subprocess.run([python, "-c", fast_check], check=True, env={**env, "MPLBACKEND": "Agg"})
                         print("Perception runtime ready from cached site-packages", flush=True)
                         return
                     except (OSError, subprocess.CalledProcessError):
                         print("Cached perception failed validation, installing isolated runtime", flush=True)
+                        site_link = target / "lib/python3.11/site-packages"
+                        if site_link.is_symlink():
+                            shutil.rmtree(site_link.resolve(), ignore_errors=True)
+                            site_link.unlink(missing_ok=True)
                         run("venv", "--clear", "--managed-python", "--python", "3.11", target)
                 run("pip", "install", "--python", python, *PERCEPTION_TORCH_PACKAGES, *requirements)
                 subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
@@ -248,11 +296,19 @@ def prepare_perception(target):
                 if cache:
                     try:
                         restore_site("paddle", paddle_python, cache, env)
-                        subprocess.run(check, check=True)
+                        fast_check = (
+                            "import importlib.util as u; "
+                            "assert all(u.find_spec(m) for m in ('paddle','paddleocr','paddlex','cv2'))"
+                        )
+                        subprocess.run([paddle_python, "-c", fast_check], check=True)
                         print("Paddle runtime ready from cached site-packages", flush=True)
                         return
                     except (OSError, subprocess.CalledProcessError):
                         print("Cached Paddle failed validation, installing isolated runtime", flush=True)
+                        site_link = paddle / "lib/python3.11/site-packages"
+                        if site_link.is_symlink():
+                            shutil.rmtree(site_link.resolve(), ignore_errors=True)
+                            site_link.unlink(missing_ok=True)
                         run("venv", "--clear", "--managed-python", "--python", "3.11", paddle)
                 # The official cu126 wheel declares the matching NVIDIA shared libraries.
                 wheel = PADDLE_WHEEL

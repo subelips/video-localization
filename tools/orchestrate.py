@@ -193,10 +193,15 @@ def kernel_failure(log):
     return "\n".join(dict.fromkeys(causes))[:1600] or log[-1600:]
 
 
+QUEUED_POLL_SECONDS = 15
+QUEUED_REROLL_POLLS = 72
+
+
 def wait_kernel(jobs, api, version, task, attempt):
     spec = TASKS[task]
     terminal = {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}
     errors = 0
+    queued_polls = 0
     while True:
         row = jobs.get()
         if row.get("attempt") != attempt:
@@ -209,6 +214,7 @@ def wait_kernel(jobs, api, version, task, attempt):
         if row["status"] == "FAILED":
             raise RuntimeError(row.get("error") or f"Lỗi khi {spec.activity}")
         if row.get("replacing_queued"):
+            queued_polls = 0
             version = replace_queued(jobs, api, task, attempt, row)
             continue
         try:
@@ -224,10 +230,18 @@ def wait_kernel(jobs, api, version, task, attempt):
         state = status.status.name
         print(f"Kaggle {version}: {state}", flush=True)
         if state == "QUEUED" and row["status"] == "SUBMITTED" and row.get("input_dataset"):
-            if row.get("submission", 0) >= 3:
-                time.sleep(20)
+            if row.get("submission", 0) < 3:
+                queued_polls = 0
+                version = replace_queued(jobs, api, task, attempt, row)
+                continue
+            queued_polls += 1
+            if queued_polls < QUEUED_REROLL_POLLS:
+                time.sleep(QUEUED_POLL_SECONDS)
+                continue
+            queued_polls = 0
             version = replace_queued(jobs, api, task, attempt, row)
             continue
+        queued_polls = 0
         if state in {"RUNNING", "COMPLETE"} and row["status"] == "SUBMITTED":
             if jobs.start(task, attempt):
                 notify(f"{jobs.id} · Đang {spec.activity}")

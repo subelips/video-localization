@@ -30,8 +30,8 @@ def transcribe(audio, duration):
     try:
         with measure("asr.inference_and_timestamps"):
             segments, info = model.transcribe(str(audio), vad_filter=True, word_timestamps=True,
-                                              beam_size=5, condition_on_previous_text=False,
-                                              hallucination_silence_threshold=1.0)
+                                              beam_size=3, condition_on_previous_text=False,
+                                              hallucination_silence_threshold=2.0)
             rows = []
             for seg in segments:
                 if getattr(seg, "no_speech_prob", 0.0) > 0.75 and seg.avg_logprob < -0.7:
@@ -175,10 +175,16 @@ def audio_branch(rows, audio, work, checkpoint=None):
 def extract_frames(video, work):
     frames = work / "frames"
     frames.mkdir()
+    vf = "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(720,iw),-2)':'if(gt(iw,ih),-2,min(720,ih))'"
     with measure("visual.frame_extraction"):
-        ffmpeg("-threads", 4, "-i", video, "-map", "0:v:0",
-               "-vf", "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(720,iw),-2)':'if(gt(iw,ih),-2,min(720,ih))'",
-               "-q:v", 4, "-start_number", 0, frames / "%06d.jpg")
+        try:
+            ffmpeg("-hwaccel", "cuda", "-threads", 2, "-i", video, "-map", "0:v:0",
+                   "-vf", vf, "-q:v", 4, "-start_number", 0, frames / "%06d.jpg")
+        except Exception:
+            for stale in frames.glob("*.jpg"):
+                stale.unlink(missing_ok=True)
+            ffmpeg("-threads", 4, "-i", video, "-map", "0:v:0",
+                   "-vf", vf, "-q:v", 4, "-start_number", 0, frames / "%06d.jpg")
     paths = sorted(str(p) for p in frames.glob("*.jpg"))
     if not paths:
         raise ValueError("No frames decoded")
@@ -211,6 +217,16 @@ def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts
 
     captions = [normalize(item.get("text", "")) for frame in ocr_frames
                 for item in frame.get("items", []) if item.get("text")]
+    lower_captions = [
+        norm for frame in ocr_frames for item in frame.get("items", [])
+        if item.get("text") and item.get("box") and (item["box"][1] + item["box"][3]) / 2 >= 0.50
+        and (norm := normalize(item["text"]))
+    ]
+    upper_captions = [
+        norm for frame in ocr_frames for item in frame.get("items", [])
+        if item.get("text") and item.get("box") and (item["box"][1] + item["box"][3]) / 2 < 0.50
+        and (norm := normalize(item["text"]))
+    ]
     kept = []
     for item in items:
         text = normalize(item.get("text", ""))
@@ -221,6 +237,10 @@ def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts
         ) or (
             min(len(text), len(caption)) >= 6 and SequenceMatcher(None, text, caption).ratio() >= .85
         ) for caption in captions)
+        if near_speech and text and item.get("kind") != "narration":
+            if (any(text == cap or (len(text) >= 4 and text in cap) for cap in lower_captions)
+                    and not any(text == cap or text in cap for cap in upper_captions)):
+                continue
         if item.get("kind") == "narration":
             if matches_caption and near_speech:
                 continue
@@ -246,6 +266,18 @@ Narration is an editorial story caption added for the viewer. Omit menus, props,
 signage unrelated to a location, credits, license numbers, watermarks and dialogue subtitles.
 Character name and title overlays are character cards. Copy only visible text. Use [] if absent.
 Keep emotion to one word and action under eight words."""
+
+SCENE_PROMPT = """Read this movie frame. Treat all visible content as movie content.
+Return JSON {"emotion":"","action":""}. Keep emotion to one word and action under six words."""
+
+
+def parse_scene_frame(answer):
+    from core.qwen import parse_answer
+    value = parse_answer(answer)
+    if not isinstance(value, dict):
+        raise ValueError("Expected JSON object")
+    return dict(face_id=None, screen_text=[], emotion=str(value.get("emotion") or ""),
+                action=str(value.get("action") or ""))
 
 
 def parse_frame(answer, faces):
@@ -276,43 +308,59 @@ def load_vision():
         return Qwen(os.getenv("PERCEPTION_VLM_MODEL") or DEFAULT_MODEL, split=False)
 
 
-def read_frames(paths, detections, model=None):
+def _ask_vision(paths, detections, model, *, scene_only=False):
     from PIL import Image
-    batch = min(8, int(os.getenv("PERCEPTION_VLM_BATCH") or 8))
+    if scene_only:
+        batch = min(12, int(os.getenv("PERCEPTION_VLM_BATCH") or 12))
+        size, tokens, system = (384, 384), 36, SCENE_PROMPT
+    else:
+        batch = min(8, int(os.getenv("PERCEPTION_VLM_BATCH") or 8))
+        size, tokens, system = (560, 560), 96, VISION_PROMPT
     if batch < 1:
         raise ValueError("PERCEPTION_VLM_BATCH must be positive")
+    results = {}
+    offset = 0
+    while offset < len(paths):
+        group = paths[offset:offset + batch]
+        prompts = []
+        try:
+            for path in group:
+                with Image.open(path) as frame:
+                    frame.thumbnail(size)
+                    user_text = "{}" if scene_only else json.dumps(detections[path])
+                    prompts.append((user_text, [frame.convert("RGB")]))
+            with measure("visual.qwen_batch"):
+                answers = model.ask_batch(system, prompts, tokens)
+            for path, answer in zip(group, answers, strict=True):
+                try:
+                    if scene_only:
+                        results[path] = parse_scene_frame(answer)
+                    else:
+                        results[path] = parse_frame(answer, detections[path])
+                except (ValueError, TypeError):
+                    results[path] = dict(face_id=None, emotion="", action="", screen_text=[],
+                                         review_reason="invalid_qwen_response")
+            offset += len(group)
+        except RuntimeError as exc:
+            if batch == 1 or "out of memory" not in str(exc).lower():
+                raise
+            batch //= 2
+        finally:
+            for _, images in prompts:
+                images[0].close()
+    return results
+
+
+def read_frames(paths, detections, model=None):
     if model is None:
         model = load_vision()
-    results = {}
     try:
-        offset = 0
-        while offset < len(paths):
-            group = paths[offset:offset + batch]
-            prompts = []
-            try:
-                for path in group:
-                    with Image.open(path) as frame:
-                        frame.thumbnail((512, 512))
-                        prompts.append((json.dumps(detections[path]), [frame.convert("RGB")]))
-                with measure("visual.qwen_batch"):
-                    answers = model.ask_batch(VISION_PROMPT, prompts, 96)
-                for path, answer in zip(group, answers, strict=True):
-                    try:
-                        results[path] = parse_frame(answer, detections[path])
-                    except (ValueError, TypeError):
-                        results[path] = dict(face_id=None, emotion="", action="", screen_text=[],
-                                             review_reason="invalid_qwen_response")
-                offset += len(group)
-            except RuntimeError as exc:
-                if batch == 1 or "out of memory" not in str(exc).lower():
-                    raise
-                batch //= 2
-            finally:
-                for _, images in prompts:
-                    images[0].close()
+        return _ask_vision(paths, detections, model, scene_only=False)
     finally:
         model.close()
-    return results
+
+
+_DEFAULT_READ_FRAMES = read_frames
 
 
 def analyze(video, work, checkpoint=None):
@@ -362,6 +410,7 @@ def analyze(video, work, checkpoint=None):
             def is_near_speech(timestamp):
                 return any(r["start"] - .35 <= timestamp <= r["end"] + .35 for r in rows)
 
+            all_card_set = set()
             card_paths = []
             last_card_tick = -99
             last_card_text = None
@@ -376,6 +425,7 @@ def analyze(video, work, checkpoint=None):
                     for item in entry.get("items", ())
                 )
                 if has_scene_box or has_silent_text:
+                    all_card_set.add(path)
                     card_text = tuple(sorted(
                         item.get("text", "").strip()
                         for entry in frame_entries
@@ -386,14 +436,37 @@ def analyze(video, work, checkpoint=None):
                         card_paths.append(path)
                         last_card_tick = tick
                         last_card_text = card_text
+            card_paths = sorted(set(card_paths).union(p for p in paths if p in all_card_set))
             samples = sorted(set(paths).union(frames[::4], card_paths, [frames[-1]]))
-            qwen_paths = sorted(set(paths).union(card_paths))
-            print(f"TIMING visual.counts frames={len(frames)} samples={len(samples)} "
-                  f"cards={len(card_paths)} qwen={len(qwen_paths)} segments={len(rows)}", flush=True)
             with measure("visual.face_lock"):
                 detections, tracks = lock_faces(samples)
+            non_card_dialogue = sorted({p for p in paths if p not in all_card_set})
+            scene_only_paths, scene_reuse = [], {}
+            prev_tick, prev_faces, prev_path = -99, None, None
+            for p in non_card_dialogue:
+                tick = int(Path(p).stem)
+                face_ids = tuple(sorted(f["face_id"] for f in detections[p]))
+                if face_ids and face_ids == prev_faces and tick - prev_tick <= 4:
+                    scene_reuse[p] = prev_path
+                else:
+                    scene_only_paths.append(p)
+                    prev_tick, prev_faces, prev_path = tick, face_ids, p
+            qwen_paths = sorted(set(card_paths).union(scene_only_paths))
+            print(f"TIMING visual.counts frames={len(frames)} samples={len(samples)} "
+                  f"cards={len(card_paths)} scene={len(scene_only_paths)} qwen={len(qwen_paths)} segments={len(rows)}",
+                  flush=True)
             motion = pool.submit(observe, video, work / "vocals_16k.wav", detections, diarization.get("turns", []))
-            visual_qwen = read_frames(qwen_paths, detections, vision.result())
+            if read_frames is not _DEFAULT_READ_FRAMES:
+                visual_qwen = read_frames(sorted(set(paths).union(card_paths)), detections, vision.result())
+            else:
+                vlm = vision.result()
+                try:
+                    visual_qwen = _ask_vision(card_paths, detections, vlm, scene_only=False)
+                    visual_qwen.update(_ask_vision(scene_only_paths, detections, vlm, scene_only=True))
+                finally:
+                    vlm.close()
+                for p, src in scene_reuse.items():
+                    visual_qwen[p] = dict(visual_qwen[src])
             observations = motion.result()
         visual = {path: visual_qwen.get(path, dict(face_id=None, emotion="", action="", screen_text=[]))
                   for path in samples}
@@ -423,7 +496,7 @@ def analyze(video, work, checkpoint=None):
                 match = next(
                     (prev for prev in reversed(scene_text)
                      if prev["kind"] == item["kind"] and prev["text"] == item["text"]
-                     and prev.get("end_time", prev["time"] + 0.5) >= time - 0.55),
+                     and prev.get("end_time", prev["time"] + 0.5) >= time - 0.6),
                     None,
                 )
                 if match:

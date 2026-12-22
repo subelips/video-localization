@@ -887,13 +887,14 @@ def test_monitor_paces_queued_replacements_after_three_submissions(monkeypatch):
     base = f"owner/dub-perception-{attempt[:12]}"
     version = f"{base}-r3/1"
     jobs.patch(attempt, ["SUBMITTED"], kernel=version, input_dataset="owner/input", submission=3)
-    states = iter(["QUEUED", "QUEUED", "RUNNING", "COMPLETE"])
+    states = iter(["QUEUED", "QUEUED", "QUEUED", "RUNNING", "COMPLETE"])
     removed, sleeps = [], []
     api = SimpleNamespace(
         kernels_status=lambda v: SimpleNamespace(status=SimpleNamespace(name=next(states))),
         kernels_delete=lambda slug, no_confirm: removed.append(slug),
     )
     monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+    monkeypatch.setattr(orchestrate, "QUEUED_REROLL_POLLS", 2)
     monkeypatch.setattr(orchestrate, "submit_notebook", lambda *_a, **_k: f"{base}-r4/1")
     monkeypatch.setattr(orchestrate.time, "sleep", lambda seconds: sleeps.append((seconds, jobs.get()["status"])))
     monkeypatch.setattr(orchestrate, "cleanup_input", lambda *args: None)
@@ -901,7 +902,7 @@ def test_monitor_paces_queued_replacements_after_three_submissions(monkeypatch):
     monkeypatch.setattr(orchestrate, "notify", lambda *args: None)
     orchestrate.wait_kernel(jobs, api, version, "perception", attempt)
     assert removed == [f"{base}-r3"]
-    assert sleeps == [(20, "SUBMITTED"), (10, "RUNNING")]
+    assert sleeps == [(orchestrate.QUEUED_POLL_SECONDS, "SUBMITTED"), (10, "RUNNING")]
     assert jobs.get()["kernel"] == f"{base}-r4/1"
     assert jobs.get()["status"] == "PERCEPTION_COMPLETED"
 
@@ -925,3 +926,42 @@ def test_hardsub_filters_noise_and_fixes_low_support_homophones():
     assert sup2 == 0.429
 
     assert LICENSE.search("（百度）网盘高德字（2026）第412374号")
+
+
+def test_remove_dialogue_subtitles_drops_lower_subtitle_character_leak():
+    from perception.run_perception import remove_dialogue_subtitles
+
+    items = [
+        {"kind": "character", "text": "夏坤山", "face_id": "face_11"},
+        {"kind": "character", "text": "炎辰", "face_id": "face_11"},
+    ]
+    ocr_frames = [
+        {"items": [
+            {"text": "夏坤山", "score": 0.99, "box": [0.1, 0.25, 0.3, 0.32]},
+            {"text": "炎辰", "score": 0.99, "box": [0.4, 0.64, 0.6, 0.68]},
+        ]}
+    ]
+    assert remove_dialogue_subtitles(items, ocr_frames, near_speech=True) == [items[0]]
+
+
+def test_ask_vision_scene_only_returns_emotion_and_action(tmp_path):
+    from PIL import Image
+    from perception import run_perception
+
+    img = str(tmp_path / "frame.jpg")
+    Image.new("RGB", (64, 64), (10, 20, 30)).save(img)
+    seen = {}
+
+    def ask_batch(system, prompts, tokens):
+        seen["system"] = system
+        seen["tokens"] = tokens
+        seen["prompts"] = [text for text, _ in prompts]
+        return [json.dumps({"emotion": "serious", "action": "looking down"})]
+
+    fake_model = SimpleNamespace(ask_batch=ask_batch)
+    result = run_perception._ask_vision([img], {img: [{"face_id": "face_1"}]}, fake_model, scene_only=True)
+    assert seen["system"] == run_perception.SCENE_PROMPT
+    assert seen["tokens"] == 36
+    assert seen["prompts"] == ["{}"]
+    assert result[img] == {"face_id": None, "screen_text": [], "emotion": "serious", "action": "looking down"}
+
