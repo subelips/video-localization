@@ -1012,6 +1012,7 @@ def test_license_and_remove_dialogue_subtitles_filter_metadata():
 
     assert LICENSE.search("（百度）网微剧备案（2026）第12345号")
     assert LICENSE.search("百度）风微剧备字")
+    assert LICENSE.search("（百度网得剧照（2026）35412574号")
     assert not LICENSE.search("风暴逼近了")
 
     items = [
@@ -1025,13 +1026,19 @@ def test_license_and_remove_dialogue_subtitles_filter_metadata():
     kept = remove_dialogue_subtitles(items, [], near_speech=False)
     assert kept == [items[0], items[4], items[5]]
 
+    english_leak = [
+        {"kind": "narration", "text": "Three men sit at a table, engaged in conversation."},
+        {"kind": "narration", "text": "二十分钟前"},
+    ]
+    assert remove_dialogue_subtitles(english_leak, [], near_speech=False, lang="zh") == [english_leak[1]]
 
-def test_ask_vision_card_mode_uses_672px_and_160_tokens(tmp_path):
+
+def test_ask_vision_card_mode_uses_768px_and_180_tokens(tmp_path):
     from PIL import Image
     from perception import run_perception
 
     img = str(tmp_path / "card.jpg")
-    Image.new("RGB", (486, 864), (10, 20, 30)).save(img)
+    Image.new("RGB", (540, 960), (10, 20, 30)).save(img)
     seen = {}
 
     def ask_batch(system, prompts, tokens):
@@ -1043,8 +1050,8 @@ def test_ask_vision_card_mode_uses_672px_and_160_tokens(tmp_path):
     fake_model = SimpleNamespace(ask_batch=ask_batch)
     run_perception._ask_vision([img], {img: []}, fake_model, scene_only=False)
     assert seen["system"] == run_perception.VISION_PROMPT
-    assert seen["tokens"] == 160
-    assert max(seen["image_size"]) == 672
+    assert seen["tokens"] == 180
+    assert max(seen["image_size"]) == 768
 
 
 def test_prepare_perception_skips_noexec_shm(tmp_path, monkeypatch):

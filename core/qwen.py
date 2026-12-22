@@ -26,7 +26,7 @@ class Qwen:
                             model_id,
                             local_dir=shm_dir,
                             allow_patterns=["*.safetensors", "*.json", "*.txt", "*.jinja", "*.model"],
-                            max_workers=8,
+                            max_workers=4,
                         )
                     except Exception:
                         shutil.rmtree(shm_dir, ignore_errors=True)
@@ -35,7 +35,7 @@ class Qwen:
                     local_dir = snapshot_download(
                         model_id,
                         allow_patterns=["*.safetensors", "*.json", "*.txt", "*.jinja", "*.model"],
-                        max_workers=8,
+                        max_workers=4,
                     )
             except Exception:
                 if shm_dir:

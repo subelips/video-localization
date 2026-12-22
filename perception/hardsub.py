@@ -3,7 +3,12 @@ import re
 import unicodedata
 from difflib import SequenceMatcher
 
-LICENSE = re.compile(r"(?:[网风]微剧备[字案]?|网剧审[字案]?|网盘.{0,4}[字备]|备案号|许可证号?).{0,24}号?")
+LICENSE = re.compile(
+    r"(?:[网风]微剧备[字案]?|网剧审[字案]?|网盘.{0,4}[字备]|"
+    r"[（(]?\s*百度.{0,10}(?:剧|备|盘|字)|"
+    r"[（(]\s*20\d{2}\s*[）)]\s*第?\s*\d{4,10}\s*号|"
+    r"备案号|许可证号?).{0,24}号?"
+)
 HALLUCINATIONS = re.compile(
     r"字幕志愿者|字幕由.{0,12}提供|中文字幕|请不吝点赞|点赞.{0,4}订阅|订阅.{0,4}转发|打赏支持|明镜与点点|"
     r"谢谢观看|感谢观看|感谢收看|amara\.org|subtitles? by|thanks for watching",

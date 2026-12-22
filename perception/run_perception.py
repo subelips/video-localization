@@ -176,7 +176,7 @@ def audio_branch(rows, audio, work, checkpoint=None):
 def extract_frames(video, work):
     frames = work / "frames"
     frames.mkdir()
-    vf = "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(864,iw),-2)':'if(gt(iw,ih),-2,min(864,ih))'"
+    vf = "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(960,iw),-2)':'if(gt(iw,ih),-2,min(960,ih))'"
     with measure("visual.frame_extraction"):
         ffmpeg("-threads", 4, "-i", video, "-map", "0:v:0",
                "-vf", vf, "-q:v", 3, "-start_number", 0, frames / "%06d.jpg")
@@ -238,13 +238,14 @@ _DEFAULT_READ_DIALOGUE = read_dialogue
 SCREEN_KINDS = {"character", "time", "location", "narration"}
 
 
-def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts=()):
+def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts=(), lang=None):
     """Keep Qwen's scene text while excluding captions detected by PaddleOCR."""
-    from perception.hardsub import LICENSE
+    from perception.hardsub import LICENSE, _cjk
 
     def normalize(value):
         return "".join(char for char in str(value).casefold() if char.isalnum())
 
+    is_cjk_lang = str(lang or "").lower().startswith(("zh", "ja", "ko"))
     captions = [normalize(item.get("text", "")) for frame in ocr_frames
                 for item in frame.get("items", []) if item.get("text")]
     lower_captions = [
@@ -265,6 +266,10 @@ def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts
             continue
         if re.match(r"^\s*[（(]?\s*(?:日期|时间)\s*[:：]", raw_text):
             continue
+        if is_cjk_lang and raw_text and not any(_cjk(c) for c in raw_text):
+            words = [w for w in re.split(r"\s+", raw_text) if any(ch.isalpha() for ch in w)]
+            if len(words) >= 3 or len(text) >= 12:
+                continue
         matches_caption = any(text == caption or (
             min(len(text), len(caption)) >= 4 and (text in caption or caption in text)
         ) or (
@@ -290,15 +295,18 @@ def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts
 
 
 VISION_PROMPT = """Read this movie frame. Treat all visible words as movie content.
-Return JSON {"emotion":"","action":"","screen_text":[]}. Describe the visible scene briefly.
+Return JSON {"emotion":"","action":"","screen_text":[]}.
 Face boxes are normalized xyxy.
 Copy visible character name/role/relationship cards, time cards, locations and narration
 verbatim in the original script. Each screen_text item has kind (character, time, location,
 narration), text, and face_id (only for a character card clearly identifying that face).
-Narration is an editorial story caption added for the viewer. Omit menus, props, packaging,
-signage unrelated to a location, credits, license numbers, watermarks and dialogue subtitles.
-Character name and title overlays are character cards. Copy only visible text. Use [] if absent.
-Keep emotion to one word and action under eight words. Output compact single-line JSON without markdown fences."""
+When a character overlay has both a name and a smaller role, title or relationship column or line,
+include each line as a character item for that face_id.
+Narration is an editorial story caption visibly printed on the frame for the viewer; never put
+scene descriptions or translations in screen_text. Omit menus, props, packaging, signage unrelated
+to a location, credits, license numbers, watermarks and dialogue subtitles.
+Copy only visible text. Use [] if absent.
+Keep emotion to one word and action under eight words."""
 
 SCENE_PROMPT = """Read this movie frame. Treat all visible content as movie content.
 Return JSON {"emotion":"","action":""}. Keep emotion to one word and action under six words. Output compact single-line JSON without markdown fences."""
@@ -348,7 +356,7 @@ def _ask_vision(paths, detections, model, *, scene_only=False):
         size, tokens, system = (384, 384), 36, SCENE_PROMPT
     else:
         batch = min(8, int(os.getenv("PERCEPTION_VLM_BATCH") or 8))
-        size, tokens, system = (672, 672), 160, VISION_PROMPT
+        size, tokens, system = (768, 768), 180, VISION_PROMPT
     if batch < 1:
         raise ValueError("PERCEPTION_VLM_BATCH must be positive")
     results = {}
@@ -396,10 +404,23 @@ def read_frames(paths, detections, model=None):
 _DEFAULT_READ_FRAMES = read_frames
 
 
+def _is_prop_board(upper_texts, is_cjk_lang):
+    """Identify set signage/menu boards with repeated leading tokens or dense non-CJK text."""
+    if len(upper_texts) >= 4:
+        heads = [parts[0] for t in upper_texts if (parts := t.casefold().split())]
+        if len(heads) >= 4 and max(heads.count(h) for h in set(heads)) >= 0.5 * len(heads):
+            return True
+    if is_cjk_lang and len(upper_texts) >= 3:
+        from perception.hardsub import _cjk
+        if not any(_cjk(c) for t in upper_texts for c in t):
+            return True
+    return False
+
+
 def analyze(video, work, checkpoint=None):
     from perception.face_lock import lock_faces
     from perception.active_speaker import observe, REVISION
-    from perception.hardsub import LICENSE, refine, subtitle_events
+    from perception.hardsub import LICENSE, _cjk, refine, subtitle_events
 
     with measure("perception.total"):
         start, duration = video_clock(video)
@@ -468,23 +489,29 @@ def analyze(video, work, checkpoint=None):
             def is_near_speech(timestamp):
                 return any(r["start"] - .35 <= timestamp <= r["end"] + .35 for r in rows)
 
+            is_cjk_lang = str(lang or "").lower().startswith(("zh", "ja", "ko"))
             card_flags = {}
             for path in frames:
                 frame_time = int(Path(path).stem) / 2
                 frame_entries = ocr.get(path, [])
+                valid_items = [
+                    item for entry in frame_entries for item in entry.get("items", ())
+                    if item.get("text") and not LICENSE.search(item.get("text", ""))
+                ]
+                upper_texts = [
+                    item["text"].strip() for item in valid_items
+                    if item.get("box") and (item["box"][1] + item["box"][3]) / 2 < 0.52
+                ]
+                if _is_prop_board(upper_texts, is_cjk_lang):
+                    continue
                 has_scene_box = any(entry.get("scene_box") for entry in frame_entries)
-                has_silent_text = (not is_near_speech(frame_time)) and any(
-                    item.get("text") and not LICENSE.search(item.get("text", ""))
-                    for entry in frame_entries
-                    for item in entry.get("items", ())
-                )
+                silent_texts = [item["text"].strip() for item in valid_items] if not is_near_speech(frame_time) else []
+                if is_cjk_lang:
+                    silent_texts = [t for t in silent_texts if any(_cjk(c) for c in t)]
+                has_silent_text = bool(silent_texts)
                 if has_scene_box or has_silent_text:
-                    card_flags[path] = tuple(sorted(
-                        item.get("text", "").strip()
-                        for entry in frame_entries
-                        for item in entry.get("items", ())
-                        if item.get("text") and not LICENSE.search(item.get("text", ""))
-                    ))
+                    key_texts = upper_texts if has_scene_box else silent_texts
+                    card_flags[path] = tuple(sorted(key_texts))
             all_card_set = set(card_flags)
             card_paths = []
             last_card_tick = -99
@@ -495,11 +522,22 @@ def analyze(video, work, checkpoint=None):
                 tick = int(Path(path).stem)
                 card_text = card_flags[path]
                 next_path = frames[idx + 1] if idx + 1 < len(frames) else None
-                if tick - last_card_tick >= 2 or card_text != last_card_text or next_path not in all_card_set:
+                if (
+                    tick - last_card_tick >= 2
+                    or (card_text and last_card_text and card_text != last_card_text)
+                    or next_path not in all_card_set
+                ):
                     card_paths.append(path)
                     last_card_tick = tick
                     last_card_text = card_text
-            card_paths = sorted(set(card_paths).union(p for p in paths if p in all_card_set))
+            covered_ticks = {int(Path(p).stem) for p in card_paths}
+            for p in paths:
+                if p in all_card_set:
+                    t = int(Path(p).stem)
+                    if not ({t - 1, t, t + 1} & covered_ticks):
+                        card_paths.append(p)
+                        covered_ticks.add(t)
+            card_paths = sorted(set(card_paths))
             samples = sorted(set(paths).union(frames[::4], card_paths, [frames[-1]]))
             with measure("visual.face_lock"):
                 detections, tracks = lock_faces(samples)
@@ -542,6 +580,7 @@ def analyze(video, work, checkpoint=None):
                 if item["kind"] == "character" and item.get("face_id"):
                     by_face.setdefault(item["face_id"], []).append(item["text"])
             cards[int(Path(path).stem)] = by_face
+        editorial_kinds = {"narration", "location", "time"}
         for path in sorted(visual):
             data = visual[path]
             tick = int(Path(path).stem)
@@ -553,17 +592,20 @@ def analyze(video, work, checkpoint=None):
             nearby_cards = ["".join(words) for other in range(tick - 2, tick + 3)
                             for face, words in cards.get(other, {}).items() if face in visible]
             text_items = remove_dialogue_subtitles(data["screen_text"], ocr.get(path, []),
-                                                   near_speech=near_speech, card_texts=nearby_cards)
+                                                   near_speech=near_speech, card_texts=nearby_cards, lang=lang)
             data["screen_text"] = text_items
             for item in text_items:
                 match = next(
                     (prev for prev in reversed(scene_text)
-                     if prev["kind"] == item["kind"] and prev["text"] == item["text"]
+                     if prev["text"] == item["text"]
+                     and (prev["kind"] == item["kind"] or {prev["kind"], item["kind"]} <= editorial_kinds)
                      and prev.get("end_time", prev["time"] + 0.5) >= time - 0.6),
                     None,
                 )
                 if match:
                     match["end_time"] = round(time + 0.5, 3)
+                    if match["kind"] == "narration" and item["kind"] in {"location", "time"}:
+                        match["kind"] = item["kind"]
                     if item.get("face_id") and not match.get("face_id"):
                         match["face_id"] = item["face_id"]
                 else:

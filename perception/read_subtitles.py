@@ -50,8 +50,9 @@ def main():
         frames = [group[0] if group else None for group in json.loads(Path(manifest).read_text())]
         crops, indexes, dims = [], [], {}
         reuse_of = {}
-        prev_thumb, prev_mask, prev_index, reuse_streak = None, None, None, 0
+        prev_thumb, prev_mask, prev_dilated, prev_index, reuse_streak = None, None, None, None, 0
         glyph_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7))
+        dilate_kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
         valid_indexes = []
         for index, frame in enumerate(frames):
             if not frame:
@@ -60,8 +61,8 @@ def main():
             if img is None:
                 continue
             h, w = img.shape[:2]
-            if max(h, w) > 720:
-                scale = 720 / max(h, w)
+            if max(h, w) > 640:
+                scale = 640 / max(h, w)
                 img = cv2.resize(img, (max(1, round(w * scale)), max(1, round(h * scale))),
                                  interpolation=cv2.INTER_AREA)
             valid_indexes.append(index)
@@ -76,18 +77,22 @@ def main():
             else:
                 gray_s = gray
             tophat = cv2.morphologyEx(gray_s, cv2.MORPH_TOPHAT, glyph_kernel)
-            mask = (gray_s > 205) & (tophat > 45)
+            mask = ((gray_s > 200) & (tophat > 42)).astype(np.uint8)
+            dilated = cv2.dilate(mask, dilate_kernel)
             same_luma = (prev_thumb is not None and thumb.shape == prev_thumb.shape
                          and np.percentile(np.abs(thumb - prev_thumb), 99.5) < 8)
-            same_glyph = (prev_mask is not None and mask.shape == prev_mask.shape
-                          and float(np.mean(mask ^ prev_mask)) < 0.0018)
-            if reuse_streak < 6 and (same_luma or same_glyph):
+            same_glyph = (
+                prev_mask is not None
+                and mask.shape == prev_mask.shape
+                and float(np.mean((mask & (1 - prev_dilated)) | (prev_mask & (1 - dilated)))) < 0.0016
+            )
+            if reuse_streak < 8 and (same_luma or same_glyph):
                 reuse_of[index] = prev_index
                 reuse_streak += 1
             else:
                 crops.append(img)
                 indexes.append(index)
-                prev_thumb, prev_mask, prev_index = thumb, mask, index
+                prev_thumb, prev_mask, prev_dilated, prev_index = thumb, mask, dilated, index
                 reuse_streak = 0
         print(f"TIMING visual.paddle_read seconds={time.perf_counter() - read_started:.3f}", flush=True)
         ocr_items = [[] for _ in frames]
