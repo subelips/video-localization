@@ -98,11 +98,14 @@ def can_reuse_perception_torch(info):
 
 def install(python, *packages):
     python = Path(python)
-    probe = subprocess.run([str(python), "-m", "pip", "--version"], capture_output=True, text=True)
-    if probe.returncode:
-        command = [sys.executable, "-m", "pip", "--python", str(python)]
+    if python == Path(sys.executable):
+        command = [sys.executable, "-m", "pip"]
     else:
-        command = [str(python), "-m", "pip"]
+        probe = subprocess.run([str(python), "-m", "pip", "--version"], capture_output=True, text=True)
+        if probe.returncode:
+            command = [sys.executable, "-m", "pip", "--python", str(python)]
+        else:
+            command = [str(python), "-m", "pip"]
     subprocess.run([*command, "install", "--disable-pip-version-check", "--no-cache-dir",
                     *map(str, packages)], check=True, env={**os.environ, "PIP_USER": "false"})
 
@@ -138,20 +141,34 @@ def prepare_perception(target):
         print("Kaggle's Python/PyTorch does not match the perception runtime; "
               "using the isolated Python 3.11 runtime", flush=True)
     with tempfile.TemporaryDirectory(prefix="dub-uv-") as temp:
-        uv = shutil.which("uv")
-        if not uv:
-            install(sys.executable, "--target", temp, "uv==0.13.13")
-            uv = str(Path(temp) / "bin/uv")
+        tooling_started = time.perf_counter()
         env = {**os.environ, "UV_NATIVE_TLS": "true"}
-        if cache and not shutil.which("zstd"):
+        uv = shutil.which("uv")
+        need_zstd = bool(cache and not shutil.which("zstd"))
+        helpers = []
+        if not uv:
+            helpers.append("uv==0.13.13")
+        if need_zstd:
+            helpers.append("zstd-bin==1.5.5")
+        if helpers:
             try:
-                install(sys.executable, "--target", Path(temp) / "zstd", "zstd-bin==1.5.5")
-                env["PATH"] = str(Path(temp) / "zstd/bin") + os.pathsep + env["PATH"]
+                install(sys.executable, "--target", temp, *helpers)
             except subprocess.CalledProcessError:
+                if not need_zstd:
+                    raise
                 cache = None
+                if not uv:
+                    install(sys.executable, "--target", temp, "uv==0.13.13")
+            env["PATH"] = str(Path(temp) / "bin") + os.pathsep + env["PATH"]
+            if not uv:
+                uv = str(Path(temp) / "bin/uv")
         paddle = ROOT / ".paddle"
         def run(*args):
             subprocess.run([uv, *map(str, args)], env=env, check=True)
+        if cache and not reuse_system_torch and not os.getenv("PADDLE_PYTHON"):
+            run("python", "install", "3.11")
+        print(f"TIMING bootstrap.tooling seconds={time.perf_counter() - tooling_started:.3f}",
+              flush=True)
         python = target / "bin/python"
 
         def prefetch_models():
@@ -177,69 +194,81 @@ def prepare_perception(target):
                 print("Model prefetch incomplete. The inference libraries will resume downloads.", flush=True)
 
         def setup_task():
-            requirements = ("-r", ROOT / "requirements.txt", "-r", ROOT / "perception/requirements.txt")
-            smoke_test = (
-                "import torch, torchaudio, torchvision; "
-                "from pyannote.audio import Pipeline; "
-                "from transformers.models.auto.processing_auto import AutoProcessor; "
-                "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration; "
-                "assert torch.cuda.device_count() == 2; "
-                "torchvision.ops.nms(torch.zeros((1,4),device='cuda:1'),torch.ones(1,device='cuda:1'),0.5)"
-            )
-            if reuse_system_torch:
-                run("venv", "--python", sys.executable, "--system-site-packages", target)
-                try:
-                    # pip sees the inherited packages when resolving the pinned trio.
-                    install(python, *PERCEPTION_TORCH_PACKAGES, *requirements)
-                    subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
-                    print("Perception runtime ready using Kaggle PyTorch", flush=True)
-                    return
-                except subprocess.CalledProcessError:
-                    print("Inherited runtime failed validation, rebuilding with Python 3.11", flush=True)
-            run("venv", *(("--clear",) if reuse_system_torch else ()), "--managed-python", "--python", "3.11", target)
-            if cache:
-                try:
-                    restore_site("perception", python, cache, env)
-                    subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
-                    print("Perception runtime ready from cached site-packages", flush=True)
-                    return
-                except (OSError, subprocess.CalledProcessError):
-                    print("Cached perception failed validation, installing isolated runtime", flush=True)
-                    run("venv", "--clear", "--managed-python", "--python", "3.11", target)
-            run("pip", "install", "--python", python, *PERCEPTION_TORCH_PACKAGES, *requirements)
-            subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
-            print("Perception runtime ready using isolated Python 3.11", flush=True)
+            env_started = time.perf_counter()
+            try:
+                requirements = ("-r", ROOT / "requirements.txt", "-r", ROOT / "perception/requirements.txt")
+                smoke_test = (
+                    "import torch, torchaudio, torchvision; "
+                    "from pyannote.audio import Pipeline; "
+                    "from transformers.models.auto.processing_auto import AutoProcessor; "
+                    "from transformers.models.qwen3_vl import Qwen3VLForConditionalGeneration; "
+                    "assert torch.cuda.device_count() == 2; "
+                    "torchvision.ops.nms(torch.zeros((1,4),device='cuda:1'),torch.ones(1,device='cuda:1'),0.5)"
+                )
+                if reuse_system_torch:
+                    run("venv", "--python", sys.executable, "--system-site-packages", target)
+                    try:
+                        # pip sees the inherited packages when resolving the pinned trio.
+                        install(python, *PERCEPTION_TORCH_PACKAGES, *requirements)
+                        subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
+                        print("Perception runtime ready using Kaggle PyTorch", flush=True)
+                        return
+                    except subprocess.CalledProcessError:
+                        print("Inherited runtime failed validation, rebuilding with Python 3.11", flush=True)
+                run("venv", *(("--clear",) if reuse_system_torch else ()), "--managed-python", "--python", "3.11", target)
+                if cache:
+                    try:
+                        restore_site("perception", python, cache, env)
+                        subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
+                        print("Perception runtime ready from cached site-packages", flush=True)
+                        return
+                    except (OSError, subprocess.CalledProcessError):
+                        print("Cached perception failed validation, installing isolated runtime", flush=True)
+                        run("venv", "--clear", "--managed-python", "--python", "3.11", target)
+                run("pip", "install", "--python", python, *PERCEPTION_TORCH_PACKAGES, *requirements)
+                subprocess.run([python, "-c", smoke_test], check=True, env={**env, "MPLBACKEND": "Agg"})
+                print("Perception runtime ready using isolated Python 3.11", flush=True)
+            finally:
+                print(f"TIMING bootstrap.perception_env seconds={time.perf_counter() - env_started:.3f}",
+                      flush=True)
 
         def setup_ocr():
-            # Paddle's cached GPU wheel is built for CPython 3.11 even when
-            # the shared inference runtime reuses Kaggle's newer Python.
-            run("venv", "--managed-python", "--python", "3.11", paddle)
-            paddle_python = paddle / "bin/python"
-            check = [paddle_python, "-c", "import paddle; from paddleocr import PaddleOCR; "
-                     "paddle.set_device('gpu:1'); print(paddle.ones([1]).numpy())"]
-            if cache:
-                try:
-                    restore_site("paddle", paddle_python, cache, env)
-                    subprocess.run(check, check=True)
-                    print("Paddle runtime ready from cached site-packages", flush=True)
-                    return
-                except (OSError, subprocess.CalledProcessError):
-                    print("Cached Paddle failed validation, installing isolated runtime", flush=True)
-                    run("venv", "--clear", "--managed-python", "--python", "3.11", paddle)
-            # The official cu126 wheel declares the matching NVIDIA shared libraries.
-            wheel = PADDLE_WHEEL
-            if os.getenv("PADDLE_WHEEL_DATASET"):
-                mounts = Path("/kaggle/input").glob("**/" + PADDLE_CACHE + "/" + wheel.rsplit("/", 1)[-1])
-                wheel = next(mounts, PADDLE_WHEEL)
-            run("pip", "install", "--python", paddle_python, wheel, *PADDLE_PACKAGES[1:])
-            subprocess.run(check, check=True)
+            ocr_started = time.perf_counter()
+            try:
+                # Paddle's cached GPU wheel is built for CPython 3.11 even when
+                # the shared inference runtime reuses Kaggle's newer Python.
+                run("venv", "--managed-python", "--python", "3.11", paddle)
+                paddle_python = paddle / "bin/python"
+                check = [paddle_python, "-c", "import paddle; from paddleocr import PaddleOCR; "
+                         "paddle.set_device('gpu:1'); print(paddle.ones([1]).numpy())"]
+                if cache:
+                    try:
+                        restore_site("paddle", paddle_python, cache, env)
+                        subprocess.run(check, check=True)
+                        print("Paddle runtime ready from cached site-packages", flush=True)
+                        return
+                    except (OSError, subprocess.CalledProcessError):
+                        print("Cached Paddle failed validation, installing isolated runtime", flush=True)
+                        run("venv", "--clear", "--managed-python", "--python", "3.11", paddle)
+                # The official cu126 wheel declares the matching NVIDIA shared libraries.
+                wheel = PADDLE_WHEEL
+                if os.getenv("PADDLE_WHEEL_DATASET"):
+                    mounts = Path("/kaggle/input").glob("**/" + PADDLE_CACHE + "/" + wheel.rsplit("/", 1)[-1])
+                    wheel = next(mounts, PADDLE_WHEEL)
+                run("pip", "install", "--python", paddle_python, wheel, *PADDLE_PACKAGES[1:])
+                subprocess.run(check, check=True)
+            finally:
+                print(f"TIMING bootstrap.paddle_env seconds={time.perf_counter() - ocr_started:.3f}",
+                      flush=True)
         with ThreadPoolExecutor(max_workers=3) as pool:
-            prefetch = pool.submit(prefetch_models)
+            # Cached perception.bin already ships hf-xet==1.8.2; skip the slow plain-HTTP prefetch.
+            prefetch = pool.submit(prefetch_models) if (not cache and not reuse_system_torch) else None
             task = pool.submit(setup_task)
             if not os.getenv("PADDLE_PYTHON"):
                 pool.submit(setup_ocr).result()
             task.result()
-            prefetch.result()
+            if prefetch:
+                prefetch.result()
     print(f"TIMING bootstrap.perception_dependencies seconds={time.perf_counter() - started:.3f}",
           flush=True)
 

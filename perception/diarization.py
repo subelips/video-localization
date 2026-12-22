@@ -27,8 +27,59 @@ def split_rows(rows, turns):
                         -max(0, turn[0] - end, start - turn[1]))
             best = max(turns, key=rank)
             assigned.append((best[2], word, rank(best)[0] / max(0.001, end-start)))
+        runs = []
         for speaker, group in groupby(assigned, key=lambda x: x[0]):
             items = list(group)
+            if "".join(item[1]["text"] for item in items).strip():
+                runs.append([speaker, items])
+        if len(runs) > 1:
+            merged = []
+            i = 0
+            while i < len(runs):
+                speaker, items = runs[i]
+                if len(items) == 1:
+                    w = items[0][1]
+                    w_start, w_end = w["start"], w["end"]
+                    w_dur = w_end - w_start
+                    if w_dur <= 0.35:
+                        # Prefer next run for leading prefix, previous run for trailing suffix.
+                        candidates = []
+                        if i + 1 < len(runs):
+                            candidates.append(("next", runs[i + 1]))
+                        if merged:
+                            candidates.append(("prev", merged[-1]))
+                        target = None
+                        for side, cand in candidates:
+                            c_speaker, c_items = cand
+                            c_start, c_end = c_items[0][1]["start"], c_items[-1][1]["end"]
+                            gap = (c_start - w_end) if side == "next" else (w_start - c_end)
+                            c_dur = c_end - c_start
+                            overlaps = any(
+                                min(w_end, t[1]) - max(w_start, t[0]) >= 0.05
+                                for t in turns if t[2] == c_speaker
+                            )
+                            if gap <= 0.08 and c_dur >= max(0.45, 2.0 * w_dur) and overlaps:
+                                target = (side, cand)
+                                break
+                        if target:
+                            side, cand = target
+                            c_speaker, c_items = cand
+                            speaker_turns = [t for t in turns if t[2] == c_speaker]
+                            def rank_c(turn):
+                                return (max(0, min(w_end, turn[1]) - max(w_start, turn[0])),
+                                        -max(0, turn[0] - w_end, w_start - turn[1]))
+                            best_c = max(speaker_turns, key=rank_c)
+                            reassigned = (c_speaker, w, rank_c(best_c)[0] / max(0.001, w_dur))
+                            if side == "next":
+                                c_items.insert(0, reassigned)
+                            else:
+                                c_items.append(reassigned)
+                            i += 1
+                            continue
+                merged.append([speaker, items])
+                i += 1
+            runs = merged
+        for speaker, items in runs:
             text = "".join(item[1]["text"] for item in items).strip()
             if not text:
                 continue

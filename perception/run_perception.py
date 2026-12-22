@@ -30,9 +30,12 @@ def transcribe(audio, duration):
     try:
         with measure("asr.inference_and_timestamps"):
             segments, info = model.transcribe(str(audio), vad_filter=True, word_timestamps=True,
-                                              beam_size=5)
+                                              beam_size=5, condition_on_previous_text=False,
+                                              hallucination_silence_threshold=1.0)
             rows = []
             for seg in segments:
+                if getattr(seg, "no_speech_prob", 0.0) > 0.75 and seg.avg_logprob < -0.7:
+                    continue
                 groups, words = [], []
                 for word in seg.words or ():
                     if words and (word.end - words[0].start > 7.8 or word.start - words[-1].end > 0.65):
@@ -173,7 +176,8 @@ def extract_frames(video, work):
     frames = work / "frames"
     frames.mkdir()
     with measure("visual.frame_extraction"):
-        ffmpeg("-i", video, "-map", "0:v:0", "-vf", "setpts=PTS-STARTPTS,fps=2,scale='min(960,iw)':-2",
+        ffmpeg("-threads", 4, "-i", video, "-map", "0:v:0",
+               "-vf", "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(960,iw),-2)':'if(gt(iw,ih),-2,min(960,ih))'",
                "-q:v", 3, "-start_number", 0, frames / "%06d.jpg")
     paths = sorted(str(p) for p in frames.glob("*.jpg"))
     if not paths:
@@ -240,7 +244,8 @@ verbatim in the original script. Each screen_text item has kind (character, time
 narration), text, and face_id (only for a character card clearly identifying that face).
 Narration is an editorial story caption added for the viewer. Omit menus, props, packaging,
 signage unrelated to a location, credits, license numbers, watermarks and dialogue subtitles.
-Character name and title overlays are character cards. Copy only visible text. Use [] if absent."""
+Character name and title overlays are character cards. Copy only visible text. Use [] if absent.
+Keep emotion to one word and action under eight words."""
 
 
 def parse_frame(answer, faces):
@@ -259,6 +264,8 @@ def parse_frame(answer, faces):
             face = item.get("face_id")
             if result["kind"] == "character" and isinstance(face, str) and face in ids:
                 result["face_id"] = face
+            elif result["kind"] == "character" and len(faces) == 1:
+                result["face_id"] = faces[0]["face_id"]
             items.append(result)
     return dict(face_id=None, screen_text=items, emotion=str(value.get("emotion") or ""),
                 action=str(value.get("action") or ""))
@@ -285,10 +292,10 @@ def read_frames(paths, detections, model=None):
             try:
                 for path in group:
                     with Image.open(path) as frame:
-                        frame.thumbnail((768, 768))
+                        frame.thumbnail((672, 672))
                         prompts.append((json.dumps(detections[path]), [frame.convert("RGB")]))
                 with measure("visual.qwen_batch"):
-                    answers = model.ask_batch(VISION_PROMPT, prompts, 200)
+                    answers = model.ask_batch(VISION_PROMPT, prompts, 110)
                 for path, answer in zip(group, answers, strict=True):
                     try:
                         results[path] = parse_frame(answer, detections[path])
@@ -311,6 +318,7 @@ def read_frames(paths, detections, model=None):
 def analyze(video, work, checkpoint=None):
     from perception.face_lock import lock_faces
     from perception.active_speaker import observe, REVISION
+    from perception.hardsub import LICENSE, refine, subtitle_events
 
     with measure("perception.total"):
         start, duration = video_clock(video)
@@ -319,22 +327,64 @@ def analyze(video, work, checkpoint=None):
             extract_audio(video, audio, start, duration)
         ctx = mp.get_context("spawn")
         with ProcessPoolExecutor(2, mp_context=ctx) as pool, ThreadPoolExecutor(1) as loader:
-            # GPU 1 can load the vision weights while GPU 0 processes the original audio.
+            # GPU 1 loads Qwen and runs PaddleOCR while GPU 0 runs ASR, separation and diarization.
             vision = loader.submit(load_vision)
-            frames = pool.submit(extract_frames, video, work)
-            rows, lang = pool.submit(transcribe, audio, duration).result()
+            frames_future = pool.submit(extract_frames, video, work)
+            asr_future = pool.submit(transcribe, audio, duration)
+            frames = frames_future.result()
+            dialogue = pool.submit(read_dialogue, frames, work)
+            rows, lang = asr_future.result()
             audio_task = pool.submit(audio_branch, rows, audio, work, checkpoint)
-            frames = frames.result()
+            raw_ocr = dialogue.result()
             rows, refs, diarization = audio_task.result()
+            ocr = dict(zip(frames, raw_ocr, strict=True))
+            ocr_frames = [frame for group in raw_ocr for frame in group]
+            events = subtitle_events(ocr_frames)
+            for row in rows:
+                row["_orig_id"] = row["id"]
+            rows = refine(rows, events, diarization.get("turns", ()))
+            id_map = {row.pop("_orig_id"): row["id"] for row in rows}
+            active_speakers = {row["speaker_id"] for row in rows}
+            first_by_speaker = {}
+            for row in rows:
+                first_by_speaker.setdefault(row["speaker_id"], row["id"])
+            remapped_refs = {}
+            for speaker, ref in refs.items():
+                if speaker not in active_speakers:
+                    continue
+                new_ids = [id_map[old_id] for old_id in ref.get("segment_ids", ()) if old_id in id_map]
+                if not new_ids:
+                    new_ids = [first_by_speaker[speaker]]
+                remapped_refs[speaker] = dict(ref, segment_ids=new_ids)
+            refs = remapped_refs
             paths = [frames[min(len(frames)-1, round(r["start"] + r["end"]))] for r in rows]
-            samples = sorted(set(paths).union(frames[::4], [frames[-1]]))
-            dialogue = pool.submit(read_dialogue, samples, work)
+
+            def is_near_speech(timestamp):
+                return any(r["start"] - .35 <= timestamp <= r["end"] + .35 for r in rows)
+
+            card_paths = []
+            for path in frames:
+                frame_time = int(Path(path).stem) / 2
+                frame_entries = ocr.get(path, [])
+                has_scene_box = any(entry.get("scene_box") for entry in frame_entries)
+                has_silent_text = (not is_near_speech(frame_time)) and any(
+                    item.get("text") and not LICENSE.search(item.get("text", ""))
+                    for entry in frame_entries
+                    for item in entry.get("items", ())
+                )
+                if has_scene_box or has_silent_text:
+                    card_paths.append(path)
+            samples = sorted(set(paths).union(frames[::4], card_paths, [frames[-1]]))
+            qwen_paths = sorted(set(paths).union(card_paths))
+            print(f"TIMING visual.counts frames={len(frames)} samples={len(samples)} "
+                  f"cards={len(card_paths)} qwen={len(qwen_paths)} segments={len(rows)}", flush=True)
             with measure("visual.face_lock"):
                 detections, tracks = lock_faces(samples)
             motion = pool.submit(observe, video, work / "vocals_16k.wav", detections, diarization.get("turns", []))
-            ocr = dict(zip(samples, dialogue.result(), strict=True))
-            visual = read_frames(samples, detections, vision.result())
+            visual_qwen = read_frames(qwen_paths, detections, vision.result())
             observations = motion.result()
+        visual = {path: visual_qwen.get(path, dict(face_id=None, emotion="", action="", screen_text=[]))
+                  for path in samples}
         active = {item["time"]: item for item in observations}
         scene_text, failed = [], []
         cards = {}
@@ -344,25 +394,61 @@ def analyze(video, work, checkpoint=None):
                 if item["kind"] == "character" and item.get("face_id"):
                     by_face.setdefault(item["face_id"], []).append(item["text"])
             cards[int(Path(path).stem)] = by_face
-        for path, data in visual.items():
+        for path in sorted(visual):
+            data = visual[path]
             tick = int(Path(path).stem)
             time = tick/2
             if data.get("review_reason"):
                 failed.append(time)
-            near_speech = any(r["start"] - .35 <= time <= r["end"] + .35 for r in rows)
+            near_speech = is_near_speech(time)
             visible = {face["face_id"] for face in detections[path]}
             nearby_cards = ["".join(words) for other in range(tick - 2, tick + 3)
                             for face, words in cards.get(other, {}).items() if face in visible]
             text_items = remove_dialogue_subtitles(data["screen_text"], ocr.get(path, []),
                                                    near_speech=near_speech, card_texts=nearby_cards)
             data["screen_text"] = text_items
-            scene_text.extend(dict(time=time, **item) for item in text_items)
+            for item in text_items:
+                match = next(
+                    (prev for prev in reversed(scene_text)
+                     if prev["kind"] == item["kind"] and prev["text"] == item["text"]
+                     and prev.get("end_time", prev["time"] + 0.5) >= time - 0.55),
+                    None,
+                )
+                if match:
+                    match["end_time"] = round(time + 0.5, 3)
+                    if item.get("face_id") and not match.get("face_id"):
+                        match["face_id"] = item["face_id"]
+                else:
+                    scene_text.append(dict(time=time, end_time=round(time + 0.5, 3), **item))
         for row, path in zip(rows, paths, strict=True):
             data = visual[path]
             stamp = int(Path(path).stem)/2
             evidence = active.get(stamp, {})
             face = evidence.get("face_id") if evidence.get("speaker_id") == row["speaker_id"] else None
-            row.update(ocr=ocr[path], face_candidates=detections[path], face_id=face,
+            visible_ids = {f["face_id"] for f in detections[path]}
+            if face is None:
+                for obs in observations:
+                    if (row["start"] <= obs["time"] <= row["end"]
+                            and obs.get("speaker_id") == row["speaker_id"]
+                            and obs.get("face_id") in visible_ids):
+                        face = obs["face_id"]
+                        break
+            row_ocr = []
+            seen_ocr = set()
+            for frame_entry in ocr.get(path, []):
+                kept_items = [
+                    item for item in frame_entry.get("items", ())
+                    if item.get("text")
+                    and not LICENSE.search(item.get("text", ""))
+                    and (not item.get("box") or (item["box"][1] + item["box"][3]) / 2 >= 0.50)
+                ]
+                if kept_items:
+                    row_ocr.append({"time": frame_entry["time"], "items": kept_items})
+                    seen_ocr.update(item["text"] for item in kept_items)
+            missing_hardsub = [text for text in row.get("hardsub", ()) if text and text not in seen_ocr]
+            if missing_hardsub:
+                row_ocr.append({"time": stamp, "items": [{"text": t, "score": 1.0} for t in missing_hardsub]})
+            row.update(ocr=row_ocr, face_candidates=detections[path], face_id=face,
                        frame_time=stamp,
                        qwen_screen_text=data["screen_text"],
                        scene=dict(speaker_visibility="speaking" if face else "unclear",
@@ -370,8 +456,8 @@ def analyze(video, work, checkpoint=None):
         return dict(duration=duration, language=lang, diarization=diarization, speakers=refs, segments=rows,
                     active_speaker=dict(model="Light-ASD", revision=REVISION, observations=observations),
                     vision_model=os.getenv("PERCEPTION_VLM_MODEL") or DEFAULT_MODEL, face_model="YuNet/SFace",
-                    face_tracks=tracks, scene_text=scene_text, visual_frames=len(samples),
-                    visual_sampling="dialogue midpoints and frames every two seconds",
+                    face_tracks=tracks, scene_text=scene_text, visual_frames=len(qwen_paths),
+                    visual_sampling="dialogue midpoints, upper-card frames, and frames every two seconds",
                     visual_parse_errors=failed)
 
 
