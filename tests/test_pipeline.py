@@ -880,24 +880,29 @@ def test_submit_retries_429_and_replace_recovers_deleted_kernel(monkeypatch):
     assert jobs.get()["submission"] == 1
 
 
-def test_monitor_keeps_queued_version_alive_after_three_replacements(monkeypatch):
-    jobs = Jobs(MemoryHub(), "queue-cap-test")
+def test_monitor_paces_queued_replacements_after_three_submissions(monkeypatch):
+    jobs = Jobs(MemoryHub(), "queue-pace-test")
     jobs.create({"id": 10}, stop_after_perception=True)
     attempt = jobs.reserve("perception")
-    version = f"owner/dub-perception-{attempt[:12]}-r3/1"
+    base = f"owner/dub-perception-{attempt[:12]}"
+    version = f"{base}-r3/1"
     jobs.patch(attempt, ["SUBMITTED"], kernel=version, input_dataset="owner/input", submission=3)
     states = iter(["QUEUED", "QUEUED", "RUNNING", "COMPLETE"])
-    sleeps = []
+    removed, sleeps = [], []
     api = SimpleNamespace(
         kernels_status=lambda v: SimpleNamespace(status=SimpleNamespace(name=next(states))),
-        kernels_delete=lambda *a, **k: pytest.fail("Should not delete after 3 replacements"),
+        kernels_delete=lambda slug, no_confirm: removed.append(slug),
     )
-    monkeypatch.setattr(orchestrate.time, "sleep", lambda _: sleeps.append(jobs.get()["status"]))
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+    monkeypatch.setattr(orchestrate, "submit_notebook", lambda *_a, **_k: f"{base}-r4/1")
+    monkeypatch.setattr(orchestrate.time, "sleep", lambda seconds: sleeps.append((seconds, jobs.get()["status"])))
     monkeypatch.setattr(orchestrate, "cleanup_input", lambda *args: None)
     monkeypatch.setattr(orchestrate, "publish_outputs", lambda *args: {})
     monkeypatch.setattr(orchestrate, "notify", lambda *args: None)
     orchestrate.wait_kernel(jobs, api, version, "perception", attempt)
-    assert sleeps == ["SUBMITTED", "SUBMITTED", "RUNNING"]
+    assert removed == [f"{base}-r3"]
+    assert sleeps == [(20, "SUBMITTED"), (10, "RUNNING")]
+    assert jobs.get()["kernel"] == f"{base}-r4/1"
     assert jobs.get()["status"] == "PERCEPTION_COMPLETED"
 
 
