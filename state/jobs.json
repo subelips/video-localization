@@ -249,7 +249,7 @@
   },
   "drive-perception-torchreuse-v2-20261214": {
     "job_id": "drive-perception-torchreuse-v2-20261214",
-    "status": "FAILED",
+    "status": "SUBMITTED",
     "task": "perception",
     "source": {
       "id": 877576412,
@@ -259,15 +259,12 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-22T21:46:12.948822+00:00",
-    "attempt": "8ff5922fc9334d8e9115a91aeceac07b",
-    "error": "round-4 benchmark rerun",
-    "kernel": "maithanhtu/dub-perception-8ff5922fc933/1",
+    "updated_at": "2026-12-22T22:37:37.676139+00:00",
+    "attempt": "ba04ad934d38452a848505ce5abf7fe2",
+    "error": null,
+    "kernel": null,
     "pending_event": null,
-    "raw_script": "state/drive-perception-torchreuse-v2-20261214/perception.json",
-    "input_dataset": "maithanhtu/dub-input-8ff5922fc9334d8e9115a91aeceac07b",
-    "worker": "a103caa5184d4a208b1851ecfc03407b",
-    "replacing_queued": false
+    "raw_script": "state/drive-perception-torchreuse-v2-20261214/perception.json"
   },
   "drive-perception-runtime-probe-20261214": {
     "job_id": "drive-perception-runtime-probe-20261214",
