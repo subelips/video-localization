@@ -880,30 +880,36 @@ def test_submit_retries_429_and_replace_recovers_deleted_kernel(monkeypatch):
     assert jobs.get()["submission"] == 1
 
 
-def test_monitor_paces_queued_replacements_after_three_submissions(monkeypatch):
-    jobs = Jobs(MemoryHub(), "queue-pace-test")
+def test_monitor_continuously_replaces_queued_versions_past_three_submissions(monkeypatch):
+    jobs = Jobs(MemoryHub(), "queue-continuous-test")
     jobs.create({"id": 10}, stop_after_perception=True)
     attempt = jobs.reserve("perception")
     base = f"owner/dub-perception-{attempt[:12]}"
     version = f"{base}-r3/1"
     jobs.patch(attempt, ["SUBMITTED"], kernel=version, input_dataset="owner/input", submission=3)
-    states = iter(["QUEUED", "QUEUED", "QUEUED", "RUNNING", "COMPLETE"])
-    removed, sleeps = [], []
+    states = iter(["QUEUED", "QUEUED", "QUEUED", "QUEUED", "RUNNING", "COMPLETE"])
+    removed, submissions, sleeps = [], [], []
     api = SimpleNamespace(
         kernels_status=lambda v: SimpleNamespace(status=SimpleNamespace(name=next(states))),
         kernels_delete=lambda slug, no_confirm: removed.append(slug),
     )
+
+    def submit(_jobs, _api, _task, _attempt, dataset, revision):
+        assert dataset == "owner/input"
+        submissions.append(revision)
+        return f"{base}-r{revision}/1"
+
     monkeypatch.setenv("KAGGLE_USERNAME", "owner")
-    monkeypatch.setattr(orchestrate, "QUEUED_REROLL_POLLS", 2)
-    monkeypatch.setattr(orchestrate, "submit_notebook", lambda *_a, **_k: f"{base}-r4/1")
+    monkeypatch.setattr(orchestrate, "submit_notebook", submit)
     monkeypatch.setattr(orchestrate.time, "sleep", lambda seconds: sleeps.append((seconds, jobs.get()["status"])))
     monkeypatch.setattr(orchestrate, "cleanup_input", lambda *args: None)
     monkeypatch.setattr(orchestrate, "publish_outputs", lambda *args: {})
     monkeypatch.setattr(orchestrate, "notify", lambda *args: None)
     orchestrate.wait_kernel(jobs, api, version, "perception", attempt)
-    assert removed == [f"{base}-r3"]
-    assert sleeps == [(orchestrate.QUEUED_POLL_SECONDS, "SUBMITTED"), (10, "RUNNING")]
-    assert jobs.get()["kernel"] == f"{base}-r4/1"
+    assert submissions == [4, 5]
+    assert removed == [f"{base}-r3", f"{base}-r4"]
+    assert sleeps == [(10, "RUNNING")]
+    assert jobs.get()["kernel"] == f"{base}-r5/1"
     assert jobs.get()["status"] == "PERCEPTION_COMPLETED"
 
 

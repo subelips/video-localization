@@ -94,19 +94,20 @@ def _missing_kernel(exc):
 
 
 def _retry_kaggle(action, label):
-    for retry in range(10):
+    for retry in range(30):
         try:
             return action()
         except HTTPError as exc:
             status = exc.response.status_code if exc.response is not None else None
-            if status not in (429, 500, 502, 503, 504) or retry == 9:
+            limit = 29 if status == 429 else 9
+            if status not in (429, 500, 502, 503, 504) or retry >= limit:
                 raise
             header = exc.response.headers.get("Retry-After") if exc.response.headers else None
             try:
                 retry_after = int(header) if header else 0
             except ValueError:
                 retry_after = 0
-            delay = max(retry_after, min(60, 15 * (2 ** retry)))
+            delay = max(retry_after, min(30, 15 * (2 ** retry)))
             print(f"Kaggle {label} returned HTTP {status}; retrying in {delay}s", flush=True)
             time.sleep(delay)
 
@@ -193,15 +194,10 @@ def kernel_failure(log):
     return "\n".join(dict.fromkeys(causes))[:1600] or log[-1600:]
 
 
-QUEUED_POLL_SECONDS = 15
-QUEUED_REROLL_POLLS = 72
-
-
 def wait_kernel(jobs, api, version, task, attempt):
     spec = TASKS[task]
     terminal = {"COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"}
     errors = 0
-    queued_polls = 0
     while True:
         row = jobs.get()
         if row.get("attempt") != attempt:
@@ -214,7 +210,6 @@ def wait_kernel(jobs, api, version, task, attempt):
         if row["status"] == "FAILED":
             raise RuntimeError(row.get("error") or f"Lỗi khi {spec.activity}")
         if row.get("replacing_queued"):
-            queued_polls = 0
             version = replace_queued(jobs, api, task, attempt, row)
             continue
         try:
@@ -230,18 +225,8 @@ def wait_kernel(jobs, api, version, task, attempt):
         state = status.status.name
         print(f"Kaggle {version}: {state}", flush=True)
         if state == "QUEUED" and row["status"] == "SUBMITTED" and row.get("input_dataset"):
-            if row.get("submission", 0) < 3:
-                queued_polls = 0
-                version = replace_queued(jobs, api, task, attempt, row)
-                continue
-            queued_polls += 1
-            if queued_polls < QUEUED_REROLL_POLLS:
-                time.sleep(QUEUED_POLL_SECONDS)
-                continue
-            queued_polls = 0
             version = replace_queued(jobs, api, task, attempt, row)
             continue
-        queued_polls = 0
         if state in {"RUNNING", "COMPLETE"} and row["status"] == "SUBMITTED":
             if jobs.start(task, attempt):
                 notify(f"{jobs.id} · Đang {spec.activity}")
