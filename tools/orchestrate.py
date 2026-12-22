@@ -87,6 +87,31 @@ def route(jobs, event):
     return None
 
 
+def _missing_kernel(exc):
+    if isinstance(exc, HTTPError) and exc.response is not None and exc.response.status_code == 404:
+        return True
+    return isinstance(exc, ValueError) and "Cannot access kernel" in str(exc) and "kernels.get" in str(exc)
+
+
+def _retry_kaggle(action, label):
+    for retry in range(45):
+        try:
+            return action()
+        except HTTPError as exc:
+            status = exc.response.status_code if exc.response is not None else None
+            limit = 44 if status == 429 else 9
+            if status not in (429, 500, 502, 503, 504) or retry >= limit:
+                raise
+            header = exc.response.headers.get("Retry-After") if exc.response.headers else None
+            try:
+                retry_after = int(header) if header else 0
+            except ValueError:
+                retry_after = 0
+            delay = max(retry_after, min(60, 15 * (2 ** retry)))
+            print(f"Kaggle {label} returned HTTP {status}; retrying in {delay}s", flush=True)
+            time.sleep(delay)
+
+
 def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
     config = {"JOB_ID": jobs.id, "PIPELINE_ATTEMPT": attempt, "DUB_INPUT_DATASET": dataset}
     if task == "perception":
@@ -105,10 +130,18 @@ def submit_notebook(jobs, api, task, attempt, dataset, submission=0):
         config.update({k: os.environ[k] for k in settings if os.getenv(k)})
     with tempfile.TemporaryDirectory() as tmp:
         slug = render(task, Path(tmp), config=config, submission=submission)
-        result = api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000")
+        result = _retry_kaggle(lambda: api.kernels_push(tmp, acc="NvidiaTeslaT4", timeout="18000"), "push")
         if not result or result.error or not result.version_number:
             raise RuntimeError(f"Kaggle submit failed: {getattr(result, 'error', '')}")
-    return f"{slug}/{result.version_number}"
+    version = f"{slug}/{result.version_number}"
+    for _ in range(5):
+        try:
+            if api.kernels_status(version).status.name != "QUEUED":
+                break
+        except Exception:
+            break
+        time.sleep(2)
+    return version
 
 
 def replace_queued(jobs, api, task, attempt, row):
@@ -129,11 +162,7 @@ def replace_queued(jobs, api, task, attempt, row):
         try:
             api.kernels_status(next_version)
         except (HTTPError, ValueError) as exc:
-            missing = isinstance(exc, HTTPError) and exc.response.status_code == 404
-            # Kaggle's SDK maps a private, not-yet-created kernel to this 403 ValueError.
-            missing |= isinstance(exc, ValueError) and "Cannot access kernel" in str(exc) \
-                and "kernels.get" in str(exc)
-            if not missing:
+            if not _missing_kernel(exc):
                 raise
         else:
             jobs.patch(attempt, ["SUBMITTED"], kernel=next_version, submission=revision+1, replacing_queued=False)
@@ -143,9 +172,9 @@ def replace_queued(jobs, api, task, attempt, row):
         if api.kernels_status(row["kernel"]).status.name != "QUEUED":
             jobs.patch(attempt, ["SUBMITTED"], replacing_queued=False)
             return row["kernel"]
-        api.kernels_delete(slug, no_confirm=True)
-    except HTTPError as exc:
-        if exc.response.status_code != 404:
+        _retry_kaggle(lambda: api.kernels_delete(slug, no_confirm=True), f"delete {slug}")
+    except (HTTPError, ValueError) as exc:
+        if not _missing_kernel(exc):
             raise
     new = submit_notebook(jobs, api, task, attempt, row["input_dataset"], revision + 1)
     jobs.patch(attempt, ["SUBMITTED"], kernel=new, submission=revision+1, replacing_queued=False)
@@ -245,12 +274,43 @@ def cleanup_input(api, dataset):
 def launch(jobs, task, manual):
     row = jobs.get()
     if manual and row["task"] == task and row["status"] in ("RUNNING", "SUBMITTED") and row.get("kernel"):
-        return wait_kernel(jobs, kaggle_api(task), row["kernel"], task, row["attempt"])
+        api = kaggle_api(task)
+        active_attempt = row["attempt"]
+        try:
+            return wait_kernel(jobs, api, row["kernel"], task, active_attempt)
+        except HTTPError as exc:
+            detail = error_text(exc)
+            failed = jobs.patch(active_attempt, ["SUBMITTED"], status="FAILED", error=detail)
+            if failed.get("attempt") == active_attempt and failed.get("input_dataset"):
+                cleanup_input(api, failed["input_dataset"])
+            notify(f"{jobs.id} · Lỗi khi gửi tác vụ {TASKS[task].activity}\n{detail}")
+            raise
+    failed_retry = manual and row.get("status") == "FAILED"
+    delete_stale = failed_retry and (
+        "Operator confirmed" in str(row.get("error") or "") or row.get("replacing_queued")
+    )
+    stale_kernel = row.get("kernel")
+    stale_attempt = row.get("attempt")
+    stale_submission = row.get("submission", 0)
+    stale_dataset = row.get("input_dataset")
     attempt = jobs.reserve(task, retry=manual)
     if not attempt:
         return
     try:
         api = kaggle_api(task)
+        if delete_stale:
+            candidates = [stale_kernel.rsplit("/", 1)[0]] if stale_kernel else []
+            if stale_attempt:
+                candidates.append(
+                    f"{os.environ['KAGGLE_USERNAME']}/dub-{task}-{stale_attempt[:12]}-r{stale_submission + 1}"
+                )
+            for slug in dict.fromkeys(candidates):
+                try:
+                    api.kernels_delete(slug, no_confirm=True)
+                except Exception:
+                    pass
+        if failed_retry and stale_dataset:
+            cleanup_input(api, stale_dataset)
         with tempfile.TemporaryDirectory(prefix="dub-input-") as tmp:
             dataset = prepare_inputs(api, jobs, task, attempt, Path(tmp))
         version = submit_notebook(jobs, api, task, attempt, dataset)
@@ -264,7 +324,15 @@ def launch(jobs, task, manual):
         raise
     jobs.patch(attempt, ["SUBMITTED", "RUNNING"], kernel=version)
     print(f"https://www.kaggle.com/code/{version}", flush=True)
-    wait_kernel(jobs, api, version, task, attempt)
+    try:
+        wait_kernel(jobs, api, version, task, attempt)
+    except HTTPError as exc:
+        detail = error_text(exc)
+        failed = jobs.patch(attempt, ["SUBMITTED"], status="FAILED", error=detail)
+        if failed.get("attempt") == attempt and failed.get("input_dataset"):
+            cleanup_input(api, failed["input_dataset"])
+        notify(f"{jobs.id} · Lỗi khi gửi tác vụ {TASKS[task].activity}\n{detail}")
+        raise
 
 
 def main():

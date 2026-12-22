@@ -175,6 +175,8 @@ def review_text(row):
     )))
     lines = [f"[{label} | {row.get('speaker_id', row.get('voice_cluster', 'voice_unknown'))} | {confidence}]",
              f"ASR: {row.get('asr', '').strip()}"]
+    if row.get("asr_raw") and row["asr_raw"] != row.get("asr"):
+        lines.append(f"ASR gốc: {row['asr_raw']}")
     if "face_candidates" in row:
         visible = ", ".join(f["face_id"] for f in row["face_candidates"]) or "không thấy mặt"
         lines.append(f"Mặt trong hình: {visible} · Mặt khớp tiếng: {row.get('face_id') or 'chưa xác nhận'}")
@@ -215,7 +217,7 @@ def write_review_files(doc, folder):
     text_srt = []
     for index, item in enumerate(doc.get("scene_text") or [], 1):
         start = float(item.get("time", 0))
-        end = min(doc["duration"], start + 0.5)
+        end = min(doc["duration"], float(item.get("end_time", start + 0.5)))
         label = item.get("kind", "other")
         text_srt.extend((str(index), f"{_clock(start, ',')} --> {_clock(end, ',')}",
                          f"[{label}] {item.get('text', '')}", ""))

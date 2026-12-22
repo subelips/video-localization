@@ -721,3 +721,362 @@ def test_voice_clusters_join_repeated_turns_and_preserve_short_cameo(tmp_path, m
         assert build_references([], vox, bg, tmp_path, None) == {}
         single = build_references(lone, vox, bg, tmp_path, lambda clip: np.ones(2))
     assert lone[0]["voice_cluster"] == "speaker_1" and single["speaker_1"]["segment_ids"] == [1]
+
+
+def test_hardsub_events_corrections_and_hallucination_filtering():
+    from perception import hardsub
+
+    frames = [
+        {"time": 1.0, "items": [
+            {"text": "夏坤山", "score": 0.99, "box": [0.4, 0.2, 0.5, 0.4]},
+            {"text": "我们夏氏集团", "score": 0.99, "box": [0.2, 0.72, 0.8, 0.78]},
+            {"text": "（百度）网微剧备字（2026）第412924号", "score": 0.99, "box": [0.1, 0.94, 0.9, 0.98]},
+        ]},
+        {"time": 1.5, "items": [
+            {"text": "我们夏氏集团", "score": 0.99, "box": [0.2, 0.72, 0.8, 0.78]},
+        ]},
+        {"time": 3.0, "items": [
+            {"text": "不知道你的好", "score": 0.98, "box": [0.2, 0.72, 0.8, 0.78]},
+        ]},
+        {"time": 5.0, "items": [
+            {"text": "菜擦洗了几遍", "score": 0.99, "box": [0.2, 0.72, 0.8, 0.78]},
+        ]},
+        {"time": 7.0, "items": [
+            {"text": "我回去拿一下", "score": 0.99, "box": [0.2, 0.72, 0.8, 0.78]},
+        ]},
+        {"time": 9.0, "items": [
+            {"text": "还用果蔬清洁剂", "score": 0.99, "box": [0.2, 0.72, 0.8, 0.78]},
+        ]},
+    ]
+    events = hardsub.subtitle_events(frames)
+    assert [e["text"] for e in events] == [
+        "我们夏氏集团", "不知道你的好", "菜擦洗了几遍", "我回去拿一下", "还用果蔬清洁剂",
+    ]
+    rows = [
+        {"id": 0, "start": 0.8, "end": 1.7, "asr": "我们下市集团"},
+        {"id": 1, "start": 2.7, "end": 3.3, "asr": "我知道你的好"},
+        {"id": 2, "start": 4.7, "end": 5.3, "asr": "菜洗了几遍"},
+        {"id": 3, "start": 6.7, "end": 7.3, "asr": "我回去拿一下"},
+        {"id": 4, "start": 7.3, "end": 7.42, "asr": "我回去拿一下"},
+        {"id": 5, "start": 7.42, "end": 7.84, "asr": "中文字幕志愿者 李宗盛"},
+        {"id": 6, "start": 8.7, "end": 9.4, "asr": "还用果蔬腥鲜剂"},
+    ]
+    turns = [
+        {"start": 0.8, "end": 1.7, "speaker_id": "speaker_1"},
+        {"start": 2.7, "end": 3.3, "speaker_id": "speaker_1"},
+        {"start": 4.7, "end": 5.3, "speaker_id": "speaker_2"},
+        {"start": 6.7, "end": 7.3, "speaker_id": "speaker_1"},
+        {"start": 8.7, "end": 9.4, "speaker_id": "speaker_1"},
+    ]
+    refined = hardsub.refine(rows, events, turns)
+    assert [(r["id"], r["asr"]) for r in refined] == [
+        (0, "我们夏氏集团"),
+        (1, "不知道你的好"),
+        (2, "菜擦洗了几遍"),
+        (3, "我回去拿一下"),
+        (4, "还用果蔬清洁剂"),
+    ]
+    assert refined[0]["asr_raw"] == "我们下市集团"
+    assert refined[2]["asr_raw"] == "菜洗了几遍"
+
+
+def test_diarization_coalesces_boundary_jitter_single_word():
+    from perception.diarization import split_rows
+
+    turns = [
+        (37.088, 39.923, "speaker_1"),
+        (39.923, 40.852, "speaker_2"),
+        (96.033, 97.298, "speaker_3"),
+        (97.450, 97.805, "speaker_1"),
+    ]
+    rows = [
+        {
+            "asr_logprob": -0.1,
+            "words": [
+                {"start": 39.79, "end": 40.03, "text": "菜"},
+                {"start": 40.03, "end": 40.75, "text": "洗了几遍"},
+            ],
+        },
+        {
+            "asr_logprob": -0.1,
+            "words": [
+                {"start": 96.03, "end": 97.33, "text": "真的很感激你啊"},
+                {"start": 97.33, "end": 97.67, "text": "不用"},
+            ],
+        },
+    ]
+    cues = split_rows(rows, turns)
+    assert [(c["speaker_id"], c["asr"]) for c in cues] == [
+        ("speaker_2", "菜洗了几遍"),
+        ("speaker_3", "真的很感激你啊"),
+        ("speaker_1", "不用"),
+    ]
+
+
+def test_perception_cache_hit_skips_prefetch_and_keeps_slug(tmp_path, monkeypatch):
+    slug = install_task.runtime_cache_slug()
+    assert slug == "dub-cp311-sites-9559f3c1cb70"
+    cache_dir = tmp_path / slug
+    cache_dir.mkdir()
+    (cache_dir / "perception.bin").write_bytes(b"p")
+    (cache_dir / "paddle.bin").write_bytes(b"d")
+
+    orig_glob = Path.glob
+    monkeypatch.setattr(
+        Path,
+        "glob",
+        lambda self, pattern: iter([cache_dir / "perception.bin"]) if str(self) == "/kaggle/input" else orig_glob(self, pattern),
+    )
+    monkeypatch.setenv("PERCEPTION_RUNTIME_DATASET", "tester/" + slug)
+    monkeypatch.delenv("PADDLE_PYTHON", raising=False)
+    monkeypatch.setattr(install_task.shutil, "which", lambda name: "/usr/bin/" + name)
+
+    restored, commands = [], []
+    monkeypatch.setattr(install_task, "restore_site", lambda name, *a: restored.append(name))
+    monkeypatch.setattr(install_task.subprocess, "run", lambda args, **kw: commands.append(list(map(str, args))) or SimpleNamespace(returncode=0))
+    monkeypatch.setattr(install_task, "torch_runtime_info", lambda *a, **k: pytest.fail("Should skip system torch probe on cache hit"))
+
+    install_task.prepare_perception(tmp_path / "runtime")
+    assert sorted(restored) == ["paddle", "perception"]
+    assert not any("huggingface-hub" in " ".join(cmd) for cmd in commands)
+    assert sum(cmd[:4] == ["/usr/bin/uv", "python", "install", "3.11"] for cmd in commands) == 1
+
+
+def test_submit_retries_429_and_replace_recovers_deleted_kernel(monkeypatch):
+    from requests.exceptions import HTTPError
+
+    jobs = Jobs(MemoryHub(), "retry-429-test")
+    jobs.create({"id": 9}, stop_after_perception=True)
+    attempt = jobs.reserve("perception")
+    base = "owner/dub-perception-" + attempt[:12]
+    row = jobs.patch(
+        attempt,
+        ["SUBMITTED"],
+        kernel=base + "/1",
+        input_dataset="owner/input",
+        replacing_queued=True,
+    )
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+
+    sleeps, pushes = [], []
+    def fake_push(*args, **kwargs):
+        pushes.append(1)
+        if len(pushes) == 1:
+            resp = SimpleNamespace(status_code=429, headers={"Retry-After": "2"})
+            raise HTTPError("429 Too Many Requests", response=resp)
+        return SimpleNamespace(error=None, version_number=1)
+
+    def missing_status(version):
+        raise ValueError(f"Cannot access kernel {version}: kernels.get 403")
+
+    api = SimpleNamespace(kernels_status=missing_status, kernels_push=fake_push)
+    monkeypatch.setattr(orchestrate.time, "sleep", sleeps.append)
+
+    new = orchestrate.replace_queued(jobs, api, "perception", attempt, row)
+    assert new == f"{base}-r1/1"
+    assert len(pushes) == 2
+    assert sleeps == [15]
+    assert jobs.get()["replacing_queued"] is False
+    assert jobs.get()["submission"] == 1
+
+
+def test_monitor_continuously_replaces_queued_versions_past_three_submissions(monkeypatch):
+    jobs = Jobs(MemoryHub(), "queue-continuous-test")
+    jobs.create({"id": 10}, stop_after_perception=True)
+    attempt = jobs.reserve("perception")
+    base = f"owner/dub-perception-{attempt[:12]}"
+    version = f"{base}-r3/1"
+    jobs.patch(attempt, ["SUBMITTED"], kernel=version, input_dataset="owner/input", submission=3)
+    states = iter(["QUEUED", "QUEUED", "QUEUED", "QUEUED", "RUNNING", "COMPLETE"])
+    removed, submissions, sleeps = [], [], []
+    api = SimpleNamespace(
+        kernels_status=lambda v: SimpleNamespace(status=SimpleNamespace(name=next(states))),
+        kernels_delete=lambda slug, no_confirm: removed.append(slug),
+    )
+
+    def submit(_jobs, _api, _task, _attempt, dataset, revision):
+        assert dataset == "owner/input"
+        submissions.append(revision)
+        return f"{base}-r{revision}/1"
+
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+    monkeypatch.setattr(orchestrate, "submit_notebook", submit)
+    monkeypatch.setattr(orchestrate.time, "sleep", lambda seconds: sleeps.append((seconds, jobs.get()["status"])))
+    monkeypatch.setattr(orchestrate, "cleanup_input", lambda *args: None)
+    monkeypatch.setattr(orchestrate, "publish_outputs", lambda *args: {})
+    monkeypatch.setattr(orchestrate, "notify", lambda *args: None)
+    orchestrate.wait_kernel(jobs, api, version, "perception", attempt)
+    assert submissions == [4, 5]
+    assert removed == [f"{base}-r3", f"{base}-r4"]
+    assert sleeps == [(10, "RUNNING")]
+    assert jobs.get()["kernel"] == f"{base}-r5/1"
+    assert jobs.get()["status"] == "PERCEPTION_COMPLETED"
+
+
+def test_hardsub_filters_noise_and_fixes_low_support_homophones():
+    from perception.hardsub import LICENSE, correct
+
+    row1 = {"id": 18, "start": 47.31, "end": 48.55, "asr": "跟我这带带酒"}
+    events1 = [
+        {"start": 47.25, "end": 48.75, "text": "跟我这待太久", "score": 0.994},
+        {"start": 47.75, "end": 48.25, "text": "bbb", "score": 0.99},
+    ]
+    fixed1, sup1 = correct(row1, events1)
+    assert fixed1["asr"] == "跟我这待太久"
+    assert sup1 == 0.5
+
+    row2 = {"id": 36, "start": 85.71, "end": 87.39, "asr": "下市靠路市撑腰"}
+    events2 = [{"start": 85.75, "end": 87.25, "text": "夏氏靠陆氏撑腰", "score": 0.994}]
+    fixed2, sup2 = correct(row2, events2)
+    assert fixed2["asr"] == "夏氏靠陆氏撑腰"
+    assert sup2 == 0.429
+
+    assert LICENSE.search("（百度）网盘高德字（2026）第412374号")
+
+
+def test_remove_dialogue_subtitles_drops_lower_subtitle_character_leak():
+    from perception.run_perception import remove_dialogue_subtitles
+
+    items = [
+        {"kind": "character", "text": "夏坤山", "face_id": "face_11"},
+        {"kind": "character", "text": "夏明瑶父亲", "face_id": "face_11"},
+        {"kind": "character", "text": "炎辰", "face_id": "face_11"},
+    ]
+    ocr_frames = [
+        {"items": [
+            {"text": "夏坤山", "score": 0.99, "box": [0.1, 0.25, 0.3, 0.32]},
+            {"text": "夏明瑶父亲", "score": 0.99, "box": [0.26, 0.41, 0.31, 0.61]},
+            {"text": "炎辰", "score": 0.99, "box": [0.4, 0.64, 0.6, 0.68]},
+        ]}
+    ]
+    assert remove_dialogue_subtitles(items, ocr_frames, near_speech=True) == items[:2]
+
+
+def test_ask_vision_scene_only_returns_emotion_and_action(tmp_path):
+    from PIL import Image
+    from perception import run_perception
+
+    img = str(tmp_path / "frame.jpg")
+    Image.new("RGB", (64, 64), (10, 20, 30)).save(img)
+    seen = {}
+
+    def ask_batch(system, prompts, tokens):
+        seen["system"] = system
+        seen["tokens"] = tokens
+        seen["prompts"] = [text for text, _ in prompts]
+        return [json.dumps({"emotion": "serious", "action": "looking down"})]
+
+    fake_model = SimpleNamespace(ask_batch=ask_batch)
+    result = run_perception._ask_vision([img], {img: [{"face_id": "face_1"}]}, fake_model, scene_only=True)
+    assert seen["system"] == run_perception.SCENE_PROMPT
+    assert seen["tokens"] == 36
+    assert seen["prompts"] == ["{}"]
+    assert result[img] == {"face_id": None, "screen_text": [], "emotion": "serious", "action": "looking down"}
+
+
+def test_submit_notebook_waits_briefly_for_kaggle_startup_transition(monkeypatch):
+    jobs = Jobs(MemoryHub(), "startup-wait-test")
+    attempt = "abcdef0123456789"
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+    states = iter(["QUEUED", "QUEUED", "RUNNING"])
+    sleeps = []
+    api = SimpleNamespace(
+        kernels_push=lambda *a, **kw: SimpleNamespace(error=None, version_number=1),
+        kernels_status=lambda v: SimpleNamespace(status=SimpleNamespace(name=next(states))),
+    )
+    monkeypatch.setattr(orchestrate.time, "sleep", sleeps.append)
+    version = orchestrate.submit_notebook(jobs, api, "perception", attempt, "owner/input")
+    assert version == f"owner/dub-perception-{attempt[:12]}/1"
+    assert sleeps == [2, 2]
+
+
+def test_hardsub_deletes_single_cjk_stutter_without_dropping_leading_word():
+    from perception.hardsub import correct
+
+    stutter_row = {"id": 15, "start": 41.29, "end": 43.55, "asr": "还用果树津洁剂剂浸泡了十五分钟"}
+    stutter_events = [
+        {"start": 41.25, "end": 42.75, "text": "还用果蔬清洁剂", "score": 0.99},
+        {"start": 42.75, "end": 43.75, "text": "浸泡了十五分钟", "score": 0.99},
+    ]
+    fixed, support = correct(stutter_row, stutter_events)
+    assert fixed["asr"] == "还用果蔬清洁剂浸泡了十五分钟"
+    assert support == 0.8
+
+    leading_row = {"id": 38, "start": 88.71, "end": 90.89, "asr": "二也是对民谣的一种考验吧"}
+    leading_events = [{"start": 88.75, "end": 90.75, "text": "也是对明瑶的一种考验吧", "score": 0.99}]
+    fixed_leading, _ = correct(leading_row, leading_events)
+    assert fixed_leading["asr"] == "二也是对明瑶的一种考验吧"
+
+
+def test_license_and_remove_dialogue_subtitles_filter_metadata():
+    from perception.hardsub import LICENSE
+    from perception.run_perception import remove_dialogue_subtitles
+
+    assert LICENSE.search("（百度）网微剧备案（2026）第12345号")
+    assert LICENSE.search("百度）风微剧备字")
+    assert LICENSE.search("（百度网得剧照（2026）35412574号")
+    assert not LICENSE.search("风暴逼近了")
+
+    items = [
+        {"kind": "narration", "text": "夏氏用餐区"},
+        {"kind": "narration", "text": "（百度）网微剧备案（2026）第12345号"},
+        {"kind": "narration", "text": "百度）风微剧备字"},
+        {"kind": "narration", "text": "（日期：2020年1月21日20:24）"},
+        {"kind": "narration", "text": "二十分钟前"},
+        {"kind": "narration", "text": "风暴逼近了"},
+    ]
+    kept = remove_dialogue_subtitles(items, [], near_speech=False)
+    assert kept == [items[0], items[4], items[5]]
+
+    english_leak = [
+        {"kind": "narration", "text": "Three men sit at a table, engaged in conversation."},
+        {"kind": "narration", "text": "二十分钟前"},
+    ]
+    assert remove_dialogue_subtitles(english_leak, [], near_speech=False, lang="zh") == [english_leak[1]]
+
+
+def test_ask_vision_card_mode_uses_672px_and_160_tokens(tmp_path):
+    from PIL import Image
+    from perception import run_perception
+
+    img = str(tmp_path / "card.jpg")
+    Image.new("RGB", (540, 960), (10, 20, 30)).save(img)
+    seen = {}
+
+    def ask_batch(system, prompts, tokens):
+        seen["system"] = system
+        seen["tokens"] = tokens
+        seen["image_size"] = prompts[0][1][0].size
+        return [json.dumps({"emotion": "serious", "action": "standing", "screen_text": []})]
+
+    fake_model = SimpleNamespace(ask_batch=ask_batch)
+    run_perception._ask_vision([img], {img: []}, fake_model, scene_only=False)
+    assert seen["system"] == run_perception.VISION_PROMPT
+    assert seen["tokens"] == 160
+    assert max(seen["image_size"]) == 672
+
+
+def test_prepare_perception_skips_noexec_shm(tmp_path, monkeypatch):
+    slug = install_task.runtime_cache_slug()
+    cache_dir = tmp_path / slug
+    cache_dir.mkdir()
+    (cache_dir / "perception.bin").write_bytes(b"p" * 1024)
+    (cache_dir / "paddle.bin").write_bytes(b"d" * 1024)
+
+    orig_glob = Path.glob
+    monkeypatch.setattr(
+        Path,
+        "glob",
+        lambda self, pattern: iter([cache_dir / "perception.bin"]) if str(self) == "/kaggle/input" else orig_glob(self, pattern),
+    )
+    monkeypatch.setenv("PERCEPTION_RUNTIME_DATASET", "tester/" + slug)
+    monkeypatch.setenv("PADDLE_PYTHON", "/usr/bin/python3")
+    monkeypatch.setattr(install_task.shutil, "which", lambda name: "/usr/bin/" + name)
+    monkeypatch.setattr(install_task.shutil, "disk_usage", lambda p: SimpleNamespace(free=14 * 1024**3))
+    monkeypatch.setattr(install_task.os, "statvfs", lambda p: SimpleNamespace(f_flag=getattr(install_task.os, "ST_NOEXEC", 8)))
+    monkeypatch.setattr(install_task, "restore_site", lambda *a: None)
+    monkeypatch.setattr(install_task.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=0))
+    install_task.prepare_perception(tmp_path / "runtime")
+    assert install_task._SHM_PLAN == set()
+
+
