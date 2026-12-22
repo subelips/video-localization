@@ -249,7 +249,7 @@
   },
   "drive-perception-torchreuse-v2-20261214": {
     "job_id": "drive-perception-torchreuse-v2-20261214",
-    "status": "RUNNING",
+    "status": "FAILED",
     "task": "perception",
     "source": {
       "id": 877576412,
@@ -259,9 +259,9 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-torchreuse-v2-20261214/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-22T21:31:09.045912+00:00",
+    "updated_at": "2026-12-22T21:34:26.406437+00:00",
     "attempt": "09ea655a347d46bf8e407598ed3825ea",
-    "error": null,
+    "error": "Kaggle maithanhtu/dub-perception-09ea655a347d/1: ERROR. \nImportError: /tmp/dub-code-wx2yrqd_/.paddle/lib/python3.11/site-packages/numpy/core/_multiarray_umath.cpython-311-x86_64-linux-gnu.so: failed to map segment from shared object\nImportError:\nImportError: Error importing numpy: you should not try to import numpy from",
     "kernel": "maithanhtu/dub-perception-09ea655a347d/1",
     "pending_event": null,
     "raw_script": "state/drive-perception-torchreuse-v2-20261214/perception.json",
