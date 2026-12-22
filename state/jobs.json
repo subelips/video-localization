@@ -271,7 +271,7 @@
   },
   "drive-perception-runtime-probe-20261214": {
     "job_id": "drive-perception-runtime-probe-20261214",
-    "status": "FAILED",
+    "status": "SUBMITTED",
     "task": "perception",
     "source": {
       "id": 877617960,
@@ -281,13 +281,11 @@
       "browser_download_url": "https://github.com/subelips/video-localization/releases/download/drive-perception-runtime-probe-20261214/source.mp4"
     },
     "stop_after_perception": true,
-    "updated_at": "2026-12-14T03:32:15.155256+00:00",
-    "attempt": "9a4962d9d0a5484d87aa55173b52172d",
-    "error": "Kaggle maithanhtu/dub-perception-9a4962d9d0a5/1: ERROR. \nModuleNotFoundError: No module named 'wrapt'\nRuntimeError: operator torchvision::nms does not exist",
-    "kernel": "maithanhtu/dub-perception-9a4962d9d0a5/1",
-    "pending_event": null,
-    "input_dataset": "maithanhtu/dub-input-9a4962d9d0a5484d87aa55173b52172d",
-    "worker": "1c6e8a9cad8a478e9948ac8f3da05f7c"
+    "updated_at": "2026-12-22T08:14:26.679551+00:00",
+    "attempt": "577ed5140a3e4019a75e15ad8666b38f",
+    "error": null,
+    "kernel": null,
+    "pending_event": null
   },
   "drive-perception-runtime-probe-v2-20261214": {
     "job_id": "drive-perception-runtime-probe-v2-20261214",
