@@ -986,3 +986,63 @@ def test_submit_notebook_waits_briefly_for_kaggle_startup_transition(monkeypatch
     version = orchestrate.submit_notebook(jobs, api, "perception", attempt, "owner/input")
     assert version == f"owner/dub-perception-{attempt[:12]}/1"
     assert sleeps == [2, 2]
+
+
+def test_hardsub_deletes_single_cjk_stutter_without_dropping_leading_word():
+    from perception.hardsub import correct
+
+    stutter_row = {"id": 15, "start": 41.29, "end": 43.55, "asr": "还用果树津洁剂剂浸泡了十五分钟"}
+    stutter_events = [
+        {"start": 41.25, "end": 42.75, "text": "还用果蔬清洁剂", "score": 0.99},
+        {"start": 42.75, "end": 43.75, "text": "浸泡了十五分钟", "score": 0.99},
+    ]
+    fixed, support = correct(stutter_row, stutter_events)
+    assert fixed["asr"] == "还用果蔬清洁剂浸泡了十五分钟"
+    assert support == 0.8
+
+    leading_row = {"id": 38, "start": 88.71, "end": 90.89, "asr": "二也是对民谣的一种考验吧"}
+    leading_events = [{"start": 88.75, "end": 90.75, "text": "也是对明瑶的一种考验吧", "score": 0.99}]
+    fixed_leading, _ = correct(leading_row, leading_events)
+    assert fixed_leading["asr"] == "二也是对明瑶的一种考验吧"
+
+
+def test_license_and_remove_dialogue_subtitles_filter_metadata():
+    from perception.hardsub import LICENSE
+    from perception.run_perception import remove_dialogue_subtitles
+
+    assert LICENSE.search("（百度）网微剧备案（2026）第12345号")
+    assert LICENSE.search("百度）风微剧备字")
+    assert not LICENSE.search("风暴逼近了")
+
+    items = [
+        {"kind": "narration", "text": "夏氏用餐区"},
+        {"kind": "narration", "text": "（百度）网微剧备案（2026）第12345号"},
+        {"kind": "narration", "text": "百度）风微剧备字"},
+        {"kind": "narration", "text": "（日期：2020年1月21日20:24）"},
+        {"kind": "narration", "text": "二十分钟前"},
+        {"kind": "narration", "text": "风暴逼近了"},
+    ]
+    kept = remove_dialogue_subtitles(items, [], near_speech=False)
+    assert kept == [items[0], items[4], items[5]]
+
+
+def test_ask_vision_card_mode_uses_672px_and_160_tokens(tmp_path):
+    from PIL import Image
+    from perception import run_perception
+
+    img = str(tmp_path / "card.jpg")
+    Image.new("RGB", (486, 864), (10, 20, 30)).save(img)
+    seen = {}
+
+    def ask_batch(system, prompts, tokens):
+        seen["system"] = system
+        seen["tokens"] = tokens
+        seen["image_size"] = prompts[0][1][0].size
+        return [json.dumps({"emotion": "serious", "action": "standing", "screen_text": []})]
+
+    fake_model = SimpleNamespace(ask_batch=ask_batch)
+    run_perception._ask_vision([img], {img: []}, fake_model, scene_only=False)
+    assert seen["system"] == run_perception.VISION_PROMPT
+    assert seen["tokens"] == 160
+    assert max(seen["image_size"]) == 672
+

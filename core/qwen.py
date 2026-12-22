@@ -12,24 +12,38 @@ class Qwen:
         from transformers.models.auto.modeling_auto import AutoModelForImageTextToText
         from transformers.models.auto.processing_auto import AutoProcessor
         os.environ.setdefault("HF_XET_HIGH_PERFORMANCE", "1")
+        local_dir = None
         if isinstance(model_id, str) and "/" in model_id and not Path(model_id).exists():
             try:
                 from huggingface_hub import snapshot_download
-                snapshot_download(
+                local_dir = snapshot_download(
                     model_id,
                     allow_patterns=["*.safetensors", "*.json", "*.txt", "*.jinja", "*.model"],
                     max_workers=8,
                 )
             except Exception:
                 pass
+        placement = {"device_map": "balanced", "max_memory": {0: "13GiB", 1: "13GiB"}} if split else {
+            "device_map": {"": 1}
+        }
         try:
-            self.processor = AutoProcessor.from_pretrained(model_id)
-            placement = {"device_map": "balanced", "max_memory": {0: "13GiB", 1: "13GiB"}} if split else {
-                "device_map": {"": 1}
-            }
-            self.model = AutoModelForImageTextToText.from_pretrained(
-                model_id, dtype=torch.float16, attn_implementation="sdpa", **placement
-            ).eval()
+            if local_dir:
+                try:
+                    self.processor = AutoProcessor.from_pretrained(local_dir, local_files_only=True)
+                    self.model = AutoModelForImageTextToText.from_pretrained(
+                        local_dir, dtype=torch.float16, attn_implementation="sdpa",
+                        local_files_only=True, **placement
+                    ).eval()
+                except (ValueError, OSError, KeyError):
+                    self.processor = AutoProcessor.from_pretrained(model_id)
+                    self.model = AutoModelForImageTextToText.from_pretrained(
+                        model_id, dtype=torch.float16, attn_implementation="sdpa", **placement
+                    ).eval()
+            else:
+                self.processor = AutoProcessor.from_pretrained(model_id)
+                self.model = AutoModelForImageTextToText.from_pretrained(
+                    model_id, dtype=torch.float16, attn_implementation="sdpa", **placement
+                ).eval()
         except (ValueError, OSError, KeyError) as exc:
             raise RuntimeError(f"Cannot load {model_id}. Verify model access and Transformers support. "
                                "Set PERCEPTION_VLM_MODEL explicitly for a compatible perception checkpoint.") from exc

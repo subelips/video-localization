@@ -3,7 +3,7 @@ import re
 import unicodedata
 from difflib import SequenceMatcher
 
-LICENSE = re.compile(r"(?:网微剧备字|网剧审字|网盘.{0,4}字|备案号|许可证号).{0,24}号?")
+LICENSE = re.compile(r"(?:[网风]微剧备[字案]?|网剧审[字案]?|网盘.{0,4}[字备]|备案号|许可证号?).{0,24}号?")
 HALLUCINATIONS = re.compile(
     r"字幕志愿者|字幕由.{0,12}提供|中文字幕|请不吝点赞|点赞.{0,4}订阅|订阅.{0,4}转发|打赏支持|明镜与点点|"
     r"谢谢观看|感谢观看|感谢收看|amara\.org|subtitles? by|thanks for watching",
@@ -164,6 +164,24 @@ def correct(row, events):
         ):
             pos = source[i1 - 1][2]
             edits.append((pos, pos, caption[target[j1][1]:target[j2 - 1][2]]))
+        elif (
+            tag == "delete"
+            and src_len == 1
+            and before
+            and after
+            and _cjk(source[i1][0])
+            and (
+                support >= .85
+                or (
+                    support >= .75
+                    and (
+                        source[i1][0] == source[i1 - 1][0]
+                        or (i2 < len(source) and source[i1][0] == source[i2][0])
+                    )
+                )
+            )
+        ):
+            edits.append((source[i1][1], source[i2 - 1][2], ""))
     if not edits:
         return row, round(support, 3)
     text, changes = asr, []

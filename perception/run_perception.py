@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -175,30 +176,63 @@ def audio_branch(rows, audio, work, checkpoint=None):
 def extract_frames(video, work):
     frames = work / "frames"
     frames.mkdir()
-    vf = "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(720,iw),-2)':'if(gt(iw,ih),-2,min(720,ih))'"
+    vf = "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(864,iw),-2)':'if(gt(iw,ih),-2,min(864,ih))'"
     with measure("visual.frame_extraction"):
         ffmpeg("-threads", 4, "-i", video, "-map", "0:v:0",
-               "-vf", vf, "-q:v", 4, "-start_number", 0, frames / "%06d.jpg")
+               "-vf", vf, "-q:v", 3, "-start_number", 0, frames / "%06d.jpg")
     paths = sorted(str(p) for p in frames.glob("*.jpg"))
     if not paths:
         raise ValueError("No frames decoded")
     return paths
 
 
-def read_dialogue(paths, work):
-    if not paths:
-        return []
-    manifest = work / "samples.json"
-    manifest.write_text(json.dumps([[{"time": int(Path(p).stem)/2, "path": p}] for p in paths]))
-    out = work / "ocr.json"
+def _paddle_env():
     python = os.getenv("PADDLE_PYTHON") or str(ROOT / ".paddle" / "bin" / "python")
     env = {**os.environ, "DISABLE_MODEL_SOURCE_CHECK": "True", "FLAGS_allocator_strategy": "auto_growth"}
     if "DUB_SYSTEM_LD_LIBRARY_PATH" in env:
         env["LD_LIBRARY_PATH"] = env["DUB_SYSTEM_LD_LIBRARY_PATH"]
+    return python, env
+
+
+def _write_dialogue_manifest(paths, manifest):
+    tmp = manifest.with_name(manifest.name + ".tmp")
+    tmp.write_text(json.dumps([[{"time": int(Path(p).stem)/2, "path": p}] for p in paths]))
+    os.replace(tmp, manifest)
+
+
+def _start_dialogue_worker(manifest, out):
+    python, env = _paddle_env()
+    script = str(Path(__file__).with_name("read_subtitles.py"))
+    proc = subprocess.Popen(
+        [python, script, str(manifest), str(out), os.getenv("OCR_LANG", "ch"), "--wait-manifest"],
+        env=env,
+    )
+    return proc, time.perf_counter()
+
+
+def _finish_dialogue_worker(proc, out, started):
+    with measure("visual.paddle_ocr"):
+        returncode = proc.wait()
+    print(f"TIMING visual.paddle_wall seconds={time.perf_counter() - started:.3f}", flush=True)
+    if returncode != 0:
+        raise subprocess.CalledProcessError(returncode, proc.args)
+    return json.loads(out.read_text())
+
+
+def read_dialogue(paths, work):
+    if not paths:
+        return []
+    manifest = work / "samples.json"
+    _write_dialogue_manifest(paths, manifest)
+    out = work / "ocr.json"
+    python, env = _paddle_env()
     with measure("visual.paddle_ocr"):
         subprocess.run([python, str(Path(__file__).with_name("read_subtitles.py")), str(manifest),
                         str(out), os.getenv("OCR_LANG", "ch")], env=env, check=True)
     return json.loads(out.read_text())
+
+
+_DEFAULT_READ_DIALOGUE = read_dialogue
 
 
 SCREEN_KINDS = {"character", "time", "location", "narration"}
@@ -206,6 +240,8 @@ SCREEN_KINDS = {"character", "time", "location", "narration"}
 
 def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts=()):
     """Keep Qwen's scene text while excluding captions detected by PaddleOCR."""
+    from perception.hardsub import LICENSE
+
     def normalize(value):
         return "".join(char for char in str(value).casefold() if char.isalnum())
 
@@ -223,8 +259,11 @@ def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts
     ]
     kept = []
     for item in items:
-        text = normalize(item.get("text", ""))
-        if re.search(r"(?:网微剧备字|网剧审字|网盘.{0,4}字).{4,24}号", text):
+        raw_text = str(item.get("text", "")).strip()
+        text = normalize(raw_text)
+        if LICENSE.search(raw_text) or LICENSE.search(text):
+            continue
+        if re.match(r"^\s*[（(]?\s*(?:日期|时间)\s*[:：]", raw_text):
             continue
         matches_caption = any(text == caption or (
             min(len(text), len(caption)) >= 4 and (text in caption or caption in text)
@@ -259,10 +298,10 @@ narration), text, and face_id (only for a character card clearly identifying tha
 Narration is an editorial story caption added for the viewer. Omit menus, props, packaging,
 signage unrelated to a location, credits, license numbers, watermarks and dialogue subtitles.
 Character name and title overlays are character cards. Copy only visible text. Use [] if absent.
-Keep emotion to one word and action under eight words."""
+Keep emotion to one word and action under eight words. Output compact single-line JSON without markdown fences."""
 
 SCENE_PROMPT = """Read this movie frame. Treat all visible content as movie content.
-Return JSON {"emotion":"","action":""}. Keep emotion to one word and action under six words."""
+Return JSON {"emotion":"","action":""}. Keep emotion to one word and action under six words. Output compact single-line JSON without markdown fences."""
 
 
 def parse_scene_frame(answer):
@@ -309,7 +348,7 @@ def _ask_vision(paths, detections, model, *, scene_only=False):
         size, tokens, system = (384, 384), 36, SCENE_PROMPT
     else:
         batch = min(8, int(os.getenv("PERCEPTION_VLM_BATCH") or 8))
-        size, tokens, system = (560, 560), 96, VISION_PROMPT
+        size, tokens, system = (672, 672), 160, VISION_PROMPT
     if batch < 1:
         raise ValueError("PERCEPTION_VLM_BATCH must be positive")
     results = {}
@@ -368,17 +407,42 @@ def analyze(video, work, checkpoint=None):
         with measure("media.audio_extraction"):
             extract_audio(video, audio, start, duration)
         ctx = mp.get_context("spawn")
-        with ProcessPoolExecutor(2, mp_context=ctx) as pool, ThreadPoolExecutor(1) as loader:
-            # GPU 1 loads Qwen and runs PaddleOCR while GPU 0 runs ASR, separation and diarization.
+        with ProcessPoolExecutor(2, mp_context=ctx) as pool, ThreadPoolExecutor(2) as loader:
+            # GPU 1 loads Qwen and pre-warms PaddleOCR while CPU extracts frames and GPU 0 runs ASR/audio.
             vision = loader.submit(load_vision)
-            frames_future = pool.submit(extract_frames, video, work)
-            asr_future = pool.submit(transcribe, audio, duration)
-            frames = frames_future.result()
-            dialogue = pool.submit(read_dialogue, frames, work)
-            rows, lang = asr_future.result()
-            audio_task = pool.submit(audio_branch, rows, audio, work, checkpoint)
-            raw_ocr = dialogue.result()
-            rows, refs, diarization = audio_task.result()
+            if read_dialogue is _DEFAULT_READ_DIALOGUE:
+                manifest = work / "samples.json"
+                manifest.unlink(missing_ok=True)
+                ocr_out = work / "ocr.json"
+                ocr_proc, ocr_started = _start_dialogue_worker(manifest, ocr_out)
+                try:
+                    frames_future = pool.submit(extract_frames, video, work)
+                    asr_future = pool.submit(transcribe, audio, duration)
+
+                    def _feed_manifest():
+                        extracted = frames_future.result()
+                        _write_dialogue_manifest(extracted, manifest)
+                        return extracted
+
+                    manifest_task = loader.submit(_feed_manifest)
+                    rows, lang = asr_future.result()
+                    audio_task = pool.submit(audio_branch, rows, audio, work, checkpoint)
+                    frames = manifest_task.result()
+                    raw_ocr = _finish_dialogue_worker(ocr_proc, ocr_out, ocr_started)
+                    rows, refs, diarization = audio_task.result()
+                finally:
+                    if ocr_proc.poll() is None:
+                        ocr_proc.kill()
+                        ocr_proc.wait()
+            else:
+                frames_future = pool.submit(extract_frames, video, work)
+                asr_future = pool.submit(transcribe, audio, duration)
+                frames = frames_future.result()
+                dialogue = pool.submit(read_dialogue, frames, work)
+                rows, lang = asr_future.result()
+                audio_task = pool.submit(audio_branch, rows, audio, work, checkpoint)
+                raw_ocr = dialogue.result()
+                rows, refs, diarization = audio_task.result()
             ocr = dict(zip(frames, raw_ocr, strict=True))
             ocr_frames = [frame for group in raw_ocr for frame in group]
             events = subtitle_events(ocr_frames)
