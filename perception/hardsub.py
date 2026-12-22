@@ -3,7 +3,7 @@ import re
 import unicodedata
 from difflib import SequenceMatcher
 
-LICENSE = re.compile(r"(?:网微剧备字|网剧审字|备案号|许可证号).{0,24}号?")
+LICENSE = re.compile(r"(?:网微剧备字|网剧审字|网盘.{0,4}字|备案号|许可证号).{0,24}号?")
 HALLUCINATIONS = re.compile(
     r"字幕志愿者|字幕由.{0,12}提供|中文字幕|请不吝点赞|点赞.{0,4}订阅|订阅.{0,4}转发|打赏支持|明镜与点点|"
     r"谢谢观看|感谢观看|感谢收看|amara\.org|subtitles? by|thanks for watching",
@@ -111,6 +111,9 @@ def correct(row, events):
     found = [e for e in _evidence(row, events) if e["score"] >= MIN_SCORE]
     asr = row["asr"]
     source = tokens(asr)
+    has_cjk = any(_cjk(c) for c in asr)
+    if has_cjk:
+        found = [e for e in found if any(_cjk(c) for c in e["text"])]
     caption = "".join(e["text"] for e in found)
     target = tokens(caption)
     support = 0.0
@@ -121,7 +124,16 @@ def correct(row, events):
     matched = sum(i2 - i1 for tag, i1, i2, _, _ in blocks if tag == "equal")
     support = matched / len(source)
     ratio = len(source) / len(target)
-    if matched < 2 or not (support >= .5 or (support >= .45 and .75 <= ratio <= 1.35)):
+    all_equal_replace = (
+        len(source) == len(target)
+        and min(e["score"] for e in found) >= 0.90
+        and all(tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1) for tag, i1, i2, j1, j2 in blocks)
+    )
+    if matched < 2 or not (
+        support >= .5
+        or (support >= .45 and .75 <= ratio <= 1.35)
+        or (support >= .40 and all_equal_replace)
+    ):
         return row, round(support, 3)
     edits = []
     for index, (tag, i1, i2, j1, j2) in enumerate(blocks):

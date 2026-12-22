@@ -21,10 +21,12 @@ def _poly_box(poly, width, height):
 
 
 def main():
+    import_started = time.perf_counter()
     import cv2
     import numpy as np
     import paddle
     from paddleocr import PaddleOCR
+    print(f"TIMING visual.paddle_import seconds={time.perf_counter() - import_started:.3f}", flush=True)
     manifest, target, language = sys.argv[1:]
     if not paddle.is_compiled_with_cuda():
         raise RuntimeError("PaddleOCR requires the CUDA wheel")
@@ -36,6 +38,7 @@ def main():
     print(f"TIMING visual.paddle_model_load seconds={time.perf_counter() - started:.3f}", flush=True)
     results = []
     try:
+        read_started = time.perf_counter()
         frames = [group[0] if group else None for group in json.loads(Path(manifest).read_text())]
         crops, indexes, dims = [], [], {}
         reuse_of = {}
@@ -49,14 +52,15 @@ def main():
                 continue
             valid_indexes.append(index)
             dims[index] = (img.shape[1], img.shape[0])
-            thumb = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (135, 240)).astype(np.int16)
+            thumb = cv2.resize(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY), (90, 160)).astype(np.int16)
             if (prev_thumb is not None and thumb.shape == prev_thumb.shape
-                    and np.percentile(np.abs(thumb - prev_thumb), 99.5) < 5):
+                    and np.percentile(np.abs(thumb - prev_thumb), 99.5) < 8):
                 reuse_of[index] = prev_index
             else:
                 crops.append(img)
                 indexes.append(index)
                 prev_thumb, prev_index = thumb, index
+        print(f"TIMING visual.paddle_read seconds={time.perf_counter() - read_started:.3f}", flush=True)
         ocr_items = [[] for _ in frames]
         upper_boxes = [[] for _ in frames]
         started = time.perf_counter()

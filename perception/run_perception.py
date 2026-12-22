@@ -177,8 +177,8 @@ def extract_frames(video, work):
     frames.mkdir()
     with measure("visual.frame_extraction"):
         ffmpeg("-threads", 4, "-i", video, "-map", "0:v:0",
-               "-vf", "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(960,iw),-2)':'if(gt(iw,ih),-2,min(960,ih))'",
-               "-q:v", 3, "-start_number", 0, frames / "%06d.jpg")
+               "-vf", "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(720,iw),-2)':'if(gt(iw,ih),-2,min(720,ih))'",
+               "-q:v", 4, "-start_number", 0, frames / "%06d.jpg")
     paths = sorted(str(p) for p in frames.glob("*.jpg"))
     if not paths:
         raise ValueError("No frames decoded")
@@ -214,7 +214,7 @@ def remove_dialogue_subtitles(items, ocr_frames, *, near_speech=True, card_texts
     kept = []
     for item in items:
         text = normalize(item.get("text", ""))
-        if re.search(r"(?:网微剧备字|网剧审字).{4,24}号", text):
+        if re.search(r"(?:网微剧备字|网剧审字|网盘.{0,4}字).{4,24}号", text):
             continue
         matches_caption = any(text == caption or (
             min(len(text), len(caption)) >= 4 and (text in caption or caption in text)
@@ -292,10 +292,10 @@ def read_frames(paths, detections, model=None):
             try:
                 for path in group:
                     with Image.open(path) as frame:
-                        frame.thumbnail((672, 672))
+                        frame.thumbnail((512, 512))
                         prompts.append((json.dumps(detections[path]), [frame.convert("RGB")]))
                 with measure("visual.qwen_batch"):
-                    answers = model.ask_batch(VISION_PROMPT, prompts, 110)
+                    answers = model.ask_batch(VISION_PROMPT, prompts, 96)
                 for path, answer in zip(group, answers, strict=True):
                     try:
                         results[path] = parse_frame(answer, detections[path])
@@ -363,8 +363,11 @@ def analyze(video, work, checkpoint=None):
                 return any(r["start"] - .35 <= timestamp <= r["end"] + .35 for r in rows)
 
             card_paths = []
+            last_card_tick = -99
+            last_card_text = None
             for path in frames:
-                frame_time = int(Path(path).stem) / 2
+                tick = int(Path(path).stem)
+                frame_time = tick / 2
                 frame_entries = ocr.get(path, [])
                 has_scene_box = any(entry.get("scene_box") for entry in frame_entries)
                 has_silent_text = (not is_near_speech(frame_time)) and any(
@@ -373,7 +376,16 @@ def analyze(video, work, checkpoint=None):
                     for item in entry.get("items", ())
                 )
                 if has_scene_box or has_silent_text:
-                    card_paths.append(path)
+                    card_text = tuple(sorted(
+                        item.get("text", "").strip()
+                        for entry in frame_entries
+                        for item in entry.get("items", ())
+                        if item.get("text") and not LICENSE.search(item.get("text", ""))
+                    ))
+                    if tick - last_card_tick >= 2 or card_text != last_card_text:
+                        card_paths.append(path)
+                        last_card_tick = tick
+                        last_card_text = card_text
             samples = sorted(set(paths).union(frames[::4], card_paths, [frames[-1]]))
             qwen_paths = sorted(set(paths).union(card_paths))
             print(f"TIMING visual.counts frames={len(frames)} samples={len(samples)} "

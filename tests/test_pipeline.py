@@ -906,4 +906,22 @@ def test_monitor_paces_queued_replacements_after_three_submissions(monkeypatch):
     assert jobs.get()["status"] == "PERCEPTION_COMPLETED"
 
 
+def test_hardsub_filters_noise_and_fixes_low_support_homophones():
+    from perception.hardsub import LICENSE, correct
 
+    row1 = {"id": 18, "start": 47.31, "end": 48.55, "asr": "跟我这带带酒"}
+    events1 = [
+        {"start": 47.25, "end": 48.75, "text": "跟我这待太久", "score": 0.994},
+        {"start": 47.75, "end": 48.25, "text": "bbb", "score": 0.99},
+    ]
+    fixed1, sup1 = correct(row1, events1)
+    assert fixed1["asr"] == "跟我这待太久"
+    assert sup1 == 0.5
+
+    row2 = {"id": 36, "start": 85.71, "end": 87.39, "asr": "下市靠路市撑腰"}
+    events2 = [{"start": 85.75, "end": 87.25, "text": "夏氏靠陆氏撑腰", "score": 0.994}]
+    fixed2, sup2 = correct(row2, events2)
+    assert fixed2["asr"] == "夏氏靠陆氏撑腰"
+    assert sup2 == 0.429
+
+    assert LICENSE.search("（百度）网盘高德字（2026）第412374号")

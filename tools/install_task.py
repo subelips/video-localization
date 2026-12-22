@@ -30,10 +30,14 @@ def runtime_cache_slug():
 
 def restore_site(name, python, cache, env):
     # Extract only into a fresh venv. If validation fails the caller clears it.
+    started = time.perf_counter()
     site = subprocess.check_output(
         [python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True
     ).strip()
-    subprocess.run(["tar", "--no-same-owner", "-C", site, "--zstd", "-xf", cache / f"{name}.bin"], check=True, env=env)
+    zstd_flag = ["-I", "zstd -d -T0"] if shutil.which("zstd", path=env.get("PATH")) else ["--zstd"]
+    subprocess.run(["tar", "--no-same-owner", "-C", site, *zstd_flag, "-xf", cache / f"{name}.bin"],
+                   check=True, env=env)
+    print(f"TIMING bootstrap.restore_{name} seconds={time.perf_counter() - started:.3f}", flush=True)
 
 
 def create_runtime(target):
