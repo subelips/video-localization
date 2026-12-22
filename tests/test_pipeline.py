@@ -880,3 +880,25 @@ def test_submit_retries_429_and_replace_recovers_deleted_kernel(monkeypatch):
     assert jobs.get()["submission"] == 1
 
 
+def test_monitor_keeps_queued_version_alive_after_three_replacements(monkeypatch):
+    jobs = Jobs(MemoryHub(), "queue-cap-test")
+    jobs.create({"id": 10}, stop_after_perception=True)
+    attempt = jobs.reserve("perception")
+    version = f"owner/dub-perception-{attempt[:12]}-r3/1"
+    jobs.patch(attempt, ["SUBMITTED"], kernel=version, input_dataset="owner/input", submission=3)
+    states = iter(["QUEUED", "QUEUED", "RUNNING", "COMPLETE"])
+    sleeps = []
+    api = SimpleNamespace(
+        kernels_status=lambda v: SimpleNamespace(status=SimpleNamespace(name=next(states))),
+        kernels_delete=lambda *a, **k: pytest.fail("Should not delete after 3 replacements"),
+    )
+    monkeypatch.setattr(orchestrate.time, "sleep", lambda _: sleeps.append(jobs.get()["status"]))
+    monkeypatch.setattr(orchestrate, "cleanup_input", lambda *args: None)
+    monkeypatch.setattr(orchestrate, "publish_outputs", lambda *args: {})
+    monkeypatch.setattr(orchestrate, "notify", lambda *args: None)
+    orchestrate.wait_kernel(jobs, api, version, "perception", attempt)
+    assert sleeps == ["SUBMITTED", "SUBMITTED", "RUNNING"]
+    assert jobs.get()["status"] == "PERCEPTION_COMPLETED"
+
+
+

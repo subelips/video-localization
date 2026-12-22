@@ -94,12 +94,12 @@ def _missing_kernel(exc):
 
 
 def _retry_kaggle(action, label):
-    for retry in range(5):
+    for retry in range(8):
         try:
             return action()
         except HTTPError as exc:
             status = exc.response.status_code if exc.response is not None else None
-            if status not in (429, 500, 502, 503, 504) or retry == 4:
+            if status not in (429, 500, 502, 503, 504) or retry == 7:
                 raise
             header = exc.response.headers.get("Retry-After") if exc.response.headers else None
             try:
@@ -223,7 +223,8 @@ def wait_kernel(jobs, api, version, task, attempt):
             continue
         state = status.status.name
         print(f"Kaggle {version}: {state}", flush=True)
-        if state == "QUEUED" and row["status"] == "SUBMITTED" and row.get("input_dataset"):
+        if (state == "QUEUED" and row["status"] == "SUBMITTED"
+                and row.get("input_dataset") and row.get("submission", 0) < 3):
             version = replace_queued(jobs, api, task, attempt, row)
             continue
         if state in {"RUNNING", "COMPLETE"} and row["status"] == "SUBMITTED":
