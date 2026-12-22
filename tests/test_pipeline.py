@@ -971,3 +971,18 @@ def test_ask_vision_scene_only_returns_emotion_and_action(tmp_path):
     assert seen["prompts"] == ["{}"]
     assert result[img] == {"face_id": None, "screen_text": [], "emotion": "serious", "action": "looking down"}
 
+
+def test_submit_notebook_waits_briefly_for_kaggle_startup_transition(monkeypatch):
+    jobs = Jobs(MemoryHub(), "startup-wait-test")
+    attempt = "abcdef0123456789"
+    monkeypatch.setenv("KAGGLE_USERNAME", "owner")
+    states = iter(["QUEUED", "QUEUED", "RUNNING"])
+    sleeps = []
+    api = SimpleNamespace(
+        kernels_push=lambda *a, **kw: SimpleNamespace(error=None, version_number=1),
+        kernels_status=lambda v: SimpleNamespace(status=SimpleNamespace(name=next(states))),
+    )
+    monkeypatch.setattr(orchestrate.time, "sleep", sleeps.append)
+    version = orchestrate.submit_notebook(jobs, api, "perception", attempt, "owner/input")
+    assert version == f"owner/dub-perception-{attempt[:12]}/1"
+    assert sleeps == [2, 2]

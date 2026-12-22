@@ -177,14 +177,8 @@ def extract_frames(video, work):
     frames.mkdir()
     vf = "setpts=PTS-STARTPTS,fps=2,scale='if(gt(iw,ih),min(720,iw),-2)':'if(gt(iw,ih),-2,min(720,ih))'"
     with measure("visual.frame_extraction"):
-        try:
-            ffmpeg("-hwaccel", "cuda", "-threads", 2, "-i", video, "-map", "0:v:0",
-                   "-vf", vf, "-q:v", 4, "-start_number", 0, frames / "%06d.jpg")
-        except Exception:
-            for stale in frames.glob("*.jpg"):
-                stale.unlink(missing_ok=True)
-            ffmpeg("-threads", 4, "-i", video, "-map", "0:v:0",
-                   "-vf", vf, "-q:v", 4, "-start_number", 0, frames / "%06d.jpg")
+        ffmpeg("-threads", 4, "-i", video, "-map", "0:v:0",
+               "-vf", vf, "-q:v", 4, "-start_number", 0, frames / "%06d.jpg")
     paths = sorted(str(p) for p in frames.glob("*.jpg"))
     if not paths:
         raise ValueError("No frames decoded")
@@ -410,13 +404,9 @@ def analyze(video, work, checkpoint=None):
             def is_near_speech(timestamp):
                 return any(r["start"] - .35 <= timestamp <= r["end"] + .35 for r in rows)
 
-            all_card_set = set()
-            card_paths = []
-            last_card_tick = -99
-            last_card_text = None
+            card_flags = {}
             for path in frames:
-                tick = int(Path(path).stem)
-                frame_time = tick / 2
+                frame_time = int(Path(path).stem) / 2
                 frame_entries = ocr.get(path, [])
                 has_scene_box = any(entry.get("scene_box") for entry in frame_entries)
                 has_silent_text = (not is_near_speech(frame_time)) and any(
@@ -425,17 +415,26 @@ def analyze(video, work, checkpoint=None):
                     for item in entry.get("items", ())
                 )
                 if has_scene_box or has_silent_text:
-                    all_card_set.add(path)
-                    card_text = tuple(sorted(
+                    card_flags[path] = tuple(sorted(
                         item.get("text", "").strip()
                         for entry in frame_entries
                         for item in entry.get("items", ())
                         if item.get("text") and not LICENSE.search(item.get("text", ""))
                     ))
-                    if tick - last_card_tick >= 2 or card_text != last_card_text:
-                        card_paths.append(path)
-                        last_card_tick = tick
-                        last_card_text = card_text
+            all_card_set = set(card_flags)
+            card_paths = []
+            last_card_tick = -99
+            last_card_text = None
+            for idx, path in enumerate(frames):
+                if path not in card_flags:
+                    continue
+                tick = int(Path(path).stem)
+                card_text = card_flags[path]
+                next_path = frames[idx + 1] if idx + 1 < len(frames) else None
+                if tick - last_card_tick >= 2 or card_text != last_card_text or next_path not in all_card_set:
+                    card_paths.append(path)
+                    last_card_tick = tick
+                    last_card_text = card_text
             card_paths = sorted(set(card_paths).union(p for p in paths if p in all_card_set))
             samples = sorted(set(paths).union(frames[::4], card_paths, [frames[-1]]))
             with measure("visual.face_lock"):

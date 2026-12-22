@@ -38,7 +38,6 @@ def restore_site(name, python, cache, env):
     site = Path(subprocess.check_output(
         [python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"], text=True
     ).strip())
-    zstd_flag = ["-I", "zstd -d -T0"] if shutil.which("zstd", path=env.get("PATH")) else ["--zstd"]
     archive = cache / f"{name}.bin"
     with _SHM_LOCK:
         use_shm = name in _SHM_PLAN
@@ -48,7 +47,7 @@ def restore_site(name, python, cache, env):
             shutil.rmtree(site)
             site.symlink_to(shm_dir)
             subprocess.run(
-                ["tar", "--no-same-owner", "--no-same-permissions", "-C", str(shm_dir), *zstd_flag, "-xf", str(archive)],
+                ["tar", "--no-same-owner", "--no-same-permissions", "-C", str(shm_dir), "--zstd", "-xf", str(archive)],
                 check=True, env=env,
             )
             print(f"TIMING bootstrap.restore_{name} seconds={time.perf_counter() - started:.3f} backend=shm",
@@ -59,7 +58,7 @@ def restore_site(name, python, cache, env):
             shutil.rmtree(shm_dir, ignore_errors=True)
             site.mkdir(parents=True, exist_ok=True)
     subprocess.run(
-        ["tar", "--no-same-owner", "--no-same-permissions", "-C", str(site), *zstd_flag, "-xf", str(archive)],
+        ["tar", "--no-same-owner", "--no-same-permissions", "-C", str(site), "--zstd", "-xf", str(archive)],
         check=True, env=env,
     )
     print(f"TIMING bootstrap.restore_{name} seconds={time.perf_counter() - started:.3f} backend=disk", flush=True)
@@ -262,10 +261,8 @@ def prepare_perception(target):
                     try:
                         restore_site("perception", python, cache, env)
                         fast_check = (
-                            "import importlib.util as u; "
-                            "assert all(u.find_spec(m) for m in ("
-                            "'torch','torchaudio','torchvision','transformers',"
-                            "'pyannote.audio','faster_whisper','ctranslate2','demucs'))"
+                            "import torch, torchaudio, torchvision; "
+                            "assert torch.cuda.is_available() and torch.cuda.device_count() == 2"
                         )
                         subprocess.run([python, "-c", fast_check], check=True, env={**env, "MPLBACKEND": "Agg"})
                         print("Perception runtime ready from cached site-packages", flush=True)
@@ -296,10 +293,7 @@ def prepare_perception(target):
                 if cache:
                     try:
                         restore_site("paddle", paddle_python, cache, env)
-                        fast_check = (
-                            "import importlib.util as u; "
-                            "assert all(u.find_spec(m) for m in ('paddle','paddleocr','paddlex','cv2'))"
-                        )
+                        fast_check = "import paddle; assert paddle.is_compiled_with_cuda()"
                         subprocess.run([paddle_python, "-c", fast_check], check=True)
                         print("Paddle runtime ready from cached site-packages", flush=True)
                         return
