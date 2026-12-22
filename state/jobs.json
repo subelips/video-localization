@@ -249,7 +249,7 @@
   },
   "drive-perception-torchreuse-v2-20261214": {
     "job_id": "drive-perception-torchreuse-v2-20261214",
-    "status": "PERCEPTION_COMPLETED",
+    "status": "FAILED",
     "task": "perception",
     "source": {
       "id": 877576412,
@@ -261,7 +261,7 @@
     "stop_after_perception": true,
     "updated_at": "2026-12-22T20:49:03.818390+00:00",
     "attempt": "d7f89e4fa4b6458c915bf1ea3f0c175a",
-    "error": null,
+    "error": "round-3 benchmark rerun",
     "kernel": "maithanhtu/dub-perception-d7f89e4fa4b6-r1/1",
     "pending_event": null,
     "input_dataset": "maithanhtu/dub-input-d7f89e4fa4b6458c915bf1ea3f0c175a",
